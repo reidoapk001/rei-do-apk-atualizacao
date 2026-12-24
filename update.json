@@ -1,6 +1,6 @@
 {
-  "versionCode": 23,
-  "versionName": "3.2",
-  "apkUrl": "https://atualizacaorei.edgeone.dev/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK com chat ao vivo. Toque em Atualizar agora para baixar e instalar."
+  "versionCode": 24,
+  "versionName": "3.3",
+  "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
+  "message": "Nova versão do REI DO APK com chat ao vivo e atualização automática. Toque em Atualizar agora para baixar e instalar."
 }
