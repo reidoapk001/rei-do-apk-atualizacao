@@ -1,6 +1,6 @@
 {
-  "versionCode": 33,
-  "versionName": "4.2",
+  "versionCode": 34,
+  "versionName": "4.3",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: aplicativo arrumado, mais sofisticado e muito mais fácil de mexer, sem tirar nada do que já tinha. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: a imagem de fundo fica no máximo 20 segundos e depois apresenta vídeo, previsão do tempo ou notícias em tempo real do G1 no fundo do aplicativo. Toque em Atualizar agora para baixar e instalar."
 }
