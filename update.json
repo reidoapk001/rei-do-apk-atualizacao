@@ -1,6 +1,6 @@
 {
-  "versionCode": 26,
-  "versionName": "3.5",
+  "versionCode": 27,
+  "versionName": "3.6",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: correção da imagem do play. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: toque no letreiro REI DO APK para reiniciar e procurar atualização. Toque em Atualizar agora para baixar e instalar."
 }
