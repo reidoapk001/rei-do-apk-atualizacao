@@ -1,6 +1,6 @@
 {
-  "versionCode": 36,
-  "versionName": "4.5",
+  "versionCode": 37,
+  "versionName": "4.6",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: o descanso de tela agora entra depois de 20 segundos sem mexer no aplicativo, mostrando a previsão do tempo e as notícias do G1 em tempo real, com relógio. Toque ou aperte qualquer tecla para voltar. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: agora o fundo do aplicativo e o descanso de tela também mostram os lançamentos de cinema — os filmes que estão nos cinemas e os que vão entrar, com cartaz, nome e data de estreia, revezando com os vídeos, a previsão do tempo e as notícias do G1. Toque em Atualizar agora para baixar e instalar."
 }
