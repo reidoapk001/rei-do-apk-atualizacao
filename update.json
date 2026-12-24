@@ -1,6 +1,6 @@
 {
-  "versionCode": 25,
-  "versionName": "3.4",
+  "versionCode": 26,
+  "versionName": "3.5",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK com chat completo: salas, foto, áudio, reações e administrador. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: correção da imagem do play. Toque em Atualizar agora para baixar e instalar."
 }
