@@ -1,6 +1,6 @@
 {
-  "versionCode": 31,
-  "versionName": "4.0",
+  "versionCode": 32,
+  "versionName": "4.1",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: a barra de cima (letreiro, menus e botões) agora rola para a esquerda e para a direita, arrastando no celular ou com as setas do controle na TV. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: agora o fundo do aplicativo também mostra a previsão do tempo das capitais brasileiras, revezando com os vídeos de divulgação. Toque em Atualizar agora para baixar e instalar."
 }
