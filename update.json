@@ -1,6 +1,6 @@
 {
-  "versionCode": 37,
-  "versionName": "4.6",
+  "versionCode": 38,
+  "versionName": "4.7",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: agora o fundo do aplicativo e o descanso de tela também mostram os lançamentos de cinema — os filmes que estão nos cinemas e os que vão entrar, com cartaz, nome e data de estreia, revezando com os vídeos, a previsão do tempo e as notícias do G1. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: a imagem de Natal entrou como capa de fundo do aplicativo, revezando com a capa atual a cada 20 segundos, atrás dos menus. Toque em Atualizar agora para baixar e instalar."
 }
