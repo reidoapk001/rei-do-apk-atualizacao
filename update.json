@@ -1,6 +1,6 @@
 {
-  "versionCode": 39,
-  "versionName": "4.8",
+  "versionCode": 40,
+  "versionName": "4.9",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: quando tiver atualização, o aviso aparece em primeira mão logo ao abrir o aplicativo, mesmo sem cadastro e sem nenhuma lista IPTV colocada. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: no celular, a tela ficou igual à imagem de referência, com banner de destaque, botão Assistir, minha lista, fileiras Ao Vivo e Adicionados Recentemente e categorias em cards grandes. Toque em Atualizar agora para baixar e instalar."
 }
