@@ -1,6 +1,6 @@
 {
-  "versionCode": 38,
-  "versionName": "4.7",
+  "versionCode": 39,
+  "versionName": "4.8",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: a imagem de Natal entrou como capa de fundo do aplicativo, revezando com a capa atual a cada 20 segundos, atrás dos menus. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: quando tiver atualização, o aviso aparece em primeira mão logo ao abrir o aplicativo, mesmo sem cadastro e sem nenhuma lista IPTV colocada. Toque em Atualizar agora para baixar e instalar."
 }
