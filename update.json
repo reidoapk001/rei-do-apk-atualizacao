@@ -1,6 +1,6 @@
 {
-  "versionCode": 41,
-  "versionName": "5.0",
+  "versionCode": 42,
+  "versionName": "5.1",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: na Smart TV e na TV Box, TV, Filmes e Séries agora abrem com as categorias à esquerda, com a quantidade de cada uma, e os cartazes à direita, igual à imagem de referência. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: no celular, a barra de cima do player agora rola para a esquerda e para a direita arrastando com o dedo, sem nada por cima de nada, e as abas e categorias também rolam, tudo mais sofisticado. Toque em Atualizar agora para baixar e instalar."
 }
