@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>REI DO APK - IPTV Total</title>
-<meta name="description" content="Baixe o aplicativo REI DO APK - IPTV Total: TV, filmes, séries, rádio e chat ao vivo no celular, TV Box e Smart TV.">
+<meta name="description" content="REI DO APK - IPTV Total: TV, filmes, séries, rádio e chat ao vivo no Android, iPhone, TV Box e Smart TV.">
 <meta name="theme-color" content="#0b0b0f">
 <meta property="og:title" content="REI DO APK - IPTV Total">
-<meta property="og:description" content="Baixe o aplicativo: TV, filmes, séries, rádio e chat ao vivo no celular, TV Box e Smart TV.">
+<meta property="og:description" content="Android, TV Box e Smart TV baixam o aplicativo; iPhone abre a versão web. TV, filmes, séries, rádio e chat ao vivo.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b0b0f'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle'%3E%F0%9F%91%91%3C/text%3E%3C/svg%3E">
 <style>
@@ -60,6 +60,20 @@ h1 .apk{background:linear-gradient(180deg,#fecaca,#ef4444 50%,#991b1b);
   outline:5px solid #fff;outline-offset:5px;filter:brightness(1.1);
   box-shadow:0 0 0 10px rgba(220,38,38,.55),0 16px 42px rgba(245,197,66,.5);
 }
+#btn-abrir-iphone{
+  display:inline-block;text-decoration:none;color:#fff;font-weight:900;
+  font-size:clamp(22px,5.5vw,32px);line-height:1.15;margin-top:26px;
+  padding:22px 40px;border-radius:22px;min-width:min(92vw,520px);
+  background:linear-gradient(180deg,#3f3f46,#18181b 55%,#000);
+  border:3px solid rgba(245,197,66,.8);
+  box-shadow:0 14px 38px rgba(0,0,0,.55),0 4px 0 rgba(146,64,14,.8);
+}
+#btn-abrir-iphone:hover{filter:brightness(1.15)}
+#btn-abrir-iphone:active{transform:translateY(2px)}
+#btn-abrir-iphone:focus{
+  outline:5px solid #fff;outline-offset:5px;filter:brightness(1.2);
+  box-shadow:0 0 0 10px rgba(220,38,38,.55),0 16px 42px rgba(245,197,66,.5);
+}
 .note{margin:22px auto 0;max-width:600px;color:#d1d5db;font-size:17px;line-height:1.45}
 .footer{margin-top:26px;color:#f5c542;font-weight:bold;letter-spacing:1px;font-size:15px}
 @media (min-width:900px){
@@ -73,25 +87,32 @@ h1 .apk{background:linear-gradient(180deg,#fecaca,#ef4444 50%,#991b1b);
 <main>
   <div class="crown" aria-hidden="true">👑</div>
   <h1>REI DO <span class="apk">APK</span></h1>
-  <div class="version">Nova versão 7.4</div>
+  <div class="version">Nova versão 7.5</div>
   <p class="tagline">Baixe o aplicativo e venha para o rei do streaming!</p>
   <div class="features" aria-label="O que tem no aplicativo">
     <span>📺 TV</span><span>🎬 Filmes</span><span>🍿 Séries</span>
     <span>📻 Rádio</span><span>💬 Chat ao vivo</span>
   </div>
-  <p class="devices">Funciona no <strong>Celular</strong>, na <strong>TV Box</strong> e na <strong>Smart TV</strong></p>
+  <p class="devices">Funciona no <strong>Celular Android</strong>, no <strong>iPhone</strong>, na <strong>TV Box</strong> e na <strong>Smart TV</strong></p>
   <a id="btn-baixar-app" href="https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk" download="REI-DO-APK.apk">📲 Baixar o aplicativo</a>
-  <p class="note">Toque no botão para baixar. Depois é só abrir o arquivo baixado e instalar; quem já tem o aplicativo instala por cima, mantendo tudo salvo.</p>
+  <p class="note"><strong>Android, TV Box e Smart TV:</strong> toque no botão para baixar, abra o arquivo baixado e instale; quem já tem o aplicativo instala por cima, mantendo tudo salvo.</p>
+  <a id="btn-abrir-iphone" href="app.html">🍎 Abrir no iPhone</a>
+  <p class="note"><strong>iPhone:</strong> toque em abrir, depois em Compartilhar → Adicionar à Tela de Início para usar como aplicativo, em tela cheia.</p>
   <p class="footer">REI DO APK — O REI DO STREAMING</p>
 </main>
 <script>
 (function(){
   var b=document.getElementById('btn-baixar-app');
+  var ip=document.getElementById('btn-abrir-iphone');
   function focar(){try{b.focus({preventScroll:true});}catch(e){b.focus();}}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',focar);
   else focar();
   document.addEventListener('keydown',function(e){
-    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)>-1){e.preventDefault();focar();}
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key)>-1){
+      e.preventDefault();
+      var alvo=(document.activeElement===b)?ip:b;
+      try{alvo.focus({preventScroll:true});}catch(err){alvo.focus();}
+    }
   });
 })();
 </script>
