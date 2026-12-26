@@ -1,8 +1,8 @@
 {
-  "versionCode": 72,
-  "versionName": "8.1",
+  "versionCode": 73,
+  "versionName": "8.2",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: atualização automática. O aplicativo procura e baixa a versão nova sozinho, conferindo o download inteiro; quando estiver pronta, é só tocar em Instalar agora e confirmar. Instala por cima mantendo tudo salvo, sem desinstalar.",
+  "message": "Nova versão do REI DO APK: categoria Gerar corrigida, passando direto pela página de aviso do servidor. O aplicativo procura e baixa a versão nova sozinho, conferindo o download inteiro; quando estiver pronta, é só tocar em Instalar agora e confirmar. Instala por cima mantendo tudo salvo, sem desinstalar.",
   "apkSize": 2868176,
-  "apkSha256": "34c4b405a59b67c287d98522f60ba9a9e6dbc9e312923f3ceda41d026caab3f9"
+  "apkSha256": "0516f44252f671df3bca7c597d526cf20cb4d10c39d63e37b91d20f06b5f2cef"
 }

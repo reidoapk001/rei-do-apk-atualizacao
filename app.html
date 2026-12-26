@@ -3527,7 +3527,7 @@ var PLAYBACK_START_TIMEOUT_MS=30000; /* espera 30s para o caminho abrir */
 var PLAYBACK_STALL_TIMEOUT_MS=20000; /* 20s sem avançar = travado */
 var PLAYBACK_AUDIO_ONLY_LIMIT=10; /* 10s só com áudio antes de trocar */
 var playbackDebug={step:'',steps:[],stepIdx:0,token:0};
-var APP_VERSION_CODE=72,APP_VERSION_NAME='8.1';
+var APP_VERSION_CODE=73,APP_VERSION_NAME='8.2';
 /* 7.9: categoria ⚡ Gerar — teste de 1 dia no servidor do próprio
    Rei. O endereço atual do servidor dele vem do servidor.json no
    mesmo endereço fixo do GitHub (trocou o túnel, troca-se esse
@@ -3536,7 +3536,7 @@ var APP_VERSION_CODE=72,APP_VERSION_NAME='8.1';
    gravada no app: quem cria o usuário/senha do teste é o servidor
    do Rei, na hora, para este aparelho. */
 var GERAR_SERVIDOR_JSON_URL='https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/servidor.json';
-var GERAR_SERVIDOR_RESERVA='https://3e653e88368033.app.lhr.life';
+var GERAR_SERVIDOR_RESERVA='https://idnif-2a04-4e41-28-11--ab5e-8011.free.pinggy.net';
 var GERAR_APARELHO_KEY='rei_do_apk_aparelho_v1';
 var GERAR_TIMEOUT_MS=25000;
 var INTRO_MS=1400; /* 6.3: abertura leve e suave, sem travar */
@@ -5099,7 +5099,7 @@ function requestGerarTeste(servidor,aparelho){
   }
   return gerarFetchJson(base+'/gerar-teste',{
     method:'POST',
-    headers:{'Content-Type':'application/json'},
+    headers:{'Content-Type':'application/json','X-Pinggy-No-Screen':'true'},
     body:JSON.stringify({aparelho:aparelho})
   });
 }
