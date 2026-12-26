@@ -3521,7 +3521,7 @@ var PLAYBACK_START_TIMEOUT_MS=30000; /* espera 30s para o caminho abrir */
 var PLAYBACK_STALL_TIMEOUT_MS=20000; /* 20s sem avançar = travado */
 var PLAYBACK_AUDIO_ONLY_LIMIT=10; /* 10s só com áudio antes de trocar */
 var playbackDebug={step:'',steps:[],stepIdx:0,token:0};
-var APP_VERSION_CODE=70,APP_VERSION_NAME='7.9';
+var APP_VERSION_CODE=71,APP_VERSION_NAME='8.0';
 /* 7.9: categoria ⚡ Gerar — teste de 1 dia no servidor do próprio
    Rei. O endereço atual do servidor dele vem do servidor.json no
    mesmo endereço fixo do GitHub (trocou o túnel, troca-se esse
@@ -8551,7 +8551,9 @@ function updateInfoIfNewer(info){
   if(!(code>currentVersionCode()))return null;
   if(!/^https:\/\//i.test(url))return null;
   return {versionCode:code,versionName:String(info.versionName||code),
-    apkUrl:url,message:String(info.message||'')};
+    apkUrl:url,message:String(info.message||''),
+    apkSize:parseInt(info.apkSize,10)||0,
+    apkSha256:String(info.apkSha256||'').toLowerCase()};
 }
 function showUpdateCard(info){
   if(ssActive)exitScreensaver(); /* aviso de atualização acorda o descanso */
@@ -8690,7 +8692,7 @@ function answerUpdate(accept){
   if(typeof window!=='undefined'&&window.ReiPip&&window.ReiPip.downloadUpdate){
     updateDownloading=true;
     setUpdateStatus('Baixando a atualização... 0%',0);
-    try{window.ReiPip.downloadUpdate(pendingUpdate.apkUrl);}
+    try{if(window.ReiPip.downloadUpdateChecked)window.ReiPip.downloadUpdateChecked(pendingUpdate.apkUrl,pendingUpdate.apkSize||0,pendingUpdate.apkSha256||'');else window.ReiPip.downloadUpdate(pendingUpdate.apkUrl);}
     catch(e){updateDownloading=false;setUpdateStatus('Não deu para baixar agora. Tente de novo mais tarde.',null);}
     return true;
   }
