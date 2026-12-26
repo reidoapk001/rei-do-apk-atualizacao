@@ -1,6 +1,6 @@
 {
-  "versionCode": 52,
-  "versionName": "6.1",
+  "versionCode": 53,
+  "versionName": "6.2",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: o áudio do chat agora sai com a voz limpa, igual aplicativo de conversa — segure para gravar, solte para enviar, deslize para cancelar, ou toque para ouvir antes de enviar. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: o site do aplicativo agora abre com o código embaralhado, para quem pegar o link não ver o código-fonte legível, e com bloqueio do botão direito e dos atalhos de inspeção. Toque em Atualizar agora para baixar e instalar."
 }
