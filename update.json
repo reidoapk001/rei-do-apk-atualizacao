@@ -1,6 +1,6 @@
 {
-  "versionCode": 48,
-  "versionName": "5.7",
+  "versionCode": 49,
+  "versionName": "5.8",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: na Smart TV, ao abrir as categorias elas expandem pela tela e o play continua ligado numa janelinha bem menor no canto, sem parar imagem nem som; selecionar outro canal troca na janelinha e Voltar volta expandido. Enquanto o conteúdo abre, aparece o anúncio do REI DO APK e some sozinho quando começa a transmitir. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: o chat ficou em balões estilo conversa, com foto, áudio com forma de onda e campo Mensagem arredondado; o fundo ficou bem discreto atrás do catálogo; as notícias do G1 e os lançamentos de cinema rolam devagar mostrando tudo; e a logo REI DO APK pequena fica fixa no play sem atrapalhar. Toque em Atualizar agora para baixar e instalar."
 }
