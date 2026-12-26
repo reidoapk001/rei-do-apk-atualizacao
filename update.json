@@ -1,6 +1,6 @@
 {
-  "versionCode": 55,
-  "versionName": "6.4",
+  "versionCode": 56,
+  "versionName": "6.5",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: o chat na Smart TV agora fica inteiro na tela, sem cortar abas, votação nem o campo Mensagem, e o controle vai e volta entre os conteúdos e o chat sem travar. Quem está cadastrado no chat e vendo um conteúdo agora vê a mensagem em texto abaixo do play, sem atrapalhar, e pode ligar ou desligar essa visualização no interruptor dentro do chat. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: o botão Servidor agora abre o link novo que você confirmou. Todo o resto continua igual, sem perder conta, listas, servidores, favoritos nem o cadastro do chat. Toque em Atualizar agora para baixar e instalar."
 }
