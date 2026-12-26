@@ -1,6 +1,6 @@
 {
-  "versionCode": 60,
-  "versionName": "6.9",
+  "versionCode": 61,
+  "versionName": "7.0",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: instalação corrigida — o aplicativo confere se a atualização baixou inteira e se é mesmo o REI DO APK novo antes de abrir o instalador, tenta baixar de novo se cortar, e instala por cima sem desinstalar e sem perder conta, listas, servidores, favoritos nem o cadastro do chat. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: abrindo sem nenhuma conta ou lista, o lugar de colocar o link da lista IPTV e o servidor, usuário e senha aparece de primeira, bem visível, aceitando qualquer servidor que você colocar, como na primeira versão. Chat e Rádio continuam acessíveis sem lista, e com conta ou lista salva o aplicativo abre direto nos conteúdos. Toque em Atualizar agora para baixar e instalar."
 }
