@@ -1,6 +1,6 @@
 {
-  "versionCode": 44,
-  "versionName": "5.3",
+  "versionCode": 45,
+  "versionName": "5.4",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: o chat agora tem cadastro com nome e telefone, lista de pessoas e conversa privada igual aplicativo de conversa, com aviso de quem mandou mensagem. O chat aparece no começo do app mesmo sem lista, e dá para ditar a mensagem e buscar falando pelo microfone. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: no catálogo, a imagem do conteúdo focado ou tocado fica tipo holograma 3D em 360°, inclinando com brilho holográfico antes de selecionar. Toque em Atualizar agora para baixar e instalar."
 }
