@@ -1,6 +1,6 @@
 {
-  "versionCode": 58,
-  "versionName": "6.7",
+  "versionCode": 59,
+  "versionName": "6.8",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: corrigido colocar servidor, usuário e senha e lista M3U, que voltaram a conectar e carregar os conteúdos, com aviso claro quando o servidor recusa a conta. Todo o resto continua igual, sem perder conta, listas, servidores, favoritos nem o cadastro do chat. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: colocar servidor, usuário e senha e lista IPTV com correspondência paciente — o aplicativo tenta as formas do endereço, segue redirecionamento e usa a lista do próprio servidor quando a API não responde, até abrir os conteúdos. Todo o resto continua igual, sem perder conta, listas, servidores, favoritos nem o cadastro do chat. Toque em Atualizar agora para baixar e instalar."
 }
