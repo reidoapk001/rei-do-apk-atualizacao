@@ -1,6 +1,6 @@
 {
-  "versionCode": 62,
-  "versionName": "7.1",
+  "versionCode": 63,
+  "versionName": "7.2",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: corrigido o aplicativo via web, que ficava só carregando depois de colocar servidor, usuário e senha ou lista M3U no navegador. Agora cada tentativa tem limite de tempo, os conteúdos abrem quando o servidor corresponde e, se o servidor barrar a leitura pelo navegador, aparece um aviso claro oferecendo abrir no aplicativo, sem apagar o que você colocou. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: agora, quem entra pelo navegador só vê o convite para baixar o aplicativo, sem ficar carregando nem dar erro de servidor. O aplicativo continua completo, com TV, filmes, séries, rádio e chat ao vivo, e instala por cima mantendo tudo salvo. Toque em Atualizar agora para baixar e instalar."
 }
