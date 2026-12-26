@@ -1,8 +1,12 @@
 {
   "ligado": true,
-  "texto": "Confira a publicação no Instagram",
-  "link": "https://www.instagram.com/p/DhajQA0uzQk/",
+  "perfil": "plantaonoticiapiracicabaa",
+  "nome": "Plantão Notícia Piracicaba",
+  "texto": "Últimas publicações no Instagram",
+  "link": "https://www.instagram.com/plantaonoticiapiracicabaa/",
+  "publicacao": "https://www.instagram.com/p/DhajQA0uzQk/",
   "intervaloMinutos": 5,
-  "duracaoSegundos": 12,
-  "noCarregamento": true
+  "duracaoSegundos": 15,
+  "noCarregamento": true,
+  "atualizarMinutos": 5
 }
