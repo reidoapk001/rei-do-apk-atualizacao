@@ -1,6 +1,6 @@
 {
-  "versionCode": 61,
-  "versionName": "7.0",
+  "versionCode": 62,
+  "versionName": "7.1",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: abrindo sem nenhuma conta ou lista, o lugar de colocar o link da lista IPTV e o servidor, usuário e senha aparece de primeira, bem visível, aceitando qualquer servidor que você colocar, como na primeira versão. Chat e Rádio continuam acessíveis sem lista, e com conta ou lista salva o aplicativo abre direto nos conteúdos. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: corrigido o aplicativo via web, que ficava só carregando depois de colocar servidor, usuário e senha ou lista M3U no navegador. Agora cada tentativa tem limite de tempo, os conteúdos abrem quando o servidor corresponde e, se o servidor barrar a leitura pelo navegador, aparece um aviso claro oferecendo abrir no aplicativo, sem apagar o que você colocou. Toque em Atualizar agora para baixar e instalar."
 }
