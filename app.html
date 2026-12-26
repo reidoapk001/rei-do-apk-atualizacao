@@ -759,6 +759,11 @@ textarea.field{min-height:118px;line-height:1.45;font-size:14px}
 #update-progress.hidden{display:none!important}
 #update-progress-bar{height:100%;width:0;background:var(--cor-dourado);transition:width .25s}
 #update-status.hidden{display:none!important}
+#update-title{font-size:19px}
+#update-download-pill{position:fixed;right:14px;bottom:92px;z-index:11900;max-width:min(340px,calc(100% - 28px));background:rgba(12,12,14,.88);border:1px solid rgba(191,149,63,.75);border-radius:999px;padding:8px 14px;color:#f5f0df;font-size:13px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none;display:flex;align-items:center;gap:10px}
+#update-download-pill.hidden{display:none!important}
+#update-pill-bar-wrap{display:block;width:72px;height:6px;background:rgba(255,255,255,.16);border-radius:4px;overflow:hidden;flex:none}
+#update-pill-bar{display:block;height:100%;width:0;background:var(--cor-dourado);transition:width .25s}
 
 /* 3.1: categoria Super Anime — botão dourado no cabeçalho e acima das
    abas do modal Lista/Login; card do canal com selo AO VIVO */
@@ -2912,11 +2917,12 @@ body{background-attachment:scroll}
 <div id="bg-news-wrap" aria-hidden="true"><div id="bg-news-veil"></div><div id="bg-news-panel"><div id="bg-news-head"><span id="bg-news-badge">G1</span><span id="bg-news-title">Notícias em tempo real</span></div><div id="bg-news-list" class="bg-news-viewport"></div><div id="bg-news-foot"></div></div></div>
 <div id="bg-cinema-wrap" aria-hidden="true"><div id="bg-cinema-veil"></div><div id="bg-cinema-panel"><div id="bg-cinema-title">🎬 Lançamentos de cinema</div><div class="bg-cinema-rowtitle">🍿 Nos cinemas</div><div id="bg-cinema-now" class="bg-cinema-grid"></div><div class="bg-cinema-rowtitle">🔜 Em breve nos cinemas</div><div id="bg-cinema-soon" class="bg-cinema-grid"></div><div id="bg-cinema-foot"></div></div></div>
 
-<div id="update-card" class="hidden" role="dialog" aria-label="Nova versão disponível">
-  <p><strong>👑 Nova versão disponível</strong><br><span id="update-version"></span><br><span id="update-message"></span></p>
+<div id="update-download-pill" class="hidden" role="status" aria-live="polite"><span id="update-pill-text">Baixando atualização...</span><span id="update-pill-bar-wrap"><span id="update-pill-bar"></span></span></div>
+<div id="update-card" class="hidden" role="dialog" aria-label="Atualização pronta">
+  <p><strong id="update-title">👑 Atualização pronta</strong><br><span id="update-version"></span><br><span id="update-message"></span></p>
   <div id="update-progress" class="hidden"><div id="update-progress-bar"></div></div>
   <p id="update-status" class="hidden"></p>
-  <div class="update-btns"><button type="button" id="btn-update-now" class="pbtn" onclick="answerUpdate(true)">Atualizar agora</button>
+  <div class="update-btns"><button type="button" id="btn-update-now" class="pbtn" onclick="answerUpdate(true)">Instalar agora</button>
   <button type="button" id="btn-update-later" class="pbtn red" onclick="answerUpdate(false)">Depois</button></div>
 </div>
 
@@ -3521,7 +3527,7 @@ var PLAYBACK_START_TIMEOUT_MS=30000; /* espera 30s para o caminho abrir */
 var PLAYBACK_STALL_TIMEOUT_MS=20000; /* 20s sem avançar = travado */
 var PLAYBACK_AUDIO_ONLY_LIMIT=10; /* 10s só com áudio antes de trocar */
 var playbackDebug={step:'',steps:[],stepIdx:0,token:0};
-var APP_VERSION_CODE=71,APP_VERSION_NAME='8.0';
+var APP_VERSION_CODE=72,APP_VERSION_NAME='8.1';
 /* 7.9: categoria ⚡ Gerar — teste de 1 dia no servidor do próprio
    Rei. O endereço atual do servidor dele vem do servidor.json no
    mesmo endereço fixo do GitHub (trocou o túnel, troca-se esse
@@ -3530,7 +3536,7 @@ var APP_VERSION_CODE=71,APP_VERSION_NAME='8.0';
    gravada no app: quem cria o usuário/senha do teste é o servidor
    do Rei, na hora, para este aparelho. */
 var GERAR_SERVIDOR_JSON_URL='https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/servidor.json';
-var GERAR_SERVIDOR_RESERVA='https://7e7ddab407b978.app.lhr.life';
+var GERAR_SERVIDOR_RESERVA='https://3e653e88368033.app.lhr.life';
 var GERAR_APARELHO_KEY='rei_do_apk_aparelho_v1';
 var GERAR_TIMEOUT_MS=25000;
 var INTRO_MS=1400; /* 6.3: abertura leve e suave, sem travar */
@@ -3628,6 +3634,16 @@ var updateChecked=false,pendingUpdate=null,updateDownloading=false;
 var updateLastCheckAt=0,updateHiddenAt=0,updateNativeSeq=0,updateNativeWaiters={};
 var UPDATE_RETRY_DELAYS=[1200,3000]; /* 3.6: tenta de novo se a consulta falhar */
 var UPDATE_RETURN_MS=60000; /* voltou ao app depois de 1 min: procura de novo */
+/* 8.1: atualização automática do jeito que o Android deixa fora da
+   Play Store: procura sozinho ao abrir e de tempos em tempos,
+   baixa sozinho em segundo plano conferindo o arquivo, e quando
+   está pronto mostra "Atualização pronta" para confirmar a
+   instalação com um toque. Instalação silenciosa o Android não
+   permite para app fora da loja. */
+var UPDATE_PERIODIC_MS=15*60*1000; /* procura de novo a cada 15 min aberto */
+var UPDATE_READY_KEY='rei_do_apk_update_ready_v1'; /* pronta/depois, lembra */
+var updateReady=false,updateDeferredCode=0,updatePeriodicTimer=null;
+var updatePillTimer=null,updateInstalling=false;
 var superAnimeEntries=null,superAnimeReturn=null,superAnimeLoadToken=0;
 var chatName='',chatPhone='',chatClientId='',chatPanelOpen=false,chatMinimized=false,chatDesired=false;
 var chatView='room',chatPrivatePeer=null,chatPrivateByPeer={},chatPrivateUnread={},chatPeople={}; /* 5.3 */
@@ -8529,12 +8545,21 @@ function exitScreensaver(){
   return true;
 }
 
-/* ===== 3.0/3.6/4.8: aviso de atualização dentro do app, em primeira mão =====
-   Ao abrir (uma vez por sessão), consulta o arquivo de versão no
-   endereço fixo. Se houver versão maior, mostra a mensagem
-   "Nova versão disponível"; clicando em Atualizar agora, baixa o
-   arquivo e abre a instalação para confirmar com um toque.
-   Sem resposta ou sem versão nova: nada aparece, app abre normal. */
+/* ===== 8.1: atualização automática (o mais automático que o
+   Android permite fora da Play Store) =====
+   Ao abrir, ao voltar ao app e a cada 15 minutos com o app aberto,
+   procura atualização sozinho em primeira mão, mesmo sem conta ou
+   lista. Achando versão nova, baixa sozinho em segundo plano com
+   progresso discreto num selo pequeno, sem roubar foco nem atrapalhar
+   play/chat, conferindo tamanho e integridade; se cortar, tenta de
+   novo. Pronto o download, mostra o cartão grande "Atualização
+   pronta" com "Instalar agora", que abre a instalação do Android
+   para confirmar com um toque — instalação silenciosa o Android
+   não deixa para aplicativo fora da loja. "Depois" lembra e volta
+   a mostrar na próxima abertura, sem baixar de novo se o arquivo
+   já está conferido no aparelho. Já estando na mais nova, nada
+   aparece. No navegador (iPhone/web) não há instalação: o cartão
+   oferece baixar o arquivo. */
 function currentVersionCode(){
   try{
     if(typeof window!=='undefined'&&window.ReiPip&&window.ReiPip.appVersionCode){
@@ -8555,29 +8580,106 @@ function updateInfoIfNewer(info){
     apkSize:parseInt(info.apkSize,10)||0,
     apkSha256:String(info.apkSha256||'').toLowerCase()};
 }
-function showUpdateCard(info){
-  if(ssActive)exitScreensaver(); /* aviso de atualização acorda o descanso */
-  pendingUpdate=info;
+function updateHasNative(){
+  return typeof window!=='undefined'&&window.ReiPip&&
+    (window.ReiPip.installUpdate||window.ReiPip.downloadUpdate);
+}
+function updateCanAutoDownload(){
+  return typeof window!=='undefined'&&window.ReiPip&&
+    !!window.ReiPip.prepareUpdate;
+}
+function saveUpdateReadyState(){
+  try{
+    if(pendingUpdate)localStorage.setItem(UPDATE_READY_KEY,JSON.stringify({
+      info:pendingUpdate,ready:!!updateReady,
+      deferredCode:updateDeferredCode||0}));
+    else localStorage.removeItem(UPDATE_READY_KEY);
+  }catch(e){}
+}
+function loadUpdateReadyState(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(UPDATE_READY_KEY)||'null');
+    if(!raw||!raw.info)return null;
+    var info=updateInfoIfNewer(raw.info);
+    if(!info){localStorage.removeItem(UPDATE_READY_KEY);return null;}
+    return {info:info,ready:!!raw.ready,
+      deferredCode:parseInt(raw.deferredCode,10)||0};
+  }catch(e){return null;}
+}
+function setUpdatePill(text,pct,autoHideMs){
+  var pill=$('update-download-pill');
+  if(!pill)return;
+  clearTimeout(updatePillTimer);updatePillTimer=null;
+  if(!text){pill.classList.add('hidden');return;}
+  var t=$('update-pill-text');if(t)t.textContent=text;
+  var bar=$('update-pill-bar');
+  if(bar)bar.style.width=(pct==null?0:Math.max(0,Math.min(100,pct)))+'%';
+  pill.classList.remove('hidden');
+  if(autoHideMs)updatePillTimer=setTimeout(function(){
+    pill.classList.add('hidden');},autoHideMs);
+}
+function showUpdateCard(info,ready){
+  if(ssActive)exitScreensaver(); /* atualização acorda o descanso */
+  pendingUpdate=info;updateReady=!!ready;
+  saveUpdateReadyState();
   var card=$('update-card');if(!card)return false;
+  var title=$('update-title');
+  if(title)title.textContent=updateReady?'👑 Atualização pronta':'👑 Nova versão disponível';
   var v=$('update-version');
   if(v)v.textContent='Versão '+info.versionName+' (você está na '+APP_VERSION_NAME+')';
   var m=$('update-message');
-  if(m)m.textContent=info.message||'Toque em Atualizar agora para baixar e instalar.';
+  if(m)m.textContent=updateReady
+    ?'Já baixei e conferi a atualização. Toque em Instalar agora e confirme na tela do Android. Instala por cima, mantendo tudo salvo.'
+    :(info.message||'Toque em Instalar agora para baixar e instalar.');
+  var btn=$('btn-update-now');
+  if(btn)btn.textContent=updateCanAutoDownload()?'Instalar agora':'Atualizar agora';
   card.classList.remove('hidden');
-  var btn=$('btn-update-now');if(btn&&btn.focus){try{btn.focus();}catch(e){}}
+  if(btn&&btn.focus){try{btn.focus();}catch(e){}}
   return true;
 }
 function hideUpdateCard(){
   var card=$('update-card');if(card)card.classList.add('hidden');
 }
+function startAutoUpdateDownload(info){
+  /* Baixa sozinho em segundo plano; arquivo já conferido no
+     aparelho não baixa de novo (a ponte nativa confere antes). */
+  pendingUpdate=info;
+  if(!updateCanAutoDownload())return showUpdateCard(info,false); /* web/ponte antiga */
+  if(updateDownloading||updateInstalling)return true;
+  updateDownloading=true;
+  setUpdatePill('Baixando atualização '+info.versionName+'... 0%',0);
+  saveUpdateReadyState();
+  try{
+    if(window.ReiPip.prepareUpdate)
+      window.ReiPip.prepareUpdate(info.apkUrl,info.apkSize||0,info.apkSha256||'');
+    else if(window.ReiPip.downloadUpdateChecked)
+      window.ReiPip.downloadUpdateChecked(info.apkUrl,info.apkSize||0,info.apkSha256||'');
+    else window.ReiPip.downloadUpdate(info.apkUrl);
+  }catch(e){
+    updateDownloading=false;
+    setUpdatePill('Não deu para baixar a atualização agora.',null,8000);
+    return false;
+  }
+  return true;
+}
+function handleNewerUpdate(info){
+  /* Mesma versão já pronta e adiada nesta abertura: não insiste.
+     Versão ainda maior que a adiada: baixa e mostra. */
+  if(updateDeferredCode&&info.versionCode<=updateDeferredCode&&
+     pendingUpdate&&pendingUpdate.versionCode>=info.versionCode)
+    return true;
+  if(pendingUpdate&&pendingUpdate.versionCode===info.versionCode&&
+     (updateReady||updateDownloading)){
+    if(updateReady&&!updateDeferredCode)showUpdateCard(info,true);
+    return true;
+  }
+  updateReady=false;
+  return startAutoUpdateDownload(info);
+}
 function updateCheckUrl(attempt){
-  /* 3.6: parâmetro de tempo em toda consulta — nunca vem do cache */
   return UPDATE_JSON_URL+'?t='+Date.now()+'-'+(attempt||0);
 }
 function fetchUpdateInfoNative(attempt){
-  /* No app Android a consulta vai pela ponte nativa (HttpURLConnection),
-     sem depender do fetch da WebView, que em alguns aparelhos falha em
-     silêncio a partir da página local. */
   return new Promise(function(resolve,reject){
     var id=++updateNativeSeq;
     var done=false;
@@ -8627,7 +8729,7 @@ function fetchUpdateInfoWeb(attempt){
 function fetchUpdateInfo(attempt){
   if(typeof window!=='undefined'&&window.ReiPip&&window.ReiPip.checkUpdate){
     return fetchUpdateInfoNative(attempt).catch(function(){
-      return fetchUpdateInfoWeb(attempt); /* ponte falhou: tenta pela página */
+      return fetchUpdateInfoWeb(attempt);
     });
   }
   return fetchUpdateInfoWeb(attempt);
@@ -8635,20 +8737,48 @@ function fetchUpdateInfo(attempt){
 function checkForUpdateAttempt(attempt){
   return fetchUpdateInfo(attempt).then(function(info){
     var newer=updateInfoIfNewer(info);
-    if(!newer)return false; /* respondeu e não há versão maior: sem aviso */
-    return showUpdateCard(newer);
+    if(!newer){
+      /* já está na mais nova: limpa lembrança e não mostra nada */
+      pendingUpdate=null;updateReady=false;updateDeferredCode=0;
+      saveUpdateReadyState();hideUpdateCard();setUpdatePill(null);
+      return false;
+    }
+    return handleNewerUpdate(newer);
   }).catch(function(){
-    if(attempt>=UPDATE_RETRY_DELAYS.length)return false;
+    if(attempt>=UPDATE_RETRY_DELAYS.length){
+      /* sem rede: se já tinha atualização pronta guardada, mostra */
+      var saved=loadUpdateReadyState();
+      if(saved&&saved.ready)return showUpdateCard(saved.info,true);
+      return false;
+    }
     return new Promise(function(resolve){
       setTimeout(function(){resolve(checkForUpdateAttempt(attempt+1));},
         UPDATE_RETRY_DELAYS[attempt]);
     });
   });
 }
+function schedulePeriodicUpdateCheck(){
+  if(updatePeriodicTimer)return updatePeriodicTimer;
+  updatePeriodicTimer=setInterval(function(){
+    if(typeof document!=='undefined'&&document.hidden)return;
+    checkForUpdate(true);
+  },UPDATE_PERIODIC_MS);
+  return updatePeriodicTimer;
+}
 function checkForUpdate(force){
   if(updateChecked&&!force)return Promise.resolve(false);
   updateChecked=true;
   updateLastCheckAt=Date.now();
+  schedulePeriodicUpdateCheck();
+  /* Pronta e adiada na abertura anterior: mostra de novo nesta
+     abertura; o download já conferido não baixa outra vez. */
+  if(!force||updateLastCheckAt){
+    var saved=loadUpdateReadyState();
+    if(saved&&saved.ready&&!pendingUpdate){
+      pendingUpdate=saved.info;updateReady=true;
+      showUpdateCard(saved.info,true);
+    }
+  }
   return checkForUpdateAttempt(0);
 }
 function handleVisibilityForUpdate(hidden,now){
@@ -8660,9 +8790,7 @@ function handleVisibilityForUpdate(hidden,now){
   return false;
 }
 function restartAppFromLogo(){
-  /* 3.6: clicar no letreiro REI DO APK reinicia o aplicativo de
-     verdade (conta e salvos ficam) e, ao abrir de novo, procura
-     atualização e mostra a mensagem se houver versão maior. */
+  /* Letreiro REI DO APK: reinicia e procura atualização ao abrir. */
   try{sessionStorage.setItem('rei_force_update_check','1');}catch(e){}
   try{
     if(typeof window!=='undefined'&&window.__onRestartApp){window.__onRestartApp();return true;}
@@ -8680,20 +8808,29 @@ function setUpdateStatus(text,pct){
   if(bar&&pct!=null)bar.style.width=Math.max(0,Math.min(100,pct))+'%';
 }
 function answerUpdate(accept){
-  if(!accept){hideUpdateCard();
-    /* 4.8: Depois libera o app — foco volta para o modal de lista
-       (primeira abertura sem conta) ou para a grade */
+  if(!accept){
+    /* Depois: lembra, esconde agora e volta a mostrar na próxima
+       abertura, sem baixar de novo o arquivo já conferido. */
+    if(pendingUpdate)updateDeferredCode=pendingUpdate.versionCode;
+    saveUpdateReadyState();
+    hideUpdateCard();
     if(modalIsOpen()){if(autoFocusEnabled())focusEl(firstEntryActive?$('first-list-url'):$('mode-presets'));}
     else if(!playerIsOpen())focusGridFirst();
     return false;}
-  if(!pendingUpdate||updateDownloading)return false;
-  /* No app Android: baixa e abre a instalação (ponte nativa).
-     No navegador: abre o arquivo em nova aba para baixar. */
-  if(typeof window!=='undefined'&&window.ReiPip&&window.ReiPip.downloadUpdate){
-    updateDownloading=true;
-    setUpdateStatus('Baixando a atualização... 0%',0);
-    try{if(window.ReiPip.downloadUpdateChecked)window.ReiPip.downloadUpdateChecked(pendingUpdate.apkUrl,pendingUpdate.apkSize||0,pendingUpdate.apkSha256||'');else window.ReiPip.downloadUpdate(pendingUpdate.apkUrl);}
-    catch(e){updateDownloading=false;setUpdateStatus('Não deu para baixar agora. Tente de novo mais tarde.',null);}
+  if(!pendingUpdate||updateInstalling)return false;
+  if(updateHasNative()){
+    updateInstalling=true;
+    setUpdateStatus('Abrindo a instalação do Android...',100);
+    try{
+      if(window.ReiPip.installUpdate)
+        window.ReiPip.installUpdate(pendingUpdate.apkUrl,
+          pendingUpdate.apkSize||0,pendingUpdate.apkSha256||'');
+      else if(window.ReiPip.downloadUpdateChecked)
+        window.ReiPip.downloadUpdateChecked(pendingUpdate.apkUrl,
+          pendingUpdate.apkSize||0,pendingUpdate.apkSha256||'');
+      else window.ReiPip.downloadUpdate(pendingUpdate.apkUrl);
+    }catch(e){updateInstalling=false;
+      setUpdateStatus('Não deu para abrir a instalação agora. Tente de novo.',null);}
     return true;
   }
   try{window.open(pendingUpdate.apkUrl,'_blank');}catch(e){}
@@ -8702,10 +8839,31 @@ function answerUpdate(accept){
 }
 function onUpdateProgress(pct,state){
   pct=parseInt(pct,10);if(isNaN(pct))pct=0;
-  if(state==='downloading'){setUpdateStatus('Baixando a atualização... '+pct+'%',pct);return true;}
-  if(state==='installing'){updateDownloading=false;setUpdateStatus('Download pronto. Confirme a instalação na tela do Android.',100);return true;}
-  if(state==='permission'){updateDownloading=false;setUpdateStatus('Permita instalar o REI DO APK na tela do Android e toque em Atualizar agora de novo.',null);return false;}
-  if(state==='error'){updateDownloading=false;setUpdateStatus('Não deu para baixar a atualização. Confira a internet e tente de novo.',null);return false;}
+  if(state==='downloading'){
+    updateDownloading=true;
+    if(updateCardIsOpen())setUpdateStatus('Baixando a atualização... '+pct+'%',pct);
+    else if(pendingUpdate)setUpdatePill(
+      'Baixando atualização '+pendingUpdate.versionName+'... '+pct+'%',pct);
+    return true;}
+  if(state==='ready'){
+    /* download pronto e conferido: cartão grande para confirmar */
+    updateDownloading=false;updateReady=true;setUpdatePill(null);
+    if(pendingUpdate&&!updateDeferredCode)showUpdateCard(pendingUpdate,true);
+    else saveUpdateReadyState();
+    return true;}
+  if(state==='installing'){updateDownloading=false;updateInstalling=false;
+    updateReady=true;saveUpdateReadyState();
+    setUpdateStatus('Confirme a instalação na tela do Android.',100);return true;}
+  if(state==='permission'){updateDownloading=false;updateInstalling=false;
+    updateReady=true;saveUpdateReadyState();
+    if(pendingUpdate)showUpdateCard(pendingUpdate,true);
+    setUpdateStatus('Permita instalar o REI DO APK na tela do Android e toque em Instalar agora de novo. Não precisa baixar outra vez.',null);
+    return false;}
+  if(state==='error'){updateDownloading=false;updateInstalling=false;
+    if(updateCardIsOpen())
+      setUpdateStatus('Não deu para baixar a atualização. Confira a internet; o aplicativo tenta de novo sozinho.',null);
+    else setUpdatePill('Atualização não baixou agora. Tento de novo depois.',null,8000);
+    return false;}
   return false;
 }
 
@@ -11404,7 +11562,7 @@ if(typeof module!=='undefined'&&module.exports){
   module.exports={norm:norm,esc:esc,normalizeServer:normalizeServer,parseServerInput:parseServerInput,normalizePlaylistUrl:normalizePlaylistUrl,_iptvFetchText:iptvFetchText,_fetchCatalogChecked:fetchCatalogChecked,_entryFailureMessage:entryFailureMessage,parsePlaylistText:parsePlaylistText,_addressVariants:addressVariants,_serverBaseCandidates:serverBaseCandidates,_playlistUrlCandidates:playlistUrlCandidates,_catalogFromServerM3u:catalogFromServerM3u,_parseJsonLoose:parseJsonLoose,IPTV_BROWSER_TIMEOUT_MS:IPTV_BROWSER_TIMEOUT_MS,_setIptvBrowserTimeoutMs:function(ms){IPTV_BROWSER_TIMEOUT_MS=ms;},
     buildStreamUrl:buildStreamUrl,playbackPlan:playbackPlan,playbackStepUrl:playbackStepUrl,_playbackState:function(){return{step:playbackDebug.step,steps:playbackDebug.steps.slice(),stepIdx:playbackDebug.stepIdx,token:playbackDebug.token};},PLAYBACK_START_TIMEOUT_MS:PLAYBACK_START_TIMEOUT_MS,PLAYBACK_STALL_TIMEOUT_MS:PLAYBACK_STALL_TIMEOUT_MS,PLAYBACK_AUDIO_ONLY_LIMIT:PLAYBACK_AUDIO_ONLY_LIMIT,_hasVideoImage:hasVideoImage,_isAudioOnlyPlayback:isAudioOnlyPlayback,_ensureVideoVisible:ensureVideoVisible,makeMyServer:makeMyServer,serverDisplayName:serverDisplayName,pickNextIndex:pickNextIndex,
     toggleFavoriteList:toggleFavoriteList,makeFavorite:makeFavorite,upsertContinueList:upsertContinueList,
-    trimCatalogForCache:trimCatalogForCache,pipAspectRatio:pipAspectRatio,pipStateFrom:pipStateFrom,recentHighlights:recentHighlights,GRID_BATCH:GRID_BATCH,CONTROLS_IDLE_MS:CONTROLS_IDLE_MS,BG_VIDEO_URL:BG_VIDEO_URL,BG_VIDEO_LOCAL_URL:BG_VIDEO_LOCAL_URL,BG_VIDEO_URLS:BG_VIDEO_URLS,BG_VIDEO_INTERVAL_MS:BG_VIDEO_INTERVAL_MS,BG_IMAGE_MS:BG_IMAGE_MS,BG_COVER_URL:BG_COVER_URL,_scheduleBgNext:scheduleBgNext,_bgVideoState:function(){return{index:bgVideoIndex,current:bgVideoCurrent,failed:bgVideoFailed.slice(),started:bgVideoStarted,cyclePos:bgCyclePos,weatherShown:(function(){try{var w=$('bg-weather-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),newsShown:(function(){try{var w=$('bg-news-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),cinemaShown:(function(){try{var w=$('bg-cinema-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),coverShown:(function(){try{var w=$('bg-cover-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),coverTurn:bgCoverTurn};},_resetBgVideo:function(){bgCoverTurn=0;bgImagePhase=false;bgVideoIndex=0;bgVideoCurrent=-1;bgVideoFailed=[false,false];bgVideoStarted=false;bgCyclePos=0;weatherData=null;weatherFetchedAt=0;weatherFetching=null;newsData=null;newsFetchedAt=0;newsFetching=null;cinemaData=null;cinemaFetchedAt=0;cinemaFetching=null;clearTimeout(bgVideoTimer);bgVideoTimer=null;clearTimeout(bgVideoHideTimer);hideBgVideo();try{localStorage.removeItem(WEATHER_CACHE_KEY);localStorage.removeItem(NEWS_CACHE_KEY);localStorage.removeItem(CINEMA_CACHE_KEY);}catch(e){}},WEATHER_CITIES:WEATHER_CITIES,WEATHER_SHOW_MS:WEATHER_SHOW_MS,WEATHER_CACHE_MS:WEATHER_CACHE_MS,_weatherCondition:weatherCondition,_parseWeather:parseWeather,_weatherUrl:weatherUrl,_loadWeather:loadWeather,_showBgCycle:showBgCycle,_showBgWeather:showBgWeather,NEWS_RSS_URL:NEWS_RSS_URL,NEWS_SHOW_MS:NEWS_SHOW_MS,NEWS_CACHE_MS:NEWS_CACHE_MS,_parseNewsRss:parseNewsRss,_loadNews:loadNews,_showBgNews:showBgNews,CINEMA_SHOW_MS:CINEMA_SHOW_MS,CINEMA_CACHE_MS:CINEMA_CACHE_MS,_cinemaUrl:cinemaUrl,_parseCinema:parseCinema,_loadCinema:loadCinema,_showBgCinema:showBgCinema,SCREENSAVER_IDLE_MS:SCREENSAVER_IDLE_MS,SCREENSAVER_SHOW_MS:SCREENSAVER_SHOW_MS,SCREENSAVER_RECHECK_MS:SCREENSAVER_RECHECK_MS,_enterScreensaver:enterScreensaver,_exitScreensaver:exitScreensaver,_tryEnterScreensaver:tryEnterScreensaver,_noteUserActivity:noteUserActivity,_showScreensaverSlot:showScreensaverSlot,_videoIsTransmitting:videoIsTransmitting,_screensaverBlocked:screensaverBlocked,_screensaverState:function(){return{active:ssActive,slot:ssSlot,shown:ssShown,lastActivity:ssLastActivity,cinemaIndex:ssCinemaIndex,cinemaTotal:ssCinemaItems.length,cinemaDone:ssCinemaDone};},SS_CINEMA_ITEM_MS:SS_CINEMA_ITEM_MS,_ssCinemaList:ssCinemaList,_startSsCinema:startSsCinema,_finishSsCinema:finishSsCinema,_resetScreensaver:function(){if(ssActive)exitScreensaver();clearTimeout(ssTimer);ssTimer=null;clearTimeout(ssCycleTimer);ssCycleTimer=null;ssSlot=0;ssShown='';ssLastFocus=null;ssSwallowClickUntil=0;ssCinemaDone=false;ssCinemaItems=[];ssCinemaIndex=0;clearTimeout(ssCinemaTimer);ssCinemaTimer=null;ssLastSchedule=0;var w=$('screensaver');if(w)w.classList.add('hidden');},_ensurePlayerSound:ensurePlayerSound,_showLoadingAd:showLoadingAd,_hideLoadingAd:hideLoadingAd,_loadingAdVisible:loadingAdVisible,PROPAGANDA_JSON_URL:PROPAGANDA_JSON_URL,PROPAGANDA_DEFAULT:PROPAGANDA_DEFAULT,_normalizePropaganda:normalizePropaganda,_applyPropagandaConfig:applyPropagandaConfig,_loadPropaganda:loadPropaganda,_showPropaganda:showPropaganda,_hidePropaganda:hidePropaganda,_maybeShowPropaganda:maybeShowPropaganda,_closePropaganda:closePropaganda,_openPropaganda:openPropaganda,_propagandaState:propagandaState,_resetPropaganda:resetPropaganda,_schedulePropaganda:schedulePropaganda,_propagandaOnPlayStart:propagandaOnPlayStart,_refreshPropagandaEmbed:refreshPropagandaEmbed,_propagandaEmbedLoaded:propagandaEmbedLoaded,_propagandaEmbedFailed:propagandaEmbedFailed,_schedulePropagandaRefresh:schedulePropagandaRefresh,PROPAGANDA_EMBED_TIMEOUT_MS:PROPAGANDA_EMBED_TIMEOUT_MS,_enterMiniCatalog:enterMiniCatalog,INTRO_MS:INTRO_MS,_syncChatViewport:syncChatViewport,_bindChatViewport:bindChatViewport,_scrollChatMessagesToEnd:scrollChatMessagesToEnd,_isSiteBrowser:isSiteBrowser,_requestSiteFullscreen:requestSiteFullscreen,_bindSiteFullscreen:bindSiteFullscreen,_siteFullscreenState:function(){return{done:siteFullscreenDone,pending:siteFullscreenPending,bound:siteFullscreenBound};},_resetSiteFullscreen:function(){siteFullscreenDone=false;siteFullscreenPending=false;},_miniPlayerDragStart:miniPlayerDragStart,_miniPlayerDragMove:miniPlayerDragMove,_miniPlayerDragEnd:miniPlayerDragEnd,_miniPlayerOffset:function(){return Object.assign({},miniPlayerOffset);},_resetMiniPlayerDrag:function(){miniPlayerOffset={x:0,y:0};miniPlayerDrag=null;miniPlayerDragMovedUntil=0;applyMiniPlayerPosition();},_applyMiniPlayerPosition:applyMiniPlayerPosition,_exitMiniCatalog:exitMiniCatalog,_toggleMiniStrip:toggleMiniStrip,_renderMiniStrip:renderMiniStrip,_seekPlayer:seekPlayer,_togglePlayPause:togglePlayPause,_openMiniCatalogStrip:openMiniCatalogStrip,_isSeekableNow:isSeekableNow,_overlayCatalogPayload:overlayCatalogPayload,_selectOverlayCatalog:selectOverlayCatalog,_maybeAskOverlayPermission:maybeAskOverlayPermission,_answerOverlayPermission:answerOverlayPermission,_recheckOverlayPermission:recheckOverlayPermission,_overlayPermissionCardVisible:overlayPermissionCardVisible,_checkForUpdate:checkForUpdate,_updateInfoIfNewer:updateInfoIfNewer,_answerUpdate:answerUpdate,_onUpdateProgress:onUpdateProgress,_resetUpdateCheck:function(){updateChecked=false;pendingUpdate=null;updateDownloading=false;updateLastCheckAt=0;updateHiddenAt=0;},_restartAppFromLogo:restartAppFromLogo,_handleVisibilityForUpdate:handleVisibilityForUpdate,_updateCheckUrl:updateCheckUrl,_setUpdateRetryDelays:function(d){UPDATE_RETRY_DELAYS=d;},_updateState:function(){return{checked:updateChecked,lastCheckAt:updateLastCheckAt,hiddenAt:updateHiddenAt,pending:pendingUpdate};},APP_VERSION_CODE:APP_VERSION_CODE,UPDATE_JSON_URL:UPDATE_JSON_URL,SUPER_ANIME_URL:SUPER_ANIME_URL,CHAT_TOPIC:CHAT_TOPIC,CHAT_BROKER_URL:CHAT_BROKER_URL,CHAT_ROOMS:CHAT_ROOMS,_chatBlockedReason:chatBlockedReason,_validChatPhone:validChatPhone,_formatChatPhone:formatChatPhone,_maskChatPhoneInput:maskChatPhoneInput,_openChatPeople:openChatPeople,_openPrivateChat:openPrivateChat,_backToChatRooms:backToChatRooms,_chatPeopleList:chatPeopleList,_dictateChat:dictateChat,_dictateSearch:dictateSearch,_onSpeechResult:onSpeechResult,_onSpeechError:onSpeechError,_onSearchInput:onSearchInput,CHAT_PRIVATE_TOPIC:CHAT_PRIVATE_TOPIC,_openChat:openChat,_closeChat:closeChat,_minimizeChat:minimizeChat,_submitChatRegister:submitChatRegister,_submitChatMessage:submitChatMessage,_handleChatPayload:handleChatPayload,_changeChatName:changeChatName,_setChatRoom:setChatRoom,_chatRoomTopic:chatRoomTopic,_reactChatMessage:reactChatMessage,_toggleChatEmojis:toggleChatEmojis,_insertChatEmoji:insertChatEmoji,_sendChatPhotoData:sendChatPhotoData,_sendChatAudioData:sendChatAudioData,_toggleChatAudio:toggleChatAudio,_toggleChatRecording:toggleChatRecording,_chatMicPointerDown:chatMicPointerDown,_chatMicPointerMove:chatMicPointerMove,_chatMicPointerUp:chatMicPointerUp,_onChatAudioLevel:onChatAudioLevel,_cancelChatRecording:cancelChatRecording,_sendPendingChatAudio:sendPendingChatAudio,_playPendingChatAudio:playPendingChatAudio,_chatPendingAudio:function(){return chatPendingAudio;},_bindChatMicButton:bindChatMicButton,_stopChatRecording:stopChatRecording,_onChatAudioResult:onChatAudioResult,_onChatAudioError:onChatAudioError,_onChatAudioStarted:onChatAudioStarted,_chatAudioRecordingActive:chatAudioRecordingActive,_maybeNotifyChatMessage:maybeNotifyChatMessage,_chatNotificationPayload:chatNotificationPayload,_enableChatNotifications:enableChatNotifications,_syncChatNotificationService:syncChatNotificationService,_openChatNotification:openChatNotification,_setChatNotifyHooks:function(h){chatNotifyHooks=h;},_shareWatchingInChat:shareWatchingInChat,_currentWatchingTitle:currentWatchingTitle,_toggleChatAdminForm:toggleChatAdminForm,_submitChatAdmin:submitChatAdmin,_changeChatAdminCode:changeChatAdminCode,_exitChatAdmin:exitChatAdmin,_adminDeleteChatMessage:adminDeleteChatMessage,_adminPinChatMessage:adminPinChatMessage,_adminUnpinChat:adminUnpinChat,_adminMuteChatMessage:adminMuteChatMessage,_chatHashCode:chatHashCode,_resetChatRate:function(){chatLastSentAt=0;},_setChatTransport:function(fn){chatTransport=fn;chatConnected=!!fn;},_chatState:function(){return{name:chatName,phone:chatPhone,registered:chatRegistered(),view:chatView,privatePeer:chatPrivatePeer,privateByPeer:chatPrivateByPeer,privateUnread:Object.assign({},chatPrivateUnread),people:chatPeopleList(),wavePrivate:chatWavePrivate,clientId:chatClientId,panelOpen:chatPanelOpen,minimized:chatMinimized,connected:chatConnected,unread:chatTotalUnread(),room:chatRoom,waveVisible:chatWaveIsVisible(),waveRoom:chatWaveRoom,unreadByRoom:Object.assign({},chatUnreadByRoom),messages:(chatMessagesByRoom[chatRoom]||[]).slice(),messagesByRoom:chatMessagesByRoom,pinned:Object.assign({},chatPinned),admin:chatAdmin,mutedUntil:chatMutedUntil(),online:chatOnlineCount(),onlineTotal:chatOnlineTotal(),vote:appVoteCounts(),expiredIds:Object.assign({},chatExpiredIds),recording:chatAudioRecordingActive(),previewEnabled:chatPreviewEnabled,previewVisible:chatPreviewIsVisible(),focusOutside:chatFocusOutside};},_showChatWave:showChatWave,_hideChatWave:hideChatWave,_showChatPlayPreview:showChatPlayPreview,_hideChatPlayPreview:hideChatPlayPreview,_chatPreviewIsVisible:chatPreviewIsVisible,_setChatPreviewEnabled:setChatPreviewEnabled,_toggleChatPreview:toggleChatPreview,_syncChatPreviewToggle:syncChatPreviewToggle,_focusContentBehindChat:focusContentBehindChat,_focusChatFromContent:focusChatFromContent,_isInsideChat:isInsideChat,_contentFocusablesBehindChat:contentFocusablesBehindChat,_openChatFromWave:openChatFromWave,_connectChatInBackground:connectChatInBackground,CHAT_WAVE_MS:CHAT_WAVE_MS,CHAT_VOTE_TOPIC:CHAT_VOTE_TOPIC,CHAT_REI_MSG_TTL_MS:CHAT_REI_MSG_TTL_MS,APP_SHARE_URL:APP_SHARE_URL,APP_SHARE_TEXT:APP_SHARE_TEXT,_isReiDoApkChatName:isReiDoApkChatName,_chatMessageExpiredAt:chatMessageExpiredAt,_sweepExpiredChatMessages:sweepExpiredChatMessages,_chatOnlineTotal:chatOnlineTotal,_refreshOnlineCounters:refreshOnlineCounters,_voteApp:voteApp,_appVoteCounts:appVoteCounts,_renderAppVote:renderAppVote,_shareApp:shareApp,_communityHomeHtml:communityHomeHtml,_setShareHooks:function(h){shareHooks=h;},_loadChatIdentity:loadChatIdentity,_chatRegistered:chatRegistered,_resetChat:function(){hideChatWave();hideChatPlayPreview();chatPreviewEnabled=true;chatFocusOutside=false;chatLastContentFocus=null;chatExpiredIds={};appVotes={};myAppVote='';appVoteLoaded=false;shareHooks=null;clearTimeout(chatExpiryTimer);chatExpiryTimer=null;chatWaveRoom='geral';chatName='';chatPhone='';chatView='room';chatPrivatePeer=null;chatPrivateByPeer={};chatPrivateUnread={};chatPeople={};chatEditingRegister=false;chatPanelOpen=false;chatMinimized=false;chatDesired=false;chatConnected=false;chatRoom='geral';chatMessagesByRoom={geral:[],suporte:[],filmes:[],series:[]};chatMessages=chatMessagesByRoom.geral;chatUnreadByRoom={geral:0,suporte:0,filmes:0,series:0};chatPinned={};chatAdmin=false;chatAdminFormOpen=false;chatMutedMap={};chatSeenIds={};chatPresence={};chatUnread=0;chatLastSentAt=0;chatTransport=null;chatNotifyHooks=null;chatNativeRecording=false;chatRecorder=null;chatPendingAudio=null;chatRecordMode='';try{localStorage.removeItem(CHAT_NAME_KEY);localStorage.removeItem(CHAT_PHONE_KEY);localStorage.removeItem(CHAT_PEOPLE_KEY);localStorage.removeItem(CHAT_ADMIN_KEY);localStorage.removeItem(CHAT_ADMIN_HASH_KEY);localStorage.removeItem(CHAT_MUTED_KEY);localStorage.removeItem(CHAT_EXPIRED_KEY);localStorage.removeItem(APP_VOTE_KEY);localStorage.removeItem(CHAT_PREVIEW_KEY);}catch(e){}},_gerarTeste:gerarTeste,_fecharGerar:fecharGerar,_gerarAparelhoId:gerarAparelhoId,_fetchGerarServidorAtual:fetchGerarServidorAtual,_requestGerarTeste:requestGerarTeste,_normalizeGerarServidor:normalizeGerarServidor,_gerarValidadeTexto:gerarValidadeTexto,_gerarCardIsOpen:gerarCardIsOpen,_gerarState:gerarState,_resetGerar:resetGerar,GERAR_SERVIDOR_JSON_URL:GERAR_SERVIDOR_JSON_URL,GERAR_SERVIDOR_RESERVA:GERAR_SERVIDOR_RESERVA,GERAR_APARELHO_KEY:GERAR_APARELHO_KEY,_syncFirstEntry:syncFirstEntry,_firstEntryActive:function(){return firstEntryActive;},_submitFirstPlaylist:submitFirstPlaylist,_submitFirstXtream:submitFirstXtream,_openRadio:openRadio,_closeRadioView:closeRadioView,_loadRadioStations:loadRadioStations,_playRadioStation:playRadioStation,_toggleRadioPlay:toggleRadioPlay,_radioPrevNext:radioPrevNext,_radioToggleFav:radioToggleFav,_setRadioChip:setRadioChip,_cycleRadioSort:cycleRadioSort,_shareRadioStation:shareRadioStation,_setRadioVolume:setRadioVolume,_stopRadioForVideo:stopRadioForVideo,_radioState:radioState,_resetRadio:resetRadio,_radioFilterStations:radioFilterStations,_radioGenreChips:radioGenreChips,_radioNormalizeRb:radioNormalizeRb,_radioNormalizeZeno:radioNormalizeZeno,RADIO_FAVS_KEY:RADIO_FAVS_KEY,_openSuperAnime:openSuperAnime,_closeSuperAnime:closeSuperAnime,_superAnimeEntriesFromText:superAnimeEntriesFromText,
+    trimCatalogForCache:trimCatalogForCache,pipAspectRatio:pipAspectRatio,pipStateFrom:pipStateFrom,recentHighlights:recentHighlights,GRID_BATCH:GRID_BATCH,CONTROLS_IDLE_MS:CONTROLS_IDLE_MS,BG_VIDEO_URL:BG_VIDEO_URL,BG_VIDEO_LOCAL_URL:BG_VIDEO_LOCAL_URL,BG_VIDEO_URLS:BG_VIDEO_URLS,BG_VIDEO_INTERVAL_MS:BG_VIDEO_INTERVAL_MS,BG_IMAGE_MS:BG_IMAGE_MS,BG_COVER_URL:BG_COVER_URL,_scheduleBgNext:scheduleBgNext,_bgVideoState:function(){return{index:bgVideoIndex,current:bgVideoCurrent,failed:bgVideoFailed.slice(),started:bgVideoStarted,cyclePos:bgCyclePos,weatherShown:(function(){try{var w=$('bg-weather-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),newsShown:(function(){try{var w=$('bg-news-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),cinemaShown:(function(){try{var w=$('bg-cinema-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),coverShown:(function(){try{var w=$('bg-cover-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),coverTurn:bgCoverTurn};},_resetBgVideo:function(){bgCoverTurn=0;bgImagePhase=false;bgVideoIndex=0;bgVideoCurrent=-1;bgVideoFailed=[false,false];bgVideoStarted=false;bgCyclePos=0;weatherData=null;weatherFetchedAt=0;weatherFetching=null;newsData=null;newsFetchedAt=0;newsFetching=null;cinemaData=null;cinemaFetchedAt=0;cinemaFetching=null;clearTimeout(bgVideoTimer);bgVideoTimer=null;clearTimeout(bgVideoHideTimer);hideBgVideo();try{localStorage.removeItem(WEATHER_CACHE_KEY);localStorage.removeItem(NEWS_CACHE_KEY);localStorage.removeItem(CINEMA_CACHE_KEY);}catch(e){}},WEATHER_CITIES:WEATHER_CITIES,WEATHER_SHOW_MS:WEATHER_SHOW_MS,WEATHER_CACHE_MS:WEATHER_CACHE_MS,_weatherCondition:weatherCondition,_parseWeather:parseWeather,_weatherUrl:weatherUrl,_loadWeather:loadWeather,_showBgCycle:showBgCycle,_showBgWeather:showBgWeather,NEWS_RSS_URL:NEWS_RSS_URL,NEWS_SHOW_MS:NEWS_SHOW_MS,NEWS_CACHE_MS:NEWS_CACHE_MS,_parseNewsRss:parseNewsRss,_loadNews:loadNews,_showBgNews:showBgNews,CINEMA_SHOW_MS:CINEMA_SHOW_MS,CINEMA_CACHE_MS:CINEMA_CACHE_MS,_cinemaUrl:cinemaUrl,_parseCinema:parseCinema,_loadCinema:loadCinema,_showBgCinema:showBgCinema,SCREENSAVER_IDLE_MS:SCREENSAVER_IDLE_MS,SCREENSAVER_SHOW_MS:SCREENSAVER_SHOW_MS,SCREENSAVER_RECHECK_MS:SCREENSAVER_RECHECK_MS,_enterScreensaver:enterScreensaver,_exitScreensaver:exitScreensaver,_tryEnterScreensaver:tryEnterScreensaver,_noteUserActivity:noteUserActivity,_showScreensaverSlot:showScreensaverSlot,_videoIsTransmitting:videoIsTransmitting,_screensaverBlocked:screensaverBlocked,_screensaverState:function(){return{active:ssActive,slot:ssSlot,shown:ssShown,lastActivity:ssLastActivity,cinemaIndex:ssCinemaIndex,cinemaTotal:ssCinemaItems.length,cinemaDone:ssCinemaDone};},SS_CINEMA_ITEM_MS:SS_CINEMA_ITEM_MS,_ssCinemaList:ssCinemaList,_startSsCinema:startSsCinema,_finishSsCinema:finishSsCinema,_resetScreensaver:function(){if(ssActive)exitScreensaver();clearTimeout(ssTimer);ssTimer=null;clearTimeout(ssCycleTimer);ssCycleTimer=null;ssSlot=0;ssShown='';ssLastFocus=null;ssSwallowClickUntil=0;ssCinemaDone=false;ssCinemaItems=[];ssCinemaIndex=0;clearTimeout(ssCinemaTimer);ssCinemaTimer=null;ssLastSchedule=0;var w=$('screensaver');if(w)w.classList.add('hidden');},_ensurePlayerSound:ensurePlayerSound,_showLoadingAd:showLoadingAd,_hideLoadingAd:hideLoadingAd,_loadingAdVisible:loadingAdVisible,PROPAGANDA_JSON_URL:PROPAGANDA_JSON_URL,PROPAGANDA_DEFAULT:PROPAGANDA_DEFAULT,_normalizePropaganda:normalizePropaganda,_applyPropagandaConfig:applyPropagandaConfig,_loadPropaganda:loadPropaganda,_showPropaganda:showPropaganda,_hidePropaganda:hidePropaganda,_maybeShowPropaganda:maybeShowPropaganda,_closePropaganda:closePropaganda,_openPropaganda:openPropaganda,_propagandaState:propagandaState,_resetPropaganda:resetPropaganda,_schedulePropaganda:schedulePropaganda,_propagandaOnPlayStart:propagandaOnPlayStart,_refreshPropagandaEmbed:refreshPropagandaEmbed,_propagandaEmbedLoaded:propagandaEmbedLoaded,_propagandaEmbedFailed:propagandaEmbedFailed,_schedulePropagandaRefresh:schedulePropagandaRefresh,PROPAGANDA_EMBED_TIMEOUT_MS:PROPAGANDA_EMBED_TIMEOUT_MS,_enterMiniCatalog:enterMiniCatalog,INTRO_MS:INTRO_MS,_syncChatViewport:syncChatViewport,_bindChatViewport:bindChatViewport,_scrollChatMessagesToEnd:scrollChatMessagesToEnd,_isSiteBrowser:isSiteBrowser,_requestSiteFullscreen:requestSiteFullscreen,_bindSiteFullscreen:bindSiteFullscreen,_siteFullscreenState:function(){return{done:siteFullscreenDone,pending:siteFullscreenPending,bound:siteFullscreenBound};},_resetSiteFullscreen:function(){siteFullscreenDone=false;siteFullscreenPending=false;},_miniPlayerDragStart:miniPlayerDragStart,_miniPlayerDragMove:miniPlayerDragMove,_miniPlayerDragEnd:miniPlayerDragEnd,_miniPlayerOffset:function(){return Object.assign({},miniPlayerOffset);},_resetMiniPlayerDrag:function(){miniPlayerOffset={x:0,y:0};miniPlayerDrag=null;miniPlayerDragMovedUntil=0;applyMiniPlayerPosition();},_applyMiniPlayerPosition:applyMiniPlayerPosition,_exitMiniCatalog:exitMiniCatalog,_toggleMiniStrip:toggleMiniStrip,_renderMiniStrip:renderMiniStrip,_seekPlayer:seekPlayer,_togglePlayPause:togglePlayPause,_openMiniCatalogStrip:openMiniCatalogStrip,_isSeekableNow:isSeekableNow,_overlayCatalogPayload:overlayCatalogPayload,_selectOverlayCatalog:selectOverlayCatalog,_maybeAskOverlayPermission:maybeAskOverlayPermission,_answerOverlayPermission:answerOverlayPermission,_recheckOverlayPermission:recheckOverlayPermission,_overlayPermissionCardVisible:overlayPermissionCardVisible,_checkForUpdate:checkForUpdate,_updateInfoIfNewer:updateInfoIfNewer,_answerUpdate:answerUpdate,_onUpdateProgress:onUpdateProgress,_resetUpdateCheck:function(){updateChecked=false;pendingUpdate=null;updateDownloading=false;updateInstalling=false;updateReady=false;updateDeferredCode=0;updateLastCheckAt=0;updateHiddenAt=0;clearInterval(updatePeriodicTimer);updatePeriodicTimer=null;try{localStorage.removeItem(UPDATE_READY_KEY);}catch(e){}hideUpdateCard();setUpdatePill(null);},_restartAppFromLogo:restartAppFromLogo,_handleVisibilityForUpdate:handleVisibilityForUpdate,_updateCheckUrl:updateCheckUrl,_setUpdateRetryDelays:function(d){UPDATE_RETRY_DELAYS=d;},_updateState:function(){return{checked:updateChecked,lastCheckAt:updateLastCheckAt,hiddenAt:updateHiddenAt,pending:pendingUpdate,ready:updateReady,downloading:updateDownloading,installing:updateInstalling,deferredCode:updateDeferredCode,periodicMs:UPDATE_PERIODIC_MS};},_schedulePeriodicUpdateCheck:schedulePeriodicUpdateCheck,_startAutoUpdateDownload:startAutoUpdateDownload,_handleNewerUpdate:handleNewerUpdate,_showUpdateCard:showUpdateCard,UPDATE_PERIODIC_MS:UPDATE_PERIODIC_MS,UPDATE_READY_KEY:UPDATE_READY_KEY,APP_VERSION_CODE:APP_VERSION_CODE,UPDATE_JSON_URL:UPDATE_JSON_URL,SUPER_ANIME_URL:SUPER_ANIME_URL,CHAT_TOPIC:CHAT_TOPIC,CHAT_BROKER_URL:CHAT_BROKER_URL,CHAT_ROOMS:CHAT_ROOMS,_chatBlockedReason:chatBlockedReason,_validChatPhone:validChatPhone,_formatChatPhone:formatChatPhone,_maskChatPhoneInput:maskChatPhoneInput,_openChatPeople:openChatPeople,_openPrivateChat:openPrivateChat,_backToChatRooms:backToChatRooms,_chatPeopleList:chatPeopleList,_dictateChat:dictateChat,_dictateSearch:dictateSearch,_onSpeechResult:onSpeechResult,_onSpeechError:onSpeechError,_onSearchInput:onSearchInput,CHAT_PRIVATE_TOPIC:CHAT_PRIVATE_TOPIC,_openChat:openChat,_closeChat:closeChat,_minimizeChat:minimizeChat,_submitChatRegister:submitChatRegister,_submitChatMessage:submitChatMessage,_handleChatPayload:handleChatPayload,_changeChatName:changeChatName,_setChatRoom:setChatRoom,_chatRoomTopic:chatRoomTopic,_reactChatMessage:reactChatMessage,_toggleChatEmojis:toggleChatEmojis,_insertChatEmoji:insertChatEmoji,_sendChatPhotoData:sendChatPhotoData,_sendChatAudioData:sendChatAudioData,_toggleChatAudio:toggleChatAudio,_toggleChatRecording:toggleChatRecording,_chatMicPointerDown:chatMicPointerDown,_chatMicPointerMove:chatMicPointerMove,_chatMicPointerUp:chatMicPointerUp,_onChatAudioLevel:onChatAudioLevel,_cancelChatRecording:cancelChatRecording,_sendPendingChatAudio:sendPendingChatAudio,_playPendingChatAudio:playPendingChatAudio,_chatPendingAudio:function(){return chatPendingAudio;},_bindChatMicButton:bindChatMicButton,_stopChatRecording:stopChatRecording,_onChatAudioResult:onChatAudioResult,_onChatAudioError:onChatAudioError,_onChatAudioStarted:onChatAudioStarted,_chatAudioRecordingActive:chatAudioRecordingActive,_maybeNotifyChatMessage:maybeNotifyChatMessage,_chatNotificationPayload:chatNotificationPayload,_enableChatNotifications:enableChatNotifications,_syncChatNotificationService:syncChatNotificationService,_openChatNotification:openChatNotification,_setChatNotifyHooks:function(h){chatNotifyHooks=h;},_shareWatchingInChat:shareWatchingInChat,_currentWatchingTitle:currentWatchingTitle,_toggleChatAdminForm:toggleChatAdminForm,_submitChatAdmin:submitChatAdmin,_changeChatAdminCode:changeChatAdminCode,_exitChatAdmin:exitChatAdmin,_adminDeleteChatMessage:adminDeleteChatMessage,_adminPinChatMessage:adminPinChatMessage,_adminUnpinChat:adminUnpinChat,_adminMuteChatMessage:adminMuteChatMessage,_chatHashCode:chatHashCode,_resetChatRate:function(){chatLastSentAt=0;},_setChatTransport:function(fn){chatTransport=fn;chatConnected=!!fn;},_chatState:function(){return{name:chatName,phone:chatPhone,registered:chatRegistered(),view:chatView,privatePeer:chatPrivatePeer,privateByPeer:chatPrivateByPeer,privateUnread:Object.assign({},chatPrivateUnread),people:chatPeopleList(),wavePrivate:chatWavePrivate,clientId:chatClientId,panelOpen:chatPanelOpen,minimized:chatMinimized,connected:chatConnected,unread:chatTotalUnread(),room:chatRoom,waveVisible:chatWaveIsVisible(),waveRoom:chatWaveRoom,unreadByRoom:Object.assign({},chatUnreadByRoom),messages:(chatMessagesByRoom[chatRoom]||[]).slice(),messagesByRoom:chatMessagesByRoom,pinned:Object.assign({},chatPinned),admin:chatAdmin,mutedUntil:chatMutedUntil(),online:chatOnlineCount(),onlineTotal:chatOnlineTotal(),vote:appVoteCounts(),expiredIds:Object.assign({},chatExpiredIds),recording:chatAudioRecordingActive(),previewEnabled:chatPreviewEnabled,previewVisible:chatPreviewIsVisible(),focusOutside:chatFocusOutside};},_showChatWave:showChatWave,_hideChatWave:hideChatWave,_showChatPlayPreview:showChatPlayPreview,_hideChatPlayPreview:hideChatPlayPreview,_chatPreviewIsVisible:chatPreviewIsVisible,_setChatPreviewEnabled:setChatPreviewEnabled,_toggleChatPreview:toggleChatPreview,_syncChatPreviewToggle:syncChatPreviewToggle,_focusContentBehindChat:focusContentBehindChat,_focusChatFromContent:focusChatFromContent,_isInsideChat:isInsideChat,_contentFocusablesBehindChat:contentFocusablesBehindChat,_openChatFromWave:openChatFromWave,_connectChatInBackground:connectChatInBackground,CHAT_WAVE_MS:CHAT_WAVE_MS,CHAT_VOTE_TOPIC:CHAT_VOTE_TOPIC,CHAT_REI_MSG_TTL_MS:CHAT_REI_MSG_TTL_MS,APP_SHARE_URL:APP_SHARE_URL,APP_SHARE_TEXT:APP_SHARE_TEXT,_isReiDoApkChatName:isReiDoApkChatName,_chatMessageExpiredAt:chatMessageExpiredAt,_sweepExpiredChatMessages:sweepExpiredChatMessages,_chatOnlineTotal:chatOnlineTotal,_refreshOnlineCounters:refreshOnlineCounters,_voteApp:voteApp,_appVoteCounts:appVoteCounts,_renderAppVote:renderAppVote,_shareApp:shareApp,_communityHomeHtml:communityHomeHtml,_setShareHooks:function(h){shareHooks=h;},_loadChatIdentity:loadChatIdentity,_chatRegistered:chatRegistered,_resetChat:function(){hideChatWave();hideChatPlayPreview();chatPreviewEnabled=true;chatFocusOutside=false;chatLastContentFocus=null;chatExpiredIds={};appVotes={};myAppVote='';appVoteLoaded=false;shareHooks=null;clearTimeout(chatExpiryTimer);chatExpiryTimer=null;chatWaveRoom='geral';chatName='';chatPhone='';chatView='room';chatPrivatePeer=null;chatPrivateByPeer={};chatPrivateUnread={};chatPeople={};chatEditingRegister=false;chatPanelOpen=false;chatMinimized=false;chatDesired=false;chatConnected=false;chatRoom='geral';chatMessagesByRoom={geral:[],suporte:[],filmes:[],series:[]};chatMessages=chatMessagesByRoom.geral;chatUnreadByRoom={geral:0,suporte:0,filmes:0,series:0};chatPinned={};chatAdmin=false;chatAdminFormOpen=false;chatMutedMap={};chatSeenIds={};chatPresence={};chatUnread=0;chatLastSentAt=0;chatTransport=null;chatNotifyHooks=null;chatNativeRecording=false;chatRecorder=null;chatPendingAudio=null;chatRecordMode='';try{localStorage.removeItem(CHAT_NAME_KEY);localStorage.removeItem(CHAT_PHONE_KEY);localStorage.removeItem(CHAT_PEOPLE_KEY);localStorage.removeItem(CHAT_ADMIN_KEY);localStorage.removeItem(CHAT_ADMIN_HASH_KEY);localStorage.removeItem(CHAT_MUTED_KEY);localStorage.removeItem(CHAT_EXPIRED_KEY);localStorage.removeItem(APP_VOTE_KEY);localStorage.removeItem(CHAT_PREVIEW_KEY);}catch(e){}},_gerarTeste:gerarTeste,_fecharGerar:fecharGerar,_gerarAparelhoId:gerarAparelhoId,_fetchGerarServidorAtual:fetchGerarServidorAtual,_requestGerarTeste:requestGerarTeste,_normalizeGerarServidor:normalizeGerarServidor,_gerarValidadeTexto:gerarValidadeTexto,_gerarCardIsOpen:gerarCardIsOpen,_gerarState:gerarState,_resetGerar:resetGerar,GERAR_SERVIDOR_JSON_URL:GERAR_SERVIDOR_JSON_URL,GERAR_SERVIDOR_RESERVA:GERAR_SERVIDOR_RESERVA,GERAR_APARELHO_KEY:GERAR_APARELHO_KEY,_syncFirstEntry:syncFirstEntry,_firstEntryActive:function(){return firstEntryActive;},_submitFirstPlaylist:submitFirstPlaylist,_submitFirstXtream:submitFirstXtream,_openRadio:openRadio,_closeRadioView:closeRadioView,_loadRadioStations:loadRadioStations,_playRadioStation:playRadioStation,_toggleRadioPlay:toggleRadioPlay,_radioPrevNext:radioPrevNext,_radioToggleFav:radioToggleFav,_setRadioChip:setRadioChip,_cycleRadioSort:cycleRadioSort,_shareRadioStation:shareRadioStation,_setRadioVolume:setRadioVolume,_stopRadioForVideo:stopRadioForVideo,_radioState:radioState,_resetRadio:resetRadio,_radioFilterStations:radioFilterStations,_radioGenreChips:radioGenreChips,_radioNormalizeRb:radioNormalizeRb,_radioNormalizeZeno:radioNormalizeZeno,RADIO_FAVS_KEY:RADIO_FAVS_KEY,_openSuperAnime:openSuperAnime,_closeSuperAnime:closeSuperAnime,_superAnimeEntriesFromText:superAnimeEntriesFromText,
     _animateSelect:animateSelect,_animateCategorySelect:animateCategorySelect,CAT_SELECT_ANIM_MS:CAT_SELECT_ANIM_MS,_selectAnimMs:selectAnimMs,SELECT_ANIM_TV_MS:SELECT_ANIM_TV_MS,SELECT_ANIM_TOUCH_MS:SELECT_ANIM_TOUCH_MS,_isIosDevice:isIosDevice,_isStandaloneWeb:isStandaloneWeb,_maybeShowIosHint:maybeShowIosHint,_dismissIosHint:dismissIosHint,_holoTiltFromPoint:holoTiltFromPoint,_holoApply:holoApply,_holoClear:holoClear,_holoSpin:holoSpin,_bindHologram:bindHologram,_bindHologramEl:bindHologramEl,HOLO_SPIN_MS:HOLO_SPIN_MS,_isMobileLayout:isMobileLayout,_setMobileLayout:function(v){mobileLayoutForced=(v===null||v===undefined)?null:!!v;},_toggleMobileMenu:toggleMobileMenu,_toggleMobileSearch:toggleMobileSearch,_renderHomeMobile:renderHomeMobile,_tvHeroHtml:tvHeroHtml,_tvRowHtml:tvRowHtml,_mobileListCardHtml:mobileListCardHtml,_renderTvCatalog:renderTvCatalog,_selectTvCategory:selectTvCategory,_tvCatalogCategories:tvCatalogCategories,_tvCatalogState:function(){return{active:tvCatalogActive,tab:tvCatalogTab,catId:tvCatalogCatId,cats:tvCatalogCats.slice()};},_handleRemoteKey:handleRemoteKey,_moveFocus:moveFocus,_moveFocusInHomeRow:moveFocusInHomeRow,_moveFocusInTvCatalog:moveFocusInTvCatalog,_renderHome:renderHome,_focusablesIn:focusablesIn,_topBarScrollTarget:topBarScrollTarget,_ensureTopBarItemVisible:ensureTopBarItemVisible,_focusEl:focusEl,
     _setState:function(s){if(s.dataStore)dataStore=s.dataStore;if(s.contentStore)contentStore=s.contentStore;if('activeXtream'in s)activeXtream=s.activeXtream;if(s.myServers)myServers=s.myServers;if(s.savedPlaylists)savedPlaylists=s.savedPlaylists;if('activePlaylistId'in s)activePlaylistId=s.activePlaylistId;if(s.favorites)favorites=s.favorites;if(s.continueList)continueList=s.continueList;if('nowPlayingMeta'in s)nowPlayingMeta=s.nowPlayingMeta;},
     _getState:function(){return{dataStore:dataStore,contentStore:contentStore,activeXtream:activeXtream,nowPlayingUrl:nowPlayingUrl,myServers:myServers,remoteMode:remoteMode,favorites:favorites,continueList:continueList,cacheShown:cacheShown,gridRendered:gridRendered,gridEntries:gridEntries,miniCatalogMode:miniCatalogMode,miniStripOpen:miniStripOpen,soundPending:soundPending,externalCatalogSelection:externalCatalogSelection,inPipMode:inPipMode,pipWasMiniCatalog:pipWasMiniCatalog,floatingMode:floatingMode,drillLevel:drillLevel,currentView:currentView,nowPlayingMeta:nowPlayingMeta,firstEntryActive:firstEntryActive};}};
