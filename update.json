@@ -1,6 +1,6 @@
 {
-  "versionCode": 47,
-  "versionName": "5.6",
+  "versionCode": 48,
+  "versionName": "5.7",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: corrigidos os conteúdos da gaveta Agora na TV na Smart TV, que apareciam só como linhas vazias sem nome nem imagem. Agora cada canal, filme e série mostra imagem, nome e selo de verdade. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: na Smart TV, ao abrir as categorias elas expandem pela tela e o play continua ligado numa janelinha bem menor no canto, sem parar imagem nem som; selecionar outro canal troca na janelinha e Voltar volta expandido. Enquanto o conteúdo abre, aparece o anúncio do REI DO APK e some sozinho quando começa a transmitir. Toque em Atualizar agora para baixar e instalar."
 }
