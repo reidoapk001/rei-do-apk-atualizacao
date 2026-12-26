@@ -1,6 +1,6 @@
 {
-  "versionCode": 69,
-  "versionName": "7.8",
+  "versionCode": 70,
+  "versionName": "7.9",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: as categorias da Smart TV ficaram separadas e legíveis, sem uma tampar a outra, com animação ao selecionar pelo controle remoto. Instala por cima mantendo tudo salvo. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: chegou a categoria Gerar, com teste de 1 dia no servidor do Rei, mesmo sem lista. Toque em Gerar e os conteúdos já abrem. Instala por cima mantendo tudo salvo. Toque em Atualizar agora para baixar e instalar."
 }
