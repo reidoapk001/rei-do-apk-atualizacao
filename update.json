@@ -1,6 +1,6 @@
 {
-  "versionCode": 63,
-  "versionName": "7.2",
+  "versionCode": 64,
+  "versionName": "7.3",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: agora, quem entra pelo navegador só vê o convite para baixar o aplicativo, sem ficar carregando nem dar erro de servidor. O aplicativo continua completo, com TV, filmes, séries, rádio e chat ao vivo, e instala por cima mantendo tudo salvo. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: a votação Bom ou Ruim saiu de dentro do chat, para as mensagens aparecerem bem visíveis na Smart TV e no celular. A votação continua na tela inicial, sem perder os votos. Instala por cima mantendo tudo salvo. Toque em Atualizar agora para baixar e instalar."
 }
