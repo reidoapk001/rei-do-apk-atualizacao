@@ -1,6 +1,6 @@
 {
-  "versionCode": 46,
-  "versionName": "5.5",
+  "versionCode": 47,
+  "versionName": "5.6",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: a Smart TV e a TV Box ficaram iguais à segunda imagem, com barra de cima preta, menus em texto, busca no canto, banner grande de destaque e fileiras com cartazes em pé, começando pelas Novidades. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: corrigidos os conteúdos da gaveta Agora na TV na Smart TV, que apareciam só como linhas vazias sem nome nem imagem. Agora cada canal, filme e série mostra imagem, nome e selo de verdade. Toque em Atualizar agora para baixar e instalar."
 }
