@@ -1,6 +1,6 @@
 {
-  "versionCode": 49,
-  "versionName": "5.8",
+  "versionCode": 50,
+  "versionName": "5.9",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: o chat ficou em balões estilo conversa, com foto, áudio com forma de onda e campo Mensagem arredondado; o fundo ficou bem discreto atrás do catálogo; as notícias do G1 e os lançamentos de cinema rolam devagar mostrando tudo; e a logo REI DO APK pequena fica fixa no play sem atrapalhar. Toque em Atualizar agora para baixar e instalar."
+  "message": "Nova versão do REI DO APK: o cadastro do chat com nome e telefone fica salvo no aparelho; mensagem do rei do APK fica 24 horas no chat e depois sai sozinha; contador de pessoas online na barra, na home e no chat; votação em tempo real bom ou ruim; e botão Compartilhar o app para várias plataformas. Toque em Atualizar agora para baixar e instalar."
 }
