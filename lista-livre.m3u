@@ -1,0 +1,137 @@
+#EXTM3U
+#EXTINF:-1 tvg-logo="https://i.imgur.com/0cq0BPp.png" group-title="Canais Abertos",Canal Sete
+http://play.canalsete.com.br:1935/canalsete/xpl-c7_source/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/SnaIMgj.png" group-title="Canais Abertos",Chroma TV
+https://5c483b9d1019c.streamlock.net/8054/8054/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/CJ9SPsZ.png" group-title="Canais Abertos",Conexão TV
+https://5ffab78b24f94.streamlock.net/conexaotv/conexaotv/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/NF6PL8O.png" group-title="Canais Abertos",Fala Litoral
+https://5c483b9d1019c.streamlock.net/falalitoraltv/falalitoraltv/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/IK3F9Uq.png" group-title="Canais Abertos",Nova Era TV
+http://wz3.dnip.com.br:1935/novaeratv/novaeratv.sdp/live.m3u8
+#EXTINF:-1 group-title="Canais Abertos",Rede Brasil
+https://redebrasil.nuvemplay.live/hls/stream.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/CpXjcyE.png" group-title="Canais Abertos",TV Clube
+https://5c483b9d1019c.streamlock.net/8186/8186/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/uxefHY3.png" group-title="Canais Abertos",TV Comunitária
+https://5b7f3c45ab7c2.streamlock.net/8008/smil:8008.smil/playlist.m3u8?DVR=
+#EXTINF:-1 group-title="Canais Abertos",TV Galega (Blumenau)
+https://cdn.live.br1.jmvstream.com/w/LVW-8538/LVW8538_KBtZ9UMIZn/playlist.m3u8
+#EXTINF:-1 group-title="Canais Abertos",TV Gazeta AL (Maceió)
+https://virtues.live:1936/gazetamaceio/gazetamaceio/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/lgCRX7q.png" group-title="Canais Abertos",TV Mais Maricá
+https://5cf4a2c2512a2.streamlock.net/tvmaismarica/tvmaismarica/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/QFE6TiV.png" group-title="Canais Abertos",TV Passo Fundo
+https://5a57bda70564a.streamlock.net/tvpasso/tvpasso.sdp/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/TZF55f9.png" group-title="Canais Abertos",TV Viçosa
+http://wz4.dnip.com.br/fratevitv/fratevitv.sdp/playlist.m3u8
+#EXTINF:-1 group-title="Legislativo e Públicos",TV Alese (Assembleia de Sergipe)
+https://tvalese.al.se.leg.br/hls/tvalese/index.m3u8
+#EXTINF:-1 group-title="Legislativo e Públicos",TV Câmara
+https://stream3.camara.gov.br/tv1/manifest.m3u8
+#EXTINF:-1 group-title="Legislativo e Públicos",TV Câmara Salvador
+https://nexttv.brasilstream.com.br/hls/nexttv/index.m3u8
+#EXTINF:-1 group-title="Educação e Ciência",TV PUC-SP
+https://br5093.streamingdevideo.com.br/wbgpymgwys/wbgpymgwys/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/N0TvAFz.png" group-title="Educação e Ciência",Unisul TV
+https://sitetv.brasilstream.com.br/hls/sitetv/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/7q2BmNc.png" group-title="Religioso",Fonte TV
+https://59fb88a1b1108.streamlock.net/fonte/_definst_/fontetv/chunklist_w1224511652.m3u8
+#EXTINF:-1 group-title="Religioso",Igreja Mundial TV
+https://igrejamundial.nuvemplay.live/hls/stream.m3u8
+#EXTINF:-1 group-title="Religioso",Rede Gospel
+https://cdn.jmvstream.com/w/LVW-8719/LVW8719_AcLVAxWy5J/playlist.m3u8
+#EXTINF:-1 group-title="Religioso",Rede Super
+https://tv01.zas.media:1936/redesuper/redesuper/playlist.m3u8
+#EXTINF:-1 group-title="Religioso",TV Aparecida
+https://cdn.live.br1.jmvstream.com/w/LVW-9716/LVW9716_HbtQtezcaw/playlist.m3u8
+#EXTINF:-1 group-title="Religioso",TV Gideões
+https://tv01.zas.media:1936/gideoes/gideoes/playlist.m3u8
+#EXTINF:-1 group-title="Religioso",TV Mão Amiga
+https://tv02.zas.media:1936/redemaoamiga/redemaoamiga/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/PExKWNv.png" group-title="Religioso",TV Terceiro Anjo
+https://streamer1.streamhost.org/salive/GMI3anjoh/playlist.m3u8
+#EXTINF:-1 group-title="Notícias Internacionais",Africanews English
+https://cdn-euronews.akamaized.net/live/eds/africanews-en/25049/index.m3u8
+#EXTINF:-1 group-title="Notícias Internacionais",Africanews Français
+https://cdn-euronews.akamaized.net/live/eds/africanews-fr/25050/index.m3u8
+#EXTINF:-1 tvg-logo="https://www.aljazeera.com/favicon_aje.ico" group-title="Notícias Internacionais",Al Jazeera English
+https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8
+#EXTINF:-1 tvg-logo="https://www.cbsnews.com/favicon.ico" group-title="Notícias Internacionais",CBS News 24/7
+https://dai.google.com/linear/hls/event/Sid4xiTQTkCT1SLu6rjUSQ/master.m3u8
+#EXTINF:-1 tvg-logo="https://ui.cgtn.com/static/ng/resource/images/logo_title.png" group-title="Notícias Internacionais",CGTN English
+https://english-livebkali.cgtn.com/live/encgtn.m3u8
+#EXTINF:-1 tvg-logo="https://www.dw.com/favicon.ico" group-title="Notícias Internacionais",DW Arabic
+https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8
+#EXTINF:-1 tvg-logo="https://www.dw.com/favicon.ico" group-title="Notícias Internacionais",DW English
+https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8
+#EXTINF:-1 tvg-logo="https://www.dw.com/favicon.ico" group-title="Notícias Internacionais",DW Español
+https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/master.m3u8
+#EXTINF:-1 tvg-logo="https://www.dw.com/favicon.ico" group-title="Notícias Internacionais",DW Russian
+https://dwamdstream110.akamaized.net/hls/live/2017971/dwstream110/master.m3u8
+#EXTINF:-1 group-title="Notícias Internacionais",Euronews Deutsch
+https://cdn-euronews.akamaized.net/live/eds/euronews-de/25027/index.m3u8
+#EXTINF:-1 group-title="Notícias Internacionais",Euronews English
+https://cdn-euronews.akamaized.net/live/eds/euronews-en/25002/index.m3u8
+#EXTINF:-1 group-title="Notícias Internacionais",Euronews Español
+https://cdn-euronews.akamaized.net/live/eds/euronews-es/25053/index.m3u8
+#EXTINF:-1 group-title="Notícias Internacionais",Euronews Français
+https://cdn-euronews.akamaized.net/live/eds/euronews-fr/25026/index.m3u8
+#EXTINF:-1 group-title="Notícias Internacionais",Euronews Português
+https://6e52fb8b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c1BvcnR1Z3Vlc19ITFM/playlist.m3u8
+#EXTINF:-1 group-title="Notícias Internacionais",NBC News NOW
+https://xumo-drct-nbcnn-ir8ze.fast.nbcuni.com/live/master.m3u8
+#EXTINF:-1 tvg-logo="https://www3.nhk.or.jp/favicon.ico" group-title="Notícias Internacionais",NHK World-Japan
+https://masterpl.hls.nhkworld.jp/hls/w/live/master.m3u8
+#EXTINF:-1 tvg-logo="https://news.sky.com/favicon.ico" group-title="Notícias Internacionais",Sky News
+https://linear901-oo-hls0-prd-gtm.delivery.skycdp.com/17501/sde-fast-skynews/master.m3u8
+#EXTINF:-1 tvg-logo="https://www.trtworld.com/favicon.ico" group-title="Notícias Internacionais",TRT Arabi
+https://tv-trtarabi.medya.trt.com.tr/master.m3u8
+#EXTINF:-1 tvg-logo="https://www.trtworld.com/favicon.ico" group-title="Notícias Internacionais",TRT World
+https://tv-trtworld.medya.trt.com.tr/master.m3u8
+#EXTINF:-1 tvg-logo="https://www.bloomberg.com/favicon.ico" group-title="Economia",Bloomberg Originals
+https://www.bloomberg.com/media-manifest/streams/originals-global.m3u8
+#EXTINF:-1 tvg-logo="https://www.bloomberg.com/favicon.ico" group-title="Economia",Bloomberg TV Europe
+https://www.bloomberg.com/media-manifest/streams/eu.m3u8
+#EXTINF:-1 tvg-logo="https://www.bloomberg.com/favicon.ico" group-title="Economia",Bloomberg TV US
+https://www.bloomberg.com/media-manifest/streams/us.m3u8
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/TheMostDangerousGame" group-title="Filmes Livres",A Caçada Mais Perigosa (1932)
+https://archive.org/download/TheMostDangerousGame/TheMostDangerousGame.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/The_General_Buster_Keaton" group-title="Filmes Livres",A General (1926) — Buster Keaton
+https://archive.org/download/The_General_Buster_Keaton/The_General.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/Night.Of.The.Living.Dead_1080p" group-title="Filmes Livres",A Noite dos Mortos-Vivos (1968)
+https://archive.org/download/Night.Of.The.Living.Dead_1080p/NightOfTheLivingDead.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/DuckandC1951" group-title="Filmes Livres",Abaixe-se e Cubra-se (1951)
+https://archive.org/download/DuckandC1951/DuckandC1951.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/agent327operationbarbershop" group-title="Filmes Livres",Agente 327: Operação Barbearia (2017)
+https://archive.org/download/agent327operationbarbershop/agent327.mp4
+#EXTINF:-1 tvg-logo="https://images-assets.nasa.gov/video/Apollo_11_moonwalk_montage_720p/Apollo_11_moonwalk_montage_720p~large.jpg" group-title="Filmes Livres",Apollo 11 — Caminhada na Lua (NASA)
+https://images-assets.nasa.gov/video/Apollo_11_moonwalk_montage_720p/Apollo_11_moonwalk_montage_720p~medium.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/gullivers_travels1939" group-title="Filmes Livres",As Viagens de Gulliver (1939)
+https://archive.org/download/gullivers_travels1939/gullivers_travels1939.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/CarnivalofSouls" group-title="Filmes Livres",Carnaval de Almas (1962)
+https://archive.org/download/CarnivalofSouls/CarnivalOfSouls.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie" group-title="Filmes Livres",Charada (1963)
+https://archive.org/download/charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie/Charade_READY.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/his_girl_friday" group-title="Filmes Livres",Jejum de Amor (His Girl Friday - 1940)
+https://archive.org/download/his_girl_friday/his_girl_friday.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/CosmosLaundromatFirstCycle" group-title="Filmes Livres",Lavanderia Cósmica (Cosmos Laundromat - 2015)
+https://archive.org/download/CosmosLaundromatFirstCycle/Cosmos%20Laundromat%20-%20First%20Cycle%20%281080p%29.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/Tears-of-Steel" group-title="Filmes Livres",Lágrimas de Aço (Tears of Steel - 2012)
+https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/Nosferatu1922" group-title="Filmes Livres",Nosferatu (1922)
+https://archive.org/download/Nosferatu1922/Nosferatu.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/BigBuckBunny_328" group-title="Filmes Livres",O Coelho Gigante (Big Buck Bunny - 2008)
+https://archive.org/download/blenderfoundation/Big_Buck_Bunny_4K.webm.1080p.vp9.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/CC_1917_06_17_TheImmigrant" group-title="Filmes Livres",O Imigrante (1917) — Chaplin
+https://archive.org/download/CC_1917_06_17_TheImmigrant/CC_1917_06_17_TheImmigrant_512kb.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/springopenmovie" group-title="Filmes Livres",Primavera (Spring - 2019)
+https://archive.org/download/springopenmovie/springopenmovie.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/Sintel" group-title="Filmes Livres",Sintel — A Menina e o Dragão (2010)
+https://archive.org/download/blenderfoundation/Sintel_movie_4K.webm.1080p.vp9.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/Sita_Sings_the_Blues" group-title="Filmes Livres",Sita Canta o Blues (2008)
+https://archive.org/download/Sita_Sings_the_Blues/Sita_Sings_the_Blues.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/ElephantsDream" group-title="Filmes Livres",Sonho dos Elefantes (Elephants Dream - 2006)
+https://archive.org/download/ElephantsDream/ed_1024.mp4
+#EXTINF:-1 tvg-logo="https://archive.org/services/img/superman_1941" group-title="Filmes Livres",Superman — Desenho Clássico (1941)
+https://archive.org/download/superman_1941/superman_1941_512kb.mp4
