@@ -3029,88 +3029,14 @@ body{background-attachment:scroll}
   .roleta-premio{font-size:23px}
 }
 
-/* ===== 8.6: 🎁 Grátis (brinde de primeira no aplicativo) =====
-   Banner bem visível na home do celular e da Smart TV, botão na
-   barra de cima, no menu do celular e de primeira na abertura sem
-   conta, ao lado do cadastro normal. Tela do brinde com busca,
-   categorias legíveis e grade de cards; clicar abre o play. */
-.gratis-banner{display:flex;align-items:center;gap:16px;width:100%;
-  margin:0 0 20px;padding:16px 18px;border-radius:18px;text-align:left;
-  background:linear-gradient(120deg,rgba(6,78,59,.95),rgba(20,83,45,.94) 55%,rgba(30,20,4,.96));
-  border:2px solid rgba(245,197,66,.95);color:#fff;cursor:pointer;
-  box-shadow:0 12px 34px rgba(22,163,74,.35),0 0 0 4px rgba(245,197,66,.12)}
-.gratis-banner:hover,.gratis-banner:focus{filter:brightness(1.14);
-  outline:3px solid #f5c542;outline-offset:2px}
-.gratis-banner-ico{flex:0 0 auto;font-size:64px;line-height:1;
-  filter:drop-shadow(0 4px 14px rgba(245,197,66,.7))}
-.gratis-banner-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.gratis-banner-kicker{font-size:12px;font-weight:900;letter-spacing:1.2px;
-  text-transform:uppercase;color:#bbf7d0}
-.gratis-banner-title{font-size:34px;font-weight:900;color:#fff3c4;line-height:1.1;
-  text-shadow:0 2px 10px rgba(245,197,66,.45)}
-.gratis-banner-sub{font-size:18px;font-weight:800;color:#fff;line-height:1.35}
-.gratis-banner-arrow{font-size:34px;color:#f5c542;font-weight:900}
-.btn-gratis-top{background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;
-  border:2px solid #bbf7d0;border-radius:999px;padding:9px 16px;
-  font-size:16px;font-weight:900;cursor:pointer;white-space:nowrap}
-.btn-gratis-top:hover,.btn-gratis-top:focus{filter:brightness(1.12);
-  outline:3px solid #f5c542;outline-offset:2px}
-.ni-gratis{color:#bbf7d0;font-weight:900}
-.btn-gratis-entry{display:block;width:100%;margin:0 0 16px;padding:16px;
-  border-radius:16px;text-align:left;cursor:pointer;color:#fff;
-  background:linear-gradient(120deg,rgba(6,78,59,.97),rgba(20,83,45,.95) 60%,rgba(30,20,4,.97));
-  border:2px solid rgba(245,197,66,.95);
-  box-shadow:0 10px 28px rgba(22,163,74,.35)}
-.btn-gratis-entry:hover,.btn-gratis-entry:focus{filter:brightness(1.13);
-  outline:3px solid #f5c542;outline-offset:2px}
-.gratis-entry-title{display:block;font-size:22px;font-weight:900;color:#fff3c4;line-height:1.2}
-.gratis-entry-sub{display:block;font-size:15px;font-weight:700;color:#dcfce7;
-  line-height:1.4;margin-top:4px}
-.gratis-head{margin:0 0 18px}
-.gratis-title{font-size:36px;font-weight:900;color:#fff3c4;line-height:1.1;
-  text-shadow:0 2px 10px rgba(245,197,66,.45)}
-.gratis-sub{font-size:17px;font-weight:700;color:#e5e7eb;line-height:1.45;margin:6px 0 14px}
-#gratis-search{width:100%;max-width:560px;min-height:54px;padding:12px 14px;
-  border-radius:14px;border:2px solid rgba(245,197,66,.7);
-  background:rgba(255,255,255,.08);color:#fff;font-size:18px;font-weight:700}
-#gratis-search:focus{outline:3px solid #f5c542;outline-offset:2px}
-.gratis-cats{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.gratis-cat{min-height:52px;padding:12px 18px;border-radius:999px;cursor:pointer;
-  border:2px solid rgba(245,197,66,.55);background:rgba(255,255,255,.07);
-  color:#fff7d6;font-size:17px;font-weight:900;line-height:1.25;text-align:left}
-.gratis-cat.active{background:linear-gradient(180deg,#fde68a,#f5c542 55%,#d97706);
-  color:#2a1503;border-color:#fff3c4}
-.gratis-cat:hover,.gratis-cat:focus{filter:brightness(1.13);
-  outline:3px solid #f5c542;outline-offset:2px}
-.gratis-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
-  gap:16px}
-.btn-gratis-home{background:linear-gradient(180deg,#22c55e,#15803d)!important;
-  color:#fff!important;border:2px solid #bbf7d0}
-@media(max-width:700px){
-  .gratis-banner{gap:12px;padding:14px}
-  .gratis-banner-ico{font-size:50px}
-  .gratis-banner-title{font-size:28px}
-  .gratis-banner-sub{font-size:16px}
-  .gratis-title{font-size:29px}
-  .gratis-grid{grid-template-columns:1fr;gap:12px}
-  .bottom-bar button{min-width:0;padding:2px 6px}
-}
-@media(min-width:1280px){
-  .gratis-banner{padding:20px 24px}
-  .gratis-banner-ico{font-size:80px}
-  .gratis-banner-title{font-size:42px}
-  .gratis-banner-sub{font-size:22px}
-  .gratis-title{font-size:44px}
-  .gratis-sub{font-size:20px}
-  .gratis-cat{min-height:60px;font-size:19px;padding:14px 22px}
-  .gratis-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px}
-}
-
 /* ===== 8.6: contador das últimas 24 horas ===== */
 .presenca24{margin-top:8px;padding:8px 12px;border-radius:999px;background:rgba(46,204,113,.14);
   border:1px solid rgba(46,204,113,.45);color:#b9ffd2;font-weight:800;font-size:14px;text-align:center}
 .presenca24-entry{margin:10px 0 2px}
 @media (min-width:1100px){.presenca24{font-size:17px;padding:10px 16px}}
+
+/* 8.7: Gerar gratuito na tela sem servidor */
+.btn-gerar-home{background:linear-gradient(180deg,#fde68a,#f5c542 55%,#d97706)!important;color:#2a1503!important;font-weight:900}
 
 </style>
 <script>
@@ -3158,8 +3084,8 @@ body{background-attachment:scroll}
      guardar; os conteúdos já abrem atrás dele. -->
 <div id="gerar-card" class="hidden" role="dialog" aria-modal="true" aria-label="Gerar teste de 1 dia">
   <div class="gerar-box">
-    <h3 class="gerar-title">⚡ Gerar em manutenção</h3>
-    <p id="gerar-status" role="status">Gerando seu teste de 1 dia no servidor do Rei, aguarde...</p>
+    <h3 class="gerar-title">⚡ Gerar — teste gratuito de 1 dia</h3>
+    <p id="gerar-status" role="status">Gerando seu teste gratuito de 1 dia no servidor do Rei, aguarde...</p>
     <div id="gerar-dados" class="hidden">
       <p class="gerar-row"><span>Servidor</span><strong id="gerar-servidor"></strong></p>
       <p class="gerar-row"><span>Usuário</span><strong id="gerar-usuario"></strong></p>
@@ -3169,6 +3095,8 @@ body{background-attachment:scroll}
     <p id="gerar-note" class="hidden"></p>
     <div class="gerar-btns">
       <button type="button" id="btn-gerar-abrir" class="pbtn hidden" onclick="fecharGerar(true)">Ver os conteúdos</button>
+      <button type="button" id="btn-gerar-copiar" class="pbtn hidden" onclick="copiarDadosGerar()">Copiar servidor, usuário e senha</button>
+      <button type="button" id="btn-gerar-retry" class="pbtn hidden" onclick="tentarGerarDeNovo()">Tentar de novo</button>
       <button type="button" id="btn-gerar-fechar" class="pbtn red" onclick="fecharGerar(false)">Fechar</button>
     </div>
   </div>
@@ -3211,7 +3139,6 @@ body{background-attachment:scroll}
   <h1 class="logo" id="app-logo" tabindex="0" role="button" title="Reiniciar o aplicativo e procurar atualização" aria-label="REI DO APK — reiniciar o aplicativo e procurar atualização" onclick="restartAppFromLogo()"><span class="logo-crown" aria-hidden="true">👑</span>REI DO<span> APK</span></h1>
   <ul class="nav-links" aria-label="Menus principais">
     <li class="ni" id="nav-h" tabindex="0" onclick="sw('h')"><span aria-hidden="true">⌂</span> Início</li>
-    <li class="ni ni-gratis" id="nav-gratis" tabindex="0" onclick="openGratis()" aria-label="Abrir o Grátis, brinde sem conta"><span aria-hidden="true">🎁</span> Grátis</li>
     <li class="ni" id="nav-t" tabindex="0" onclick="sw('t')"><span aria-hidden="true">📺</span> TV</li>
     <li class="ni" id="nav-m" tabindex="0" onclick="sw('m')"><span aria-hidden="true">🎬</span> Filmes</li>
     <li class="ni" id="nav-s" tabindex="0" onclick="sw('s')"><span aria-hidden="true">▦</span> Séries</li>
@@ -3223,7 +3150,6 @@ body{background-attachment:scroll}
     <button type="button" id="btn-chat" onclick="openChat()" class="btn-chat" aria-label="Abrir chat ao vivo">💬 Chat</button>
     <button type="button" id="btn-online" onclick="openChat()" class="btn-online" aria-label="Pessoas online agora. Abrir o chat"><span class="online-dot" aria-hidden="true"></span><span id="top-online-count">0</span> online</button>
     <button type="button" id="btn-share-app" onclick="shareApp()" class="btn-share-app" aria-label="Compartilhar o aplicativo">↗ Compartilhar o app</button>
-    <button type="button" onclick="openGratis()" class="btn-gratis-top" aria-label="Abrir o Grátis, brinde sem conta">🎁 Grátis</button>
     <button type="button" onclick="openSuperAnime()" class="btn-super-anime" aria-label="Abrir categoria Super Anime">🔥 Super Anime <span class="live-badge">AO VIVO</span></button>
     <a href="https://meuteste.edgeone.dev/" target="_blank" rel="noopener noreferrer" class="btn-servidor">Servidor</a>
     <button type="button" id="btn-gerar-top" onclick="gerarTeste()" class="btn-gerar" aria-label="Gerar teste de 1 dia no servidor do Rei">⚡ Gerar</button>
@@ -3428,12 +3354,6 @@ body{background-attachment:scroll}
     <!-- 7.0: abertura sem conta/lista — o lugar de colocar o link da
          lista IPTV e o servidor/usuário/senha aparece de primeira,
          sem esconder atrás de menus. Chat e Rádio continuam abaixo. -->
-    <!-- 8.6: brinde de primeira — já assistir sem conta, ao lado
-         do cadastro normal com lista/servidor/usuário/senha -->
-    <button type="button" id="btn-gratis-entry" onclick="openGratis()" class="btn-gratis-entry" aria-label="Abrir o Grátis, brinde sem conta">
-      <span class="gratis-entry-title">🎁 Grátis — já assistir sem conta</span>
-      <span class="gratis-entry-sub">Brinde do REI DO APK: canais e conteúdos livres, clicou abriu. Sem lista, sem servidor e sem cadastro</span>
-    </button>
     <p class="presenca24 presenca24-entry" data-presenca24="1">👥 Contando quem entra no aplicativo...</p>
     <div id="first-entry" class="hidden">
       <form id="form-first-playlist" class="first-entry-card" novalidate onsubmit="submitFirstPlaylist(event)">
@@ -3476,8 +3396,8 @@ body{background-attachment:scroll}
     <!-- 7.1: aparece quando o servidor barra a leitura pelo navegador -->
     <a id="btn-open-app-entry" class="btn-open-app-entry hidden" href="https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk">📲 Abrir no aplicativo REI DO APK</a>
     <button type="button" id="btn-gerar-entry" onclick="gerarTeste()" class="btn-gerar-entry" aria-label="Gerar teste de 1 dia no servidor do Rei">
-      <span class="gerar-entry-title">⚡ Gerar — teste de 1 dia</span>
-      <span class="gerar-entry-sub">Gera usuário e senha no servidor do Rei e já abre os conteúdos, mesmo sem lista</span>
+      <span class="gerar-entry-title">⚡ Gerar — teste gratuito de 1 dia</span>
+      <span class="gerar-entry-sub">Gera servidor, usuário e senha de teste gratuito de 1 dia e já abre os conteúdos, mesmo sem lista</span>
     </button>
     <button type="button" id="btn-super-anime" onclick="openSuperAnime()" class="btn-super-anime btn-super-anime-modal" aria-label="Abrir categoria Super Anime">
       <span class="super-anime-title">Super Anime</span>
@@ -3713,7 +3633,6 @@ body{background-attachment:scroll}
 
 <div class="bottom-bar" aria-label="Menus do celular">
   <button type="button" onclick="sw('h')" id="mob-h" aria-label="Início"><span aria-hidden="true">⌂</span><small>Início</small></button>
-  <button type="button" onclick="openGratis()" id="mob-gratis" aria-label="Grátis, brinde sem conta"><span aria-hidden="true">🎁</span><small>Grátis</small></button>
   <button type="button" onclick="sw('t')" id="mob-t" aria-label="TV"><span aria-hidden="true">📺</span><small>TV</small></button>
   <button type="button" onclick="sw('m')" id="mob-m" aria-label="Filmes"><span aria-hidden="true">🎬</span><small>Filmes</small></button>
   <button type="button" onclick="sw('s')" id="mob-s" aria-label="Séries"><span aria-hidden="true">▦</span><small>Séries</small></button>
@@ -3809,7 +3728,7 @@ var PLAYBACK_START_TIMEOUT_MS=30000; /* espera 30s para o caminho abrir */
 var PLAYBACK_STALL_TIMEOUT_MS=20000; /* 20s sem avançar = travado */
 var PLAYBACK_AUDIO_ONLY_LIMIT=10; /* 10s só com áudio antes de trocar */
 var playbackDebug={step:'',steps:[],stepIdx:0,token:0};
-var APP_VERSION_CODE=77,APP_VERSION_NAME='8.6';
+var APP_VERSION_CODE=78,APP_VERSION_NAME='8.7';
 /* 7.9: categoria ⚡ Gerar — teste de 1 dia no servidor do próprio
    Rei. O endereço atual do servidor dele vem do servidor.json no
    mesmo endereço fixo do GitHub (trocou o túnel, troca-se esse
@@ -3820,6 +3739,7 @@ var APP_VERSION_CODE=77,APP_VERSION_NAME='8.6';
 var GERAR_SERVIDOR_JSON_URL='https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/servidor.json';
 var GERAR_SERVIDOR_RESERVA='https://lynxj-2a04-4e41-8-5764--b0d8-5764.free.pinggy.net';
 var GERAR_APARELHO_KEY='rei_do_apk_aparelho_v1';
+var GERAR_CONTA_KEY='rei_do_apk_gerar_conta_v1'; /* 8.7: conta gerada guardada neste aparelho */
 var GERAR_TIMEOUT_MS=25000;
 var INTRO_MS=1400; /* 6.3: abertura leve e suave, sem travar */
 var UPDATE_JSON_URL='https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/update.json';
@@ -3876,21 +3796,9 @@ var ROLETA_DEFAULT={ligado:true,
   textoLive:'O sorteio começou! O link da live aparece aqui',
   atualizarMinutos:5};
 var ROLETA_REFRESH_MS=5*60*1000;
-/* 8.6: 🎁 Grátis — brinde de primeira no aplicativo, a pedido de
-   Rei: lista só de canais/conteúdos livres e oficiais testados,
-   sem conta, sem lista e sem servidor, ao lado do cadastro normal
-   com servidor/usuário/senha. A lista mora no lista-livre.m3u do
-   endereço fixo do GitHub e pode crescer/trocar sem versão nova;
-   sem internet vale o cache do aparelho ou a cópia de reserva
-   gravada abaixo. Fontes gratuitas são configuráveis nesta lista
-   para entrar mais modo gratuito no futuro sem mudar a tela. */
-var GRATIS_LISTA_URL='https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/lista-livre.m3u';
-var GRATIS_CACHE_KEY='rei_do_apk_lista_livre_v1';
-var GRATIS_REFRESH_MS=30*60*1000;
-var GRATIS_RESERVA_M3U="#EXTM3U\n#EXTINF:-1 tvg-logo=\"https://i.imgur.com/0cq0BPp.png\" group-title=\"Canais Abertos\",Canal Sete\nhttp://play.canalsete.com.br:1935/canalsete/xpl-c7_source/playlist.m3u8\n#EXTINF:-1 tvg-logo=\"https://i.imgur.com/SnaIMgj.png\" group-title=\"Canais Abertos\",Chroma TV\nhttps://5c483b9d1019c.streamlock.net/8054/8054/playlist.m3u8\n#EXTINF:-1 tvg-logo=\"https://i.imgur.com/CJ9SPsZ.png\" group-title=\"Canais Abertos\",Conexão TV\nhttps://5ffab78b24f94.streamlock.net/conexaotv/conexaotv/playlist.m3u8\n#EXTINF:-1 tvg-logo=\"https://i.imgur.com/NF6PL8O.png\" group-title=\"Canais Abertos\",Fala Litoral\nhttps://5c483b9d1019c.streamlock.net/falalitoraltv/falalitoraltv/playlist.m3u8\n#EXTINF:-1 tvg-logo=\"https://i.imgur.com/IK3F9Uq.png\" group-title=\"Canais Abertos\",Nova Era TV\nhttp://wz3.dnip.com.br:1935/novaeratv/novaeratv.sdp/live.m3u8\n#EXTINF:-1 group-title=\"Canais Abertos\",Rede Brasil\nhttps://redebrasil.nuvemplay.live/hls/stream.m3u8\n#EXTINF:-1 tvg-logo=\"https://i.imgur.com/CpXjcyE.png\" group-title=\"Canais Abertos\",TV Clube\nhttps://5c483b9d1019c.streamlock.net/8186/8186/playlist.m3u8\n#EXTINF:-1 tvg-logo=\"https://i.imgur.com/uxefHY3.png\" group-title=\"Canais Abertos\",TV Comunitária\nhttps://5b7f3c45ab7c2.streamlock.net/8008/smil:8008.smil/playlist.m3u8?DVR=\n#EXTINF:-1 group-title=\"Canais Abertos\",TV Galega (Blumenau)\nhttps://cdn.live.br1.jmvstream.com/w/LVW-8538/LVW8538_KBtZ9UMIZn/playlist.m3u8\n#EXTINF:-1 group-title=\"Canais Abertos\",TV Gazeta AL (Maceió)\nhttps://virtues.live:1936/gazetamaceio/gazetamaceio/playlist.m3u8\n#EXTINF:-1 tvg-logo=\"https://i.imgur.com/lgCRX7q.png\" group-title=\"Canais Abertos\",TV Mais Maricá\nhttps://5cf4a2c2512a2.streamlock.net/tvmaismarica/tvmaismarica/playlist.m3u8\n#EXTINF:-1 tvg-logo=\"https://i.imgur.com/QFE6TiV.png\" group-title=\"Canais Abertos\",TV Passo Fundo\nhttps://5a57bda70564a.streamlock.net/tvpasso/tvpasso.sdp/playlist.m3u8\n#EXTINF:-1 tvg-logo=\"https://i.imgur.com/TZF55f9.png\" group-title=\"Canais Abertos\",TV Viçosa\nhttp://wz4.dnip.com.br/fratevitv/fratevitv.sdp/playlist.m3u8\n#EXTINF:-1 group-title=\"Legislativo e Públicos\",TV Alese (Assembleia de Sergipe)\nhttps://tvalese.al.se.leg.br/hls/tvalese/index.m3u8\n#EXTINF:-1 group-title=\"Legislativo e Públicos\",TV Câmara\nhttps://stream3.camara.gov.br/tv1/manifest.m3u8\n#EXTINF:-1 group-title=\"Legislativo e Públicos\",TV Câmara Salvador\nhttps://nexttv.brasilstream.com.br/hls/nexttv/index.m3u8\n#EXTINF:-1 group-title=\"Educação e Ciência\",TV PUC-SP\nhttps://br5093.streamingdevideo.com.br/wbgpymgwys/wbgpymgwys/playlist.m3u8\n#EXTINF:-1 tvg-logo=\"https://i.imgur.com/N0TvAFz.png\" group-title=\"Educação e Ciência\",Unisul TV\nhttps://sitetv.brasilstream.com.br/hls/sitetv/index.m3u8\n#EXTINF:-1 tvg-logo=\"https://i.imgur.com/7q2BmNc.png\" group-title=\"Religioso\",Fonte TV\nhttps://59fb88a1b1108.streamlock.net/fonte/_definst_/fontetv/chunklist_w1224511652.m3u8\n#EXTINF:-1 group-title=\"Religioso\",Igreja Mundial TV\nhttps://igrejamundial.nuvemplay.live/hls/stream.m3u8\n#EXTINF:-1 group-title=\"Religioso\",Rede Gospel\nhttps://cdn.jmvstream.com/w/LVW-8719/LVW8719_AcLVAxWy5J/playlist.m3u8\n#EXTINF:-1 group-title=\"Religioso\",Rede Super\nhttps://tv01.zas.media:1936/redesuper/redesuper/playlist.m3u8\n#EXTINF:-1 group-title=\"Religioso\",TV Aparecida\nhttps://cdn.live.br1.jmvstream.com/w/LVW-9716/LVW9716_HbtQtezcaw/playlist.m3u8\n#EXTINF:-1 group-title=\"Religioso\",TV Gideões\nhttps://tv01.zas.media:1936/gideoes/gideoes/playlist.m3u8\n#EXTINF:-1 group-title=\"Religioso\",TV Mão Amiga\nhttps://tv02.zas.media:1936/redemaoamiga/redemaoamiga/playlist.m3u8\n#EXTINF:-1 tvg-logo=\"https://i.imgur.com/PExKWNv.png\" group-title=\"Religioso\",TV Terceiro Anjo\nhttps://streamer1.streamhost.org/salive/GMI3anjoh/playlist.m3u8\n#EXTINF:-1 group-title=\"Notícias Internacionais\",Africanews English\nhttps://cdn-euronews.akamaized.net/live/eds/africanews-en/25049/index.m3u8\n#EXTINF:-1 group-title=\"Notícias Internacionais\",Africanews Français\nhttps://cdn-euronews.akamaized.net/live/eds/africanews-fr/25050/index.m3u8\n#EXTINF:-1 tvg-logo=\"https://www.aljazeera.com/favicon_aje.ico\" group-title=\"Notícias Internacionais\",Al Jazeera English\nhttps://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8\n#EXTINF:-1 tvg-logo=\"https://www.cbsnews.com/favicon.ico\" group-title=\"Notícias Internacionais\",CBS News 24/7\nhttps://dai.google.com/linear/hls/event/Sid4xiTQTkCT1SLu6rjUSQ/master.m3u8\n#EXTINF:-1 tvg-logo=\"https://ui.cgtn.com/static/ng/resource/images/logo_title.png\" group-title=\"Notícias Internacionais\",CGTN English\nhttps://english-livebkali.cgtn.com/live/encgtn.m3u8\n#EXTINF:-1 tvg-logo=\"https://www.dw.com/favicon.ico\" group-title=\"Notícias Internacionais\",DW Arabic\nhttps://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8\n#EXTINF:-1 tvg-logo=\"https://www.dw.com/favicon.ico\" group-title=\"Notícias Internacionais\",DW English\nhttps://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8\n#EXTINF:-1 tvg-logo=\"https://www.dw.com/favicon.ico\" group-title=\"Notícias Internacionais\",DW Español\nhttps://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/master.m3u8\n#EXTINF:-1 tvg-logo=\"https://www.dw.com/favicon.ico\" group-title=\"Notícias Internacionais\",DW Russian\nhttps://dwamdstream110.akamaized.net/hls/live/2017971/dwstream110/master.m3u8\n#EXTINF:-1 group-title=\"Notícias Internacionais\",Euronews Deutsch\nhttps://cdn-euronews.akamaized.net/live/eds/euronews-de/25027/index.m3u8\n#EXTINF:-1 group-title=\"Notícias Internacionais\",Euronews English\nhttps://cdn-euronews.akamaized.net/live/eds/euronews-en/25002/index.m3u8\n#EXTINF:-1 group-title=\"Notícias Internacionais\",Euronews Español\nhttps://cdn-euronews.akamaized.net/live/eds/euronews-es/25053/index.m3u8\n#EXTINF:-1 group-title=\"Notícias Internacionais\",Euronews Français\nhttps://cdn-euronews.akamaized.net/live/eds/euronews-fr/25026/index.m3u8\n#EXTINF:-1 group-title=\"Notícias Internacionais\",Euronews Português\nhttps://6e52fb8b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c1BvcnR1Z3Vlc19ITFM/playlist.m3u8\n#EXTINF:-1 group-title=\"Notícias Internacionais\",NBC News NOW\nhttps://xumo-drct-nbcnn-ir8ze.fast.nbcuni.com/live/master.m3u8\n#EXTINF:-1 tvg-logo=\"https://www3.nhk.or.jp/favicon.ico\" group-title=\"Notícias Internacionais\",NHK World-Japan\nhttps://masterpl.hls.nhkworld.jp/hls/w/live/master.m3u8\n#EXTINF:-1 tvg-logo=\"https://news.sky.com/favicon.ico\" group-title=\"Notícias Internacionais\",Sky News\nhttps://linear901-oo-hls0-prd-gtm.delivery.skycdp.com/17501/sde-fast-skynews/master.m3u8\n#EXTINF:-1 tvg-logo=\"https://www.trtworld.com/favicon.ico\" group-title=\"Notícias Internacionais\",TRT Arabi\nhttps://tv-trtarabi.medya.trt.com.tr/master.m3u8\n#EXTINF:-1 tvg-logo=\"https://www.trtworld.com/favicon.ico\" group-title=\"Notícias Internacionais\",TRT World\nhttps://tv-trtworld.medya.trt.com.tr/master.m3u8\n#EXTINF:-1 tvg-logo=\"https://www.bloomberg.com/favicon.ico\" group-title=\"Economia\",Bloomberg Originals\nhttps://www.bloomberg.com/media-manifest/streams/originals-global.m3u8\n#EXTINF:-1 tvg-logo=\"https://www.bloomberg.com/favicon.ico\" group-title=\"Economia\",Bloomberg TV Europe\nhttps://www.bloomberg.com/media-manifest/streams/eu.m3u8\n#EXTINF:-1 tvg-logo=\"https://www.bloomberg.com/favicon.ico\" group-title=\"Economia\",Bloomberg TV US\nhttps://www.bloomberg.com/media-manifest/streams/us.m3u8\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/TheMostDangerousGame\" group-title=\"Filmes Livres\",A Caçada Mais Perigosa (1932)\nhttps://archive.org/download/TheMostDangerousGame/TheMostDangerousGame.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/The_General_Buster_Keaton\" group-title=\"Filmes Livres\",A General (1926) — Buster Keaton\nhttps://archive.org/download/The_General_Buster_Keaton/The_General.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/Night.Of.The.Living.Dead_1080p\" group-title=\"Filmes Livres\",A Noite dos Mortos-Vivos (1968)\nhttps://archive.org/download/Night.Of.The.Living.Dead_1080p/NightOfTheLivingDead.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/DuckandC1951\" group-title=\"Filmes Livres\",Abaixe-se e Cubra-se (1951)\nhttps://archive.org/download/DuckandC1951/DuckandC1951.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/agent327operationbarbershop\" group-title=\"Filmes Livres\",Agente 327: Operação Barbearia (2017)\nhttps://archive.org/download/agent327operationbarbershop/agent327.mp4\n#EXTINF:-1 tvg-logo=\"https://images-assets.nasa.gov/video/Apollo_11_moonwalk_montage_720p/Apollo_11_moonwalk_montage_720p~large.jpg\" group-title=\"Filmes Livres\",Apollo 11 — Caminhada na Lua (NASA)\nhttps://images-assets.nasa.gov/video/Apollo_11_moonwalk_montage_720p/Apollo_11_moonwalk_montage_720p~medium.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/gullivers_travels1939\" group-title=\"Filmes Livres\",As Viagens de Gulliver (1939)\nhttps://archive.org/download/gullivers_travels1939/gullivers_travels1939.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/CarnivalofSouls\" group-title=\"Filmes Livres\",Carnaval de Almas (1962)\nhttps://archive.org/download/CarnivalofSouls/CarnivalOfSouls.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie\" group-title=\"Filmes Livres\",Charada (1963)\nhttps://archive.org/download/charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie/Charade_READY.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/his_girl_friday\" group-title=\"Filmes Livres\",Jejum de Amor (His Girl Friday - 1940)\nhttps://archive.org/download/his_girl_friday/his_girl_friday.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/CosmosLaundromatFirstCycle\" group-title=\"Filmes Livres\",Lavanderia Cósmica (Cosmos Laundromat - 2015)\nhttps://archive.org/download/CosmosLaundromatFirstCycle/Cosmos%20Laundromat%20-%20First%20Cycle%20%281080p%29.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/Tears-of-Steel\" group-title=\"Filmes Livres\",Lágrimas de Aço (Tears of Steel - 2012)\nhttps://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/Nosferatu1922\" group-title=\"Filmes Livres\",Nosferatu (1922)\nhttps://archive.org/download/Nosferatu1922/Nosferatu.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/BigBuckBunny_328\" group-title=\"Filmes Livres\",O Coelho Gigante (Big Buck Bunny - 2008)\nhttps://archive.org/download/blenderfoundation/Big_Buck_Bunny_4K.webm.1080p.vp9.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/CC_1917_06_17_TheImmigrant\" group-title=\"Filmes Livres\",O Imigrante (1917) — Chaplin\nhttps://archive.org/download/CC_1917_06_17_TheImmigrant/CC_1917_06_17_TheImmigrant_512kb.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/springopenmovie\" group-title=\"Filmes Livres\",Primavera (Spring - 2019)\nhttps://archive.org/download/springopenmovie/springopenmovie.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/Sintel\" group-title=\"Filmes Livres\",Sintel — A Menina e o Dragão (2010)\nhttps://archive.org/download/blenderfoundation/Sintel_movie_4K.webm.1080p.vp9.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/Sita_Sings_the_Blues\" group-title=\"Filmes Livres\",Sita Canta o Blues (2008)\nhttps://archive.org/download/Sita_Sings_the_Blues/Sita_Sings_the_Blues.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/ElephantsDream\" group-title=\"Filmes Livres\",Sonho dos Elefantes (Elephants Dream - 2006)\nhttps://archive.org/download/ElephantsDream/ed_1024.mp4\n#EXTINF:-1 tvg-logo=\"https://archive.org/services/img/superman_1941\" group-title=\"Filmes Livres\",Superman — Desenho Clássico (1941)\nhttps://archive.org/download/superman_1941/superman_1941_512kb.mp4\n"; /* 8.6: cópia de reserva da lista livre testada */
-var GRATIS_FONTES=[{id:'lista-livre',titulo:'🎁 Grátis',
-  subtitulo:'Canais e conteúdos livres para já assistir, sem conta',
-  url:GRATIS_LISTA_URL,cacheKey:GRATIS_CACHE_KEY}];
+/* 8.7: a categoria gratuita anterior foi retirada a pedido de Rei;
+   o conteúdo gratuito abre pela categoria ⚡ Gerar, gerando conta
+   no servidor do próprio Rei (a lista livre continua importada lá). */
 var SUPER_ANIME_URL='https://linear-899.frequency.stream/dist/cineverse/899/hls/master/playlist.m3u8';
 var SUPER_ANIME_CATEGORY_ID='super-anime';
 var CHAT_NAME_KEY='rei_do_apk_chat_name_v1';
@@ -3944,8 +3852,6 @@ var propagandaEmbedUrl='',propagandaEmbedIsLoaded=false;
 var propagandaVariant='nordeste'; /* 8.5: próxima do revezamento no play */
 var propagandaShownVariant='nordeste'; /* 8.5: a que está no canto agora */
 var roletaConfig=null,roletaLoadedAt=0,roletaCardOpenState=false; /* 8.5 */
-var gratisData=null,gratisLoadedAt=0,gratisCatId='all',gratisQuery=''; /* 8.6 */
-var gratisReturn=null,gratisFonteId='lista-livre',gratisLoading=null;
 var propagandaEmbedFallback=false,propagandaEmbedSeq=0;
 var dataStore={t:[],m:[],s:[]},contentStore={t:[],m:[],s:[]};
 var gridItems=[],agoraPool=[],episodeItems=[],playToken=0;
@@ -4021,7 +3927,7 @@ var iptvFetchSeq=0,iptvFetchWaiters={},entryBusy=false; /* 6.7: busca do servido
 var preserveEntryInputs=false; /* 7.1: erro não apaga o que a pessoa colocou */
 var IPTV_BROWSER_TIMEOUT_MS=12000; /* 7.1: no navegador, cada tentativa tem limite */
 var firstEntryActive=false; /* 7.0: abertura sem conta/lista */
-var gerarBusy=false,gerarLastResult=null,gerarCardOpenState=false; /* 7.9: categoria ⚡ Gerar */
+var gerarBusy=false,gerarLastResult=null,gerarCardOpenState=false,gerarRetryMode=''; /* 7.9/8.7: categoria ⚡ Gerar */
 
 function norm(str){return String(str||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
 function esc(str){return String(str==null?'':str).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -4467,6 +4373,8 @@ function preferredFocus(scope,list){
   var i,el;
   if(scope===$('gerar-card')){
     for(i=0;i<list.length;i++)if(list[i].id==='btn-gerar-abrir')return list[i];
+    for(i=0;i<list.length;i++)if(list[i].id==='btn-gerar-retry')return list[i];
+    for(i=0;i<list.length;i++)if(list[i].id==='btn-gerar-copiar')return list[i];
     for(i=0;i<list.length;i++)if(list[i].id==='btn-gerar-fechar')return list[i];
   }
   if(scope===$('roleta-card')){
@@ -4476,7 +4384,7 @@ function preferredFocus(scope,list){
   }
   if(scope===$('entry-modal')){
     if(firstEntryActive){
-      for(i=0;i<list.length;i++)if(list[i].id==='btn-gratis-entry')return list[i]; /* 8.6: brinde primeiro */
+      for(i=0;i<list.length;i++)if(list[i].id==='btn-gerar-entry')return list[i]; /* 8.7: Gerar gratuito bem visível */
     }
     for(i=0;i<list.length;i++)if(list[i].id==='mode-presets')return list[i];
   }
@@ -5046,7 +4954,7 @@ function syncFirstEntry(){
   var title=$('entry-title'),sub=$('live-sync-label');
   if(title)title.textContent=firstEntryActive?'Coloque sua lista ou servidor':'Selecionar Fonte IPTV';
   if(sub)sub.textContent=firstEntryActive
-    ?'Cole o link da lista IPTV ou coloque servidor, usuário e senha (⚡ Gerar está em manutenção)'
+    ?'Cole o link da lista IPTV, coloque servidor, usuário e senha — ou toque em ⚡ Gerar para gerar um teste gratuito de 1 dia'
     :'Coloque sua lista M3U ou sua conta do servidor';
   return firstEntryActive;
 }
@@ -5078,7 +4986,7 @@ function openEntryModal(allowClose){
   $('entry-modal').classList.add('open');
   hideBgVideo(); /* modal aberto: vídeo de fundo pausa */
   if(autoFocusEnabled()&&!updateCardIsOpen())
-    focusEl(firstEntryActive?$('btn-gratis-entry'):$('mode-presets')); /* 8.6: brinde primeiro */
+    focusEl(firstEntryActive?$('btn-gerar-entry'):$('mode-presets')); /* 8.7: Gerar gratuito bem visível */
 }
 function closeEntryModal(){$('entry-modal').classList.remove('open');if(!playerIsOpen())focusGridFirst();}
 function showEntryError(msg,offerApp){
@@ -5495,7 +5403,7 @@ function setGerarButtonsBusy(busy){
     if(el&&el.setAttribute)el.setAttribute('aria-disabled',busy?'true':'false');
   });
 }
-function showGerarCard(status,dados,note,canOpen){
+function showGerarCard(status,dados,note,canOpen,canRetry){
   var card=$('gerar-card');if(!card)return false;
   $('gerar-status').textContent=status||'';
   var box=$('gerar-dados');
@@ -5512,9 +5420,15 @@ function showGerarCard(status,dados,note,canOpen){
   noteEl.textContent=note||'';
   noteEl.classList.toggle('hidden',!note);
   $('btn-gerar-abrir').classList.toggle('hidden',!canOpen);
+  var copiarBtn=$('btn-gerar-copiar');
+  if(copiarBtn)copiarBtn.classList.toggle('hidden',!dados);
+  var retryBtn=$('btn-gerar-retry');
+  if(retryBtn)retryBtn.classList.toggle('hidden',!canRetry);
+  var titulo=document.querySelector?document.querySelector('.gerar-title'):null;
+  if(titulo)titulo.textContent='⚡ Gerar — teste gratuito de 1 dia';
   card.classList.remove('hidden');gerarCardOpenState=true;
   if(autoFocusEnabled()){
-    var target=$(canOpen?'btn-gerar-abrir':'btn-gerar-fechar');
+    var target=$(canOpen?'btn-gerar-abrir':(canRetry?'btn-gerar-retry':'btn-gerar-fechar'));
     if(target)focusEl(target);
   }
   return true;
@@ -5534,32 +5448,136 @@ function fecharGerar(abrir){
 function gerarState(){
   var id='';
   try{id=String(localStorage.getItem(GERAR_APARELHO_KEY)||'');}catch(e){}
-  return{busy:gerarBusy,cardOpen:gerarCardIsOpen(),aparelho:id,
+  var conta=gerarContaSalva();
+  return{busy:gerarBusy,cardOpen:gerarCardIsOpen(),aparelho:id,retryMode:gerarRetryMode,
+    contaSalva:conta?{servidor:conta.servidor,user:conta.user,
+      validade:conta.validade,geradoEm:conta.geradoEm}:null,
     last:gerarLastResult?{ok:gerarLastResult.ok,servidor:gerarLastResult.servidor,
       user:gerarLastResult.user,validade:gerarLastResult.validade,
       saved:gerarLastResult.saved}:null};
 }
 function resetGerar(){
-  gerarBusy=false;gerarLastResult=null;gerarCardOpenState=false;setGerarButtonsBusy(false);
+  gerarBusy=false;gerarLastResult=null;gerarCardOpenState=false;gerarRetryMode='';
+  try{localStorage.removeItem(GERAR_CONTA_KEY);}catch(e){}
+  setGerarButtonsBusy(false);
   var card=$('gerar-card');if(card)card.classList.add('hidden');
   return true;
 }
-var GERAR_MANUTENCAO=true; /* 8.4: Rei pediu Gerar em manutenção por enquanto */
-function gerarTeste(ev){
-  if(ev&&ev.preventDefault)ev.preventDefault();
-  if(GERAR_MANUTENCAO){
-    /* Em manutenção: não gera conta, não chama o servidor, não
-       apaga nada salvo e o restante do app segue normal. */
-    var titulo=document.querySelector?document.querySelector('.gerar-title'):null;
-    if(titulo)titulo.textContent='⚡ Gerar em manutenção';
-    showGerarCard('⚡ Gerar em manutenção — volte mais tarde.',null,
-      'Nada do que estava salvo foi apagado. O restante do aplicativo continua funcionando normalmente: catálogo, Lista/Login, chat, rádio e Super Anime.',false);
-    return Promise.resolve(false);
+
+/* 8.7: a conta gerada fica guardada neste aparelho. Se a pessoa
+   tocar em Gerar de novo dentro de 1 dia, o app reabre com a mesma
+   conta em vez de pedir outra (o servidor só gera um teste por
+   aparelho por dia e não devolve a senha antiga). */
+function gerarContaSalva(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(GERAR_CONTA_KEY)||'null');
+    if(!raw||!raw.servidor||!raw.user||!raw.pass)return null;
+    return{servidor:String(raw.servidor),user:String(raw.user),
+      pass:String(raw.pass),validade:String(raw.validade||''),
+      geradoEm:Number(raw.geradoEm||0)};
+  }catch(e){return null;}
+}
+function salvarContaGerada(dados){
+  try{localStorage.setItem(GERAR_CONTA_KEY,JSON.stringify({
+    servidor:dados.servidor,user:dados.user,pass:dados.pass,
+    validade:dados.validade||'',geradoEm:dados.geradoEm||Date.now()}));}catch(e){}
+}
+function contaGeradaAindaVale(conta){
+  if(!conta)return false;
+  var agora=Date.now();
+  if(conta.geradoEm&&agora-conta.geradoEm<24*60*60*1000)return true;
+  var m=String(conta.validade||'').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m){
+    var fim=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]),23,59,59).getTime();
+    if(agora<=fim)return true;
   }
+  return false;
+}
+function copiarDadosGerar(){
+  var conta=gerarContaSalva();
+  var servidor=conta?conta.servidor:($('gerar-servidor')?$('gerar-servidor').textContent:'');
+  var user=conta?conta.user:($('gerar-usuario')?$('gerar-usuario').textContent:'');
+  var pass=conta?conta.pass:($('gerar-senha')?$('gerar-senha').textContent:'');
+  if(!servidor||!user||!pass)return Promise.resolve(false);
+  var texto='Servidor: '+servidor+'\nUsuário: '+user+'\nSenha: '+pass+
+    (conta&&conta.validade?'\nValidade: '+gerarValidadeTexto(conta.validade):'');
+  function pronto(ok){
+    var noteEl=$('gerar-note');
+    if(noteEl){noteEl.textContent=ok?'Dados copiados! Guarde em um lugar seguro.':
+      'Não consegui copiar agora. Anote o servidor, o usuário e a senha da tela.';
+      noteEl.classList.remove('hidden');}
+    return ok;
+  }
+  try{
+    if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText)
+      return navigator.clipboard.writeText(texto).then(function(){return pronto(true);},
+        function(){return pronto(false);});
+  }catch(e){}
+  try{
+    var ta=document.createElement('textarea');
+    ta.value=texto;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    var ok=document.execCommand&&document.execCommand('copy');
+    document.body.removeChild(ta);
+    return Promise.resolve(pronto(!!ok));
+  }catch(e){return Promise.resolve(pronto(false));}
+}
+function tentarGerarDeNovo(){
+  if(gerarRetryMode==='abrir')return gerarTeste(null,true);
+  return gerarTeste();
+}
+function abrirContaGerada(dados,reabertura){
+  var candidate={url:dados.servidor,user:dados.user,pass:dados.pass};
+  return fetchCatalogChecked(candidate).then(function(result){
+    if(result.catalog){
+      applyXtreamSuccess(result.xtream||candidate,result.catalog);
+      if(gerarLastResult)gerarLastResult.saved=true;
+      dados.servidor=normalizeServer((result.xtream||candidate).url);
+      salvarContaGerada(dados);
+      gerarRetryMode='';
+      showGerarCard(reabertura
+        ?'Seu teste de 1 dia ainda está valendo e os conteúdos abriram.'
+        :'Pronto! Seu teste gratuito de 1 dia já está valendo e os conteúdos abriram.',
+        dados,'Guarde o servidor, o usuário e a senha acima. '+
+        'A conta já ficou salva neste aparelho.',true);
+      return true;
+    }
+    gerarRetryMode='abrir';
+    showGerarCard('O servidor do Rei está em manutenção agora e os conteúdos não abriram. '+
+      'Tente de novo daqui a pouco — sua conta gerada continua guardada neste aparelho.',
+      dados,'Nada do que estava salvo foi apagado.',false,true);
+    if(modalIsOpen())showEntryError('O servidor do Rei está em manutenção agora. Tente de novo daqui a pouco.');
+    return false;
+  });
+}
+function gerarTeste(ev,reabrirSalva){
+  if(ev&&ev.preventDefault)ev.preventDefault();
   if(gerarBusy)return Promise.resolve(false);
-  gerarBusy=true;setGerarButtonsBusy(true);
-  showGerarCard('Gerando seu teste de 1 dia no servidor do Rei, aguarde...',null,'',false);
-  if(modalIsOpen())showEntrySuccess('Gerando seu teste de 1 dia, aguarde...');
+  /* 8.7: já gerou hoje neste aparelho? Reabre com a conta salva,
+     sem pedir outra conta ao servidor. */
+  var contaSalva=gerarContaSalva();
+  if(contaSalva&&contaGeradaAindaVale(contaSalva)){
+    gerarBusy=true;setGerarButtonsBusy(true);gerarRetryMode='';
+    gerarLastResult={ok:true,servidor:contaSalva.servidor,user:contaSalva.user,
+      validade:contaSalva.validade,saved:false};
+    showGerarCard('Você já gerou um teste neste aparelho. Abrindo os conteúdos com a conta salva...',
+      contaSalva,'Guarde o servidor, o usuário e a senha acima.',false);
+    if(modalIsOpen())showEntrySuccess('Abrindo os conteúdos com seu teste de 1 dia...');
+    var flowSalva=abrirContaGerada(contaSalva,true).catch(function(){
+      gerarRetryMode='abrir';
+      showGerarCard('O servidor do Rei está em manutenção agora. Tente de novo daqui a pouco.',
+        contaSalva,'Nada do que estava salvo foi apagado.',false,true);
+      return false;
+    });
+    return flowSalva.then(function(ok){
+      gerarBusy=false;setGerarButtonsBusy(false);return ok;
+    },function(){
+      gerarBusy=false;setGerarButtonsBusy(false);return false;
+    });
+  }
+  gerarBusy=true;setGerarButtonsBusy(true);gerarRetryMode='';
+  showGerarCard('Gerando seu teste gratuito de 1 dia no servidor do Rei, aguarde...',null,'',false);
+  if(modalIsOpen())showEntrySuccess('Gerando seu teste gratuito de 1 dia, aguarde...');
   var servidorPedido='';
   var flow=fetchGerarServidorAtual().then(function(servidor){
     servidorPedido=servidor;
@@ -5572,7 +5590,9 @@ function gerarTeste(ev){
         ?'Você já gerou um teste neste aparelho. Espere o teste vencer para gerar outro.'
         :'Não consegui gerar o teste agora. Tente de novo daqui a pouco.';
       gerarLastResult={ok:false,servidor:servidorPedido,user:'',validade:'',saved:false};
-      showGerarCard(msg,null,'Nada do que estava salvo foi apagado.',false);
+      gerarRetryMode=resp.erro==='limite'?'':'gerar';
+      showGerarCard(msg,null,'Nada do que estava salvo foi apagado.',false,
+        resp.erro!=='limite');
       if(modalIsOpen())showEntryError(msg);
       return false;
     }
@@ -5583,34 +5603,23 @@ function gerarTeste(ev){
       validade:String(resp.validade||resp.expires||resp.expira||'').trim()
     };
     if(!dados.servidor||!dados.user||!dados.pass)throw new Error('resposta incompleta');
+    dados.geradoEm=Date.now();
+    /* guarda a conta gerada na hora: mesmo se os conteúdos não
+       abrirem agora, a pessoa não perde servidor/usuário/senha */
+    salvarContaGerada(dados);
     gerarLastResult={ok:true,servidor:dados.servidor,user:dados.user,
       validade:dados.validade,saved:false};
-    showGerarCard('Teste de 1 dia gerado! Abrindo os conteúdos...',dados,
+    showGerarCard('Teste gratuito de 1 dia gerado! Abrindo os conteúdos...',dados,
       'Guarde o servidor, o usuário e a senha acima.',false);
     /* mesmo caminho da conta colocada à mão: só salva como conta
        ativa se o servidor aceitar e os conteúdos abrirem; servidores
        e listas já salvos ficam como estão */
-    var candidate={url:dados.servidor,user:dados.user,pass:dados.pass};
-    return fetchCatalogChecked(candidate).then(function(result){
-      if(result.catalog){
-        applyXtreamSuccess(result.xtream||candidate,result.catalog);
-        gerarLastResult.saved=true;
-        dados.servidor=normalizeServer((result.xtream||candidate).url);
-        showGerarCard('Pronto! Seu teste de 1 dia já está valendo e os conteúdos abriram.',
-          dados,'Guarde o servidor, o usuário e a senha acima. '+
-          'A conta já ficou salva neste aparelho.',true);
-        return true;
-      }
-      showGerarCard('O teste foi gerado, mas os conteúdos não abriram agora. '+
-        'Guarde os dados acima e tente conectar com eles em Lista / Login.',
-        dados,'Nada do que estava salvo foi apagado.',false);
-      if(modalIsOpen())showEntryError('O teste foi gerado, mas os conteúdos não abriram agora. Guarde os dados do cartão e tente de novo.');
-      return false;
-    });
+    return abrirContaGerada(dados,false);
   }).catch(function(){
     gerarLastResult={ok:false,servidor:servidorPedido,user:'',validade:'',saved:false};
-    var msg='O servidor do Rei está fora do ar agora. Tente de novo daqui a pouco.';
-    showGerarCard(msg,null,'Nada do que estava salvo foi apagado.',false);
+    gerarRetryMode='gerar';
+    var msg='O servidor do Rei está em manutenção agora. Tente de novo daqui a pouco.';
+    showGerarCard(msg,null,'Nada do que estava salvo foi apagado. O restante do aplicativo continua funcionando normalmente.',false,true);
     if(modalIsOpen())showEntryError(msg);
     return false;
   });
@@ -5649,13 +5658,13 @@ function showNoServer(){
   $('section-title').innerText='Sem servidor';
   var grid=$('grid-content');
   grid.innerHTML='<div class="no-server"><p>Nenhum servidor respondeu agora.</p>'+
-    '<button type="button" class="btn-submit btn-gratis-home" data-open-gratis="1">🎁 Grátis — já assistir sem conta</button>'+
+    '<button type="button" class="btn-submit btn-gerar-home" data-open-gerar="1">⚡ Gerar — teste gratuito de 1 dia</button>'+
     '<button type="button" class="btn-submit" data-open-entry="1">Lista / Login</button>'+
     '<button type="button" class="btn-submit btn-chat-home" data-open-chat="1">💬 Chat ao vivo</button></div>';
   var chatBtn=grid.querySelectorAll('[data-open-chat]')[0];
   if(chatBtn)chatBtn.addEventListener('click',function(){openChat();});
-  var gratisBtn=grid.querySelectorAll('[data-open-gratis]')[0];
-  if(gratisBtn)gratisBtn.addEventListener('click',function(){openGratis();});
+  var gerarBtn=grid.querySelectorAll('[data-open-gerar]')[0];
+  if(gerarBtn)gerarBtn.addEventListener('click',function(){gerarTeste();});
   var btn=grid.querySelectorAll('[data-open-entry]')[0];
   if(btn){
     btn.addEventListener('click',function(){openEntryModal(true);});
@@ -5827,8 +5836,7 @@ function renderHomeMobile(){
   setBodyViewClass('mobile-home-view');
   $('section-title').innerText='Início';
   gridEntries=[];
-  var html=gratisBannerHtml(); /* 8.6: brinde de primeira */
-  html+=mobileHeroHtml(mobileHeroEntry());
+  var html=mobileHeroHtml(mobileHeroEntry());
   html+=roletaBannerHtml(); /* 8.5: super propaganda da roleta, todo dia */
   /* 5.3: categoria do chat no começo do app, mesmo sem lista */
   html+='<button type="button" class="mobile-chat-entry" data-open-chat="1" aria-label="Abrir o chat ao vivo"><span class="mobile-chat-ico" aria-hidden="true">💬</span><span class="mobile-chat-text"><b>Chat ao vivo</b><small>Conversar com as pessoas, mesmo sem lista</small></span><span class="mobile-row-arrow" aria-hidden="true">›</span></button>';
@@ -5844,7 +5852,7 @@ function renderHomeMobile(){
   html+=mobileRowHtml('Favoritos',favorites.slice(0,12).map(entryFromFavorite),'mobile-row-poster','f');
   html+=mobileRowHtml('Filmes',(contentStore.m||[]).slice(0,12).map(function(item){return entryFromItem(item,'m');}),'mobile-row-poster','m');
   html+=mobileRowHtml('Séries',(contentStore.s||[]).slice(0,12).map(function(item){return entryFromItem(item,'s');}),'mobile-row-poster','s');
-  if(!gridEntries.length)html+='<p class="empty-msg">Nenhum conteúdo ainda. Arraste a barra de cima e toque em Lista / Login para colocar sua lista ou servidor — ou toque em 🎁 Grátis aqui em cima para já assistir sem conta.</p>';
+  if(!gridEntries.length)html+='<p class="empty-msg">Nenhum conteúdo ainda. Arraste a barra de cima e toque em Lista / Login para colocar sua lista ou servidor — ou toque em ⚡ Gerar na barra de cima para gerar um teste gratuito de 1 dia.</p>';
   gridRendered=gridEntries.length;
   grid.innerHTML=html;
   bindGridButtons();
@@ -6073,9 +6081,9 @@ function bindGridButtons(){
     if(b.__boundRoleta)return;b.__boundRoleta=true;
     b.addEventListener('click',function(){openRoleta();});
   });
-  grid.querySelectorAll('[data-open-gratis]').forEach(function(b){
-    if(b.__boundGratis)return;b.__boundGratis=true;
-    b.addEventListener('click',function(){openGratis();});
+  grid.querySelectorAll('[data-open-gerar]').forEach(function(b){
+    if(b.__boundGerar)return;b.__boundGerar=true;
+    b.addEventListener('click',function(){gerarTeste();});
   });
   grid.querySelectorAll('[data-vote]').forEach(function(b){
     if(b.__boundVote)return;b.__boundVote=true;
@@ -6102,7 +6110,7 @@ function renderEntries(entries,emptyHtml){
   var gridBox=$('grid-content');
   if(gridBox&&gridBox.classList){gridBox.classList.remove('home-mode');gridBox.classList.remove('mobile-home');gridBox.classList.remove('tv-catalog-mode');gridBox.classList.remove('tv-home');}
   /* 4.9: categoria aberta no celular vira lista de cards grandes */
-  gridMobileList=isMobileLayout()&&(drillLevel==='items'||drillLevel==='super-anime'||drillLevel==='favorites'||drillLevel==='search'||drillLevel==='gratis');
+  gridMobileList=isMobileLayout()&&(drillLevel==='items'||drillLevel==='super-anime'||drillLevel==='favorites'||drillLevel==='search');
   if(gridBox&&gridBox.classList)gridBox.classList.toggle('mobile-list-mode',gridMobileList);
   if(gridMobileList)setBodyViewClass('mobile-category-view');
   else setBodyViewClass(''); /* 5.5: fora da home da TV o título volta */
@@ -6167,7 +6175,6 @@ function capturarPaginaDoCatalogo(entry){
     category:currentCategory?{id:String(currentCategory.id),name:currentCategory.name}:null,
     series:currentSeries?{id:currentSeries.id,name:currentSeries.name}:null,
     tvCatalogActive:!!tvCatalogActive,tvCatalogTab:tvCatalogTab,tvCatalogCatId:tvCatalogCatId,
-    gratisCatId:gratisCatId,gratisQuery:gratisQuery,
     focusIdx:idx,gridRendered:gridRendered,
     scrollTop:grid?Number(grid.scrollTop||0):0,scrollLeft:grid?Number(grid.scrollLeft||0):0,
     itemsScrollTop:itemsBox?Number(itemsBox.scrollTop||0):0,
@@ -6184,12 +6191,7 @@ function aplicarPaginaNaGaveta(){
   /* OK/tocar no play mostra a categoria onde ele estava, não outra */
   var pag=paginaAntesDoPlay,meta=nowPlayingMeta||{};
   var tab='',cat='';
-  if(meta.gratis){
-    tab=meta.type||'t';
-    var gc=gratisEnsureData().categories;
-    for(var i=0;i<gc.length;i++)
-      if(gc[i].category_name===meta.gratisCategoria)cat=tab+':'+gc[i].category_id;
-  }else if(pag&&(pag.view==='t'||pag.view==='m'||pag.view==='s')){
+  if(pag&&(pag.view==='t'||pag.view==='m'||pag.view==='s')){
     tab=pag.view;
     var cid=pag.tvCatalogActive?pag.tvCatalogCatId:(pag.category?pag.category.id:'');
     if(cid)cat=tab+':'+cid;
@@ -6214,8 +6216,7 @@ function restaurarPaginaDoCatalogo(){
     String(currentCategory?currentCategory.id:'')===String(pag.category?pag.category.id:'')&&
     tvCatalogActive===pag.tvCatalogActive;
   if(!mesmaPagina){
-    if(pag.drillLevel==='gratis'){gratisCatId=pag.gratisCatId;gratisQuery=pag.gratisQuery;renderGratis(pag.gratisCatId,pag.gratisQuery,true);}
-    else if(pag.tvCatalogActive)renderTvCatalog(pag.tvCatalogTab||pag.view,pag.tvCatalogCatId);
+    if(pag.tvCatalogActive)renderTvCatalog(pag.tvCatalogTab||pag.view,pag.tvCatalogCatId);
     else if(pag.drillLevel==='items'&&pag.category)loadCategory(pag.view,pag.category.id,pag.category.name);
     else if(pag.drillLevel==='super-anime')renderSuperAnimeCatalog(superAnimePoolEntries());
     else sw(pag.view||'h');
@@ -6262,11 +6263,10 @@ function playEntry(entry){
   if(entry.type==='s'&&activeXtream&&!item.url){openSeriesEpisodes(item.series_id,name);return;}
   playIPTV(itemIdOf(item),entry.type,name,encodeURIComponent(buildItemStreamUrl(item,entry.type)),false,false,{
     type:entry.type,id:itemIdOf(item),name:name,img:itemImgOf(item),
-    ext:item.container_extension||'',url:item.url||'',resume:entry.resume||0,categoryId:String(item.category_id||''),superAnime:String(item.category_id||'')===SUPER_ANIME_CATEGORY_ID,gratis:!!item.gratis,gratisCategoria:item.gratisCategoria||''
+    ext:item.container_extension||'',url:item.url||'',resume:entry.resume||0,categoryId:String(item.category_id||''),superAnime:String(item.category_id||'')===SUPER_ANIME_CATEGORY_ID
   });
 }
 function handleBack(){
-  if(drillLevel==='gratis'){closeGratis();return;}
   if(tvCatalogActive){
     /* 5.0: Voltar da grade cai nas categorias; das categorias, Início */
     var active=document.activeElement;
@@ -6406,8 +6406,7 @@ function renderHome(){
   gridMobileList=false;
   $('section-title').innerText='Início';
   gridEntries=[];
-  var html=gratisBannerHtml(); /* 8.6: brinde de primeira */
-  html+=tvHeroHtml(mobileHeroEntry());
+  var html=tvHeroHtml(mobileHeroEntry());
   html+=roletaBannerHtml(); /* 8.5: super propaganda da roleta, todo dia */
   /* 5.3/5.5: categoria do chat no começo do app, mesmo sem lista */
   html+='<button type="button" class="mobile-chat-entry tv-chat-entry" data-open-chat="1" aria-label="Abrir o chat ao vivo"><span class="mobile-chat-ico" aria-hidden="true">💬</span><span class="mobile-chat-text"><b>Chat ao vivo</b><small>Conversar com as pessoas, mesmo sem lista</small></span><span class="tv-row-arrow" aria-hidden="true">›</span></button>';
@@ -6424,7 +6423,7 @@ function renderHome(){
   html+=tvRowHtml('Favoritos',favorites.slice(0,12).map(entryFromFavorite),'tv-row-poster','f');
   html+=tvRowHtml('Filmes',(contentStore.m||[]).slice(0,12).map(function(item){return entryFromItem(item,'m');}),'tv-row-poster','m');
   html+=tvRowHtml('Séries',(contentStore.s||[]).slice(0,12).map(function(item){return entryFromItem(item,'s');}),'tv-row-poster','s');
-  if(!gridEntries.length)html+='<p class="empty-msg">Nenhum conteúdo ainda. Use as setas até Lista / Login na barra de cima para colocar sua lista ou servidor — ou toque em 🎁 Grátis aqui em cima para já assistir sem conta.</p>';
+  if(!gridEntries.length)html+='<p class="empty-msg">Nenhum conteúdo ainda. Use as setas até Lista / Login na barra de cima para colocar sua lista ou servidor — ou toque em ⚡ Gerar na barra de cima para gerar um teste gratuito de 1 dia.</p>';
   gridRendered=gridEntries.length;
   grid.innerHTML=html;
   bindGridButtons();
@@ -6575,7 +6574,7 @@ function sw(tab){
   currentView=tab;drillLevel=tab==='h'?'home':(tab==='f'?'favorites':'cats');currentCategory=null;currentSeries=null;
   var grid=$('grid-content'),title=$('section-title'),backBtn=$('back-btn');
   var q=norm($('search-input').value);
-  if(grid.classList){grid.classList.remove('home-mode');grid.classList.remove('mobile-home');grid.classList.remove('mobile-list-mode');grid.classList.remove('tv-catalog-mode');grid.classList.remove('tv-home');grid.classList.remove('gratis-mode');}
+  if(grid.classList){grid.classList.remove('home-mode');grid.classList.remove('mobile-home');grid.classList.remove('mobile-list-mode');grid.classList.remove('tv-catalog-mode');grid.classList.remove('tv-home');}
   gridMobileList=false;
   grid.innerHTML='';backBtn.classList.add('hidden');gridItems=[];gridEntries=[];gridRendered=0;
   setGridMoreVisible(false);
@@ -6749,12 +6748,6 @@ function currentCategoryPool(){
   var meta=nowPlayingMeta||{},type=meta.type||'t';
   if(meta.superAnime||String(meta.categoryId||'')===SUPER_ANIME_CATEGORY_ID){
     return{title:'Super Anime',entries:superAnimePoolEntries()};
-  }
-  if(meta.gratis||String(meta.categoryId||'').indexOf('gratis_')===0){
-    /* 8.6: minimizado tocando o brinde, a faixa é a categoria dele */
-    var gcat=String(meta.categoryId||'');
-    var gentries=gratisEntries(gcat&&gcat!=='gratis_'?gcat:'all','');
-    return{title:'🎁 '+(meta.gratisCategoria||'Grátis'),entries:gentries.slice(0,200)};
   }
   if(meta.episodeId&&episodeItems.length){
     return{title:meta.seriesName||'Episódios',entries:episodeItems.map(function(ep){
@@ -7257,11 +7250,6 @@ function setAgoraCategory(catId){
 }
 function agoraCategoryName(type,catId){
   if(String(catId)===SUPER_ANIME_CATEGORY_ID)return 'Super Anime';
-  if(String(catId).indexOf('gratis_')===0){
-    var gc=gratisEnsureData().categories;
-    for(var gi=0;gi<gc.length;gi++)if(gc[gi].category_id===String(catId))return '🎁 '+gc[gi].category_name;
-    return '🎁 Grátis';
-  }
   var list=dataStore[type]||[];
   for(var i=0;i<list.length;i++)if(String(list[i].category_id)===String(catId))return list[i].category_name||'';
   return '';
@@ -7276,12 +7264,6 @@ function renderAgoraCategories(){
     });
   }
   if(agoraTab==='all'||agoraTab==='t')cats.push({id:'t:'+SUPER_ANIME_CATEGORY_ID,name:(agoraTab==='all'?'TV: ':'')+'Super Anime',count:superAnimePoolEntries().length});
-  /* 8.6: categorias do brinde na gaveta do play */
-  gratisEnsureData().categories.forEach(function(c){
-    var kind=gratisKindOf(c.category_name);
-    if(agoraTab==='all'||agoraTab===kind)
-      cats.push({id:kind+':'+c.category_id,name:'🎁 '+c.category_name,count:c.count||0});
-  });
   if(agoraTab==='all'||agoraTab==='t')addCats('t','TV');
   if(agoraTab==='all'||agoraTab==='m')addCats('m','Filmes');
   if(agoraTab==='all'||agoraTab==='s')addCats('s','Séries');
@@ -7302,12 +7284,6 @@ function renderAgoraList(){
     favorites.forEach(function(fav){var e=entryFromFavorite(fav);e.badge=fav.type==='t'?'AO VIVO':(fav.type==='m'?'FILME':'SÉRIE');pool.push(e);});
   }else{
     if((agoraTab==='all'||agoraTab==='t')&&(agoraCategory==='t:'+SUPER_ANIME_CATEGORY_ID||(nowPlayingMeta&&nowPlayingMeta.superAnime)))superAnimePoolEntries().forEach(function(e){pool.push({item:e.item,type:'t',badge:'AO VIVO'});});
-    /* 8.6: conteúdos do brinde também trocam pela gaveta */
-    gratisEnsureData().items.forEach(function(it){
-      var kind=gratisKindOf(it.gratisCategoria);
-      if(agoraTab==='all'||agoraTab===kind)
-        pool.push({item:it,type:kind,badge:kind==='m'?'FILME':'AO VIVO'});
-    });
     if(agoraTab==='all'||agoraTab==='t')(contentStore.t||[]).forEach(function(it){pool.push({item:it,type:'t',badge:'AO VIVO'});});
     if(agoraTab==='all'||agoraTab==='m')(contentStore.m||[]).forEach(function(it){pool.push({item:it,type:'m',badge:'FILME'});});
     if(agoraTab==='all'||agoraTab==='s')(contentStore.s||[]).forEach(function(it){pool.push({item:it,type:'s',badge:'SÉRIE'});});
@@ -7341,7 +7317,7 @@ function renderAgoraList(){
       var it=entry.item,name=it.name||it.title||'Sem título';
       animateSelect(b,function(){
       if(entry.type==='s'&&activeXtream){toggleAgoraDrawer(false);closePlayer();sw('s');openSeriesEpisodes(it.series_id,name);}
-      else playIPTV(it.stream_id||it.series_id,entry.type,name,encodeURIComponent(buildItemStreamUrl(it,entry.type)),false,false,{type:entry.type,id:itemIdOf(it),name:name,img:itemImgOf(it),ext:it.container_extension||'',url:it.url||'',categoryId:String(it.category_id||''),superAnime:String(it.category_id||'')===SUPER_ANIME_CATEGORY_ID,gratis:!!it.gratis,gratisCategoria:it.gratisCategoria||'',keepDrawerOpen:!isMobileLayout()});
+      else playIPTV(it.stream_id||it.series_id,entry.type,name,encodeURIComponent(buildItemStreamUrl(it,entry.type)),false,false,{type:entry.type,id:itemIdOf(it),name:name,img:itemImgOf(it),ext:it.container_extension||'',url:it.url||'',categoryId:String(it.category_id||''),superAnime:String(it.category_id||'')===SUPER_ANIME_CATEGORY_ID,keepDrawerOpen:!isMobileLayout()});
       });
     });
   });
@@ -8244,258 +8220,6 @@ function resetRoleta(){
     localStorage.removeItem(ROLETA_PENDENTE_KEY);}catch(e){}
   return true;
 }
-
-/* ===== 8.6: 🎁 Grátis (brinde de primeira no aplicativo) =====
-   Pedido de Rei: a lista livre/oficial fica dentro do app em modo
-   gratuito, como brinde, primeiro no app; clicar abre o conteúdo.
-   Funciona sem conta, sem lista e sem servidor, ao lado do
-   cadastro normal. Abrir o brinde não troca nem apaga servidor,
-   lista ou conta salvos, e Voltar retorna para onde estava. A
-   lista vem do lista-livre.m3u do endereço fixo (atualizável sem
-   versão nova), com cache no aparelho e cópia de reserva gravada.
-   Só entra o que estiver nessa lista livre testada: nada de canal
-   fechado, conta, cookie ou link de ativação. */
-function gratisFonte(){
-  for(var i=0;i<GRATIS_FONTES.length;i++)
-    if(GRATIS_FONTES[i].id===gratisFonteId)return GRATIS_FONTES[i];
-  return GRATIS_FONTES[0];
-}
-function gratisHash(text){
-  var h=5381,str=String(text||'');
-  for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;
-  return h.toString(36);
-}
-function gratisKindOf(group){
-  var g=norm(group||'');
-  if(/filme|movie|cinema/.test(g))return 'm';
-  return 't';
-}
-function parseGratisM3u(raw,baseUrl){
-  var text=String(raw||'').trim();
-  var cats={},order=[],items=[],seen={},pending=null;
-  function catId(group){
-    var cid='gratis_'+(norm(group).replace(/[^a-z0-9]/g,'').slice(0,24)||'geral');
-    if(!cats[cid]){cats[cid]={category_id:cid,category_name:group,count:0};order.push(cid);}
-    return cid;
-  }
-  text.replace(/\r\n/g,'\n').split('\n').forEach(function(rawLine){
-    var line=rawLine.trim();
-    if(!line)return;
-    if(line.indexOf('#EXTINF:')===0){
-      var gm=line.match(/group-title=(?:"([^"]*)"|'([^']*)'|([^,\s]+))/i);
-      var lm=line.match(/tvg-logo=(?:"([^"]*)"|'([^']*)'|([^\s,]+))/i);
-      /* nome depois da primeira vírgula fora das aspas: nome com
-         vírgula e grupo com vírgula entre aspas sobrevivem */
-      var comma=-1,inQuote=false;
-      for(var i=0;i<line.length;i++){
-        var ch=line.charAt(i);
-        if(ch==='"')inQuote=!inQuote;
-        else if(ch===','&&!inQuote){comma=i;break;}
-      }
-      pending={name:comma!==-1?line.slice(comma+1).trim():'',
-        group:gm?(gm[1]||gm[2]||gm[3]||'Canais Livres'):'Canais Livres',
-        logo:lm?(lm[1]||lm[2]||lm[3]||''):''};
-    }else if(line.charAt(0)!=='#'&&pending){
-      var itemUrl=line;
-      if(baseUrl&&!/^[a-z][a-z0-9+.-]*:/i.test(itemUrl)){
-        try{itemUrl=new URL(itemUrl,baseUrl).href;}
-        catch(e){itemUrl=String(baseUrl).replace(/[^/]*$/,'')+itemUrl.replace(/^\//,'');}
-      }
-      if(/^https?:\/\//i.test(itemUrl)&&!seen[itemUrl]){
-        seen[itemUrl]=true;
-        var cid=catId(pending.group);
-        cats[cid].count++;
-        items.push({stream_id:'gratis-'+gratisHash(itemUrl),
-          name:pending.name||'Conteúdo gratuito',category_id:cid,
-          stream_icon:pending.logo,url:itemUrl,gratis:true,
-          gratisCategoria:pending.group});
-      }
-      pending=null;
-    }
-  });
-  return{categories:order.map(function(k){return cats[k];}),items:items};
-}
-function gratisApplyText(text,baseUrl){
-  var parsed=parseGratisM3u(text,baseUrl||GRATIS_LISTA_URL);
-  if(!parsed.items.length)return false;
-  gratisData=parsed;
-  return true;
-}
-function gratisEnsureData(){
-  if(gratisData&&gratisData.items.length)return gratisData;
-  /* cache do aparelho primeiro, reserva gravada depois */
-  try{
-    var cache=JSON.parse(localStorage.getItem(gratisFonte().cacheKey)||'null');
-    if(cache&&cache.text&&gratisApplyText(cache.text))return gratisData;
-  }catch(e){}
-  if(GRATIS_RESERVA_M3U&&gratisApplyText(GRATIS_RESERVA_M3U))return gratisData;
-  gratisData={categories:[],items:[]};
-  return gratisData;
-}
-function loadGratis(force){
-  var now=Date.now();
-  if(gratisLoading)return gratisLoading;
-  if(!force&&gratisLoadedAt&&now-gratisLoadedAt<GRATIS_REFRESH_MS)
-    return Promise.resolve(false);
-  gratisLoadedAt=now;
-  var fonte=gratisFonte(),url=fonte.url+'?t='+now,pending;
-  if(typeof window!=='undefined'&&window.ReiPip&&window.ReiPip.fetchPropaganda){
-    pending=fetchArquivoTextoNative(url);
-  }else if(typeof fetch==='function'){
-    pending=fetch(url,{cache:'no-store',credentials:'omit',
-      headers:{'Cache-Control':'no-cache','Pragma':'no-cache'}}).then(function(r){
-      if(!r||!r.ok)throw new Error('sem resposta');
-      return r.text();
-    });
-  }else{
-    gratisEnsureData();
-    return Promise.resolve(false);
-  }
-  gratisLoading=pending.then(function(text){
-    gratisLoading=null;
-    if(!gratisApplyText(text,fonte.url))return false;
-    try{localStorage.setItem(fonte.cacheKey,
-      JSON.stringify({at:Date.now(),text:String(text)}));}catch(e){}
-    if(drillLevel==='gratis')renderGratis(gratisCatId,gratisQuery,true);
-    return true;
-  }).catch(function(){
-    gratisLoading=null;
-    gratisEnsureData(); /* sem internet: cache/reserva */
-    return false;
-  });
-  return gratisLoading;
-}
-function gratisBannerHtml(){
-  var data=gratisEnsureData();
-  var total=data.items.length;
-  return '<button type="button" class="gratis-banner" data-open-gratis="1" '+
-    'aria-label="Abrir o 🎁 Grátis: canais e conteúdos livres para já assistir, sem conta">'+
-    '<span class="gratis-banner-ico" aria-hidden="true">🎁</span>'+
-    '<span class="gratis-banner-copy">'+
-    '<span class="gratis-banner-kicker">👑 Brinde do REI DO APK</span>'+
-    '<strong class="gratis-banner-title">🎁 Grátis</strong>'+
-    '<span class="gratis-banner-sub">Canais e conteúdos livres para já assistir, sem conta'+
-    (total?' · '+total+' conteúdos':'')+'</span>'+
-    '</span><span class="gratis-banner-arrow" aria-hidden="true">›</span></button>';
-}
-function gratisEntries(catId,q){
-  var data=gratisEnsureData(),needle=norm(q||'');
-  return data.items.filter(function(it){
-    if(catId&&catId!=='all'&&it.category_id!==catId)return false;
-    return !needle||norm(it.name).indexOf(needle)>=0||
-      norm(it.gratisCategoria).indexOf(needle)>=0;
-  }).map(function(it){
-    var kind=gratisKindOf(it.gratisCategoria);
-    return{item:it,type:kind,badge:kind==='m'?'FILME':'AO VIVO'};
-  });
-}
-function renderGratis(catId,q,keepFocus){
-  var data=gratisEnsureData();
-  gratisCatId=catId||'all';gratisQuery=q||'';
-  drillLevel='gratis';currentCategory=null;currentSeries=null;
-  tvCatalogActive=false;
-  ['h','t','m','s','f','r'].forEach(function(k){
-    var n=$('nav-'+k),m=$('mob-'+k);
-    if(n)n.classList.toggle('active',k==='h');
-    if(m)m.classList.toggle('text-yellow-500',k==='h');
-  });
-  $('section-title').innerText='🎁 Grátis';
-  $('back-btn').classList.remove('hidden');
-  var entries=gratisEntries(gratisCatId,gratisQuery);
-  gridEntries=entries;gridRendered=entries.length;gridItems=[];
-  gridMobileList=isMobileLayout();
-  var grid=$('grid-content');
-  if(grid&&grid.classList){
-    grid.classList.add('home-mode');grid.classList.add('gratis-mode');
-    grid.classList.remove('tv-catalog-mode');grid.classList.remove('tv-home');
-    grid.classList.toggle('mobile-list-mode',gridMobileList);
-  }
-  setBodyViewClass(gridMobileList?'mobile-category-view':'');
-  var chips='<button type="button" class="gratis-cat'+(gratisCatId==='all'?' active':'')+
-    '" data-gratis-cat="all">Tudo ('+data.items.length+')</button>'+
-    data.categories.map(function(c){
-      return '<button type="button" class="gratis-cat'+(gratisCatId===c.category_id?' active':'')+
-        '" data-gratis-cat="'+esc(c.category_id)+'">'+esc(c.category_name)+
-        ' ('+(c.count||0)+')</button>';
-    }).join('');
-  var cards=entries.length
-    ? '<div class="gratis-grid">'+entries.map(cardHtmlForGrid).join('')+'</div>'
-    : '<p class="empty-msg">'+(data.items.length
-        ? 'Nada encontrado nessa busca do 🎁 Grátis.'
-        : 'A lista gratuita está carregando. Confira a internet e toque de novo em 🎁 Grátis.')+'</p>';
-  grid.innerHTML='<section class="gratis-head" aria-label="🎁 Grátis — brinde do REI DO APK">'+
-    '<h3 class="gratis-title">🎁 Grátis</h3>'+
-    '<p class="gratis-sub">Brinde do REI DO APK: canais e conteúdos livres para já assistir, sem conta. '+
-    'Seu servidor e sua lista continuam salvos do mesmo jeito.</p>'+
-    '<input id="gratis-search" type="search" placeholder="Buscar no Grátis" '+
-    'aria-label="Buscar no Grátis" value="'+esc(gratisQuery)+'">'+
-    '<div class="gratis-cats" aria-label="Categorias do Grátis">'+chips+'</div>'+
-    '</section>'+cards;
-  grid.querySelectorAll('[data-gratis-cat]').forEach(function(b){
-    if(b.__boundGratisCat)return;b.__boundGratisCat=true;
-    b.addEventListener('click',function(){
-      animateCategorySelect(b);
-      renderGratis(b.getAttribute('data-gratis-cat'),gratisQuery);
-    });
-  });
-  var search=$('gratis-search');
-  if(search&&search.addEventListener&&!search.__boundGratisSearch){
-    search.__boundGratisSearch=true;
-    search.addEventListener('input',function(){
-      renderGratis(gratisCatId,search.value,true);
-      var again=$('gratis-search');
-      if(again&&again.focus)again.focus();
-    });
-  }
-  bindGridButtons();
-  setGridMoreVisible(false);
-  if(!keepFocus)focusGridFirst();
-  return entries.length;
-}
-function openGratis(){
-  if(drillLevel!=='gratis'){
-    gratisReturn={view:currentView,drillLevel:drillLevel,
-      category:currentCategory?{id:currentCategory.id,name:currentCategory.name}:null,
-      entryOpen:modalIsOpen()};
-  }
-  var modal=$('entry-modal');if(modal)modal.classList.remove('open');
-  hideBgVideo();
-  renderGratis(gratisCatId||'all',gratisQuery||'');
-  loadGratis(false); /* lista nova entra sozinha, sem versão nova */
-  return true;
-}
-function closeGratis(){
-  var back=gratisReturn||{view:'h',drillLevel:'home',category:null,entryOpen:false};
-  gratisReturn=null;gratisQuery='';
-  var grid=$('grid-content');
-  if(grid&&grid.classList)grid.classList.remove('gratis-mode');
-  if(back.entryOpen&&!hasLoadedCatalog()){
-    sw('h');openEntryModal(false);return true;
-  }
-  if(back.drillLevel==='items'&&back.category&&(back.view==='t'||back.view==='m'||back.view==='s')){
-    loadCategory(back.view,back.category.id,back.category.name);
-  }else if(back.drillLevel==='super-anime'){
-    openSuperAnime();
-  }else{
-    sw(back.view||'h');
-  }
-  return true;
-}
-function gratisState(){
-  var data=gratisEnsureData();
-  return{total:data.items.length,
-    categories:data.categories.map(function(c){
-      return{id:c.category_id,name:c.category_name,count:c.count||0};}),
-    catId:gratisCatId,query:gratisQuery,open:drillLevel==='gratis',
-    loadedAt:gratisLoadedAt,url:gratisFonte().url};
-}
-function resetGratis(){
-  gratisData=null;gratisLoadedAt=0;gratisCatId='all';gratisQuery='';
-  gratisReturn=null;gratisLoading=null;
-  try{localStorage.removeItem(GRATIS_CACHE_KEY);}catch(e){}
-  return true;
-}
-
 
 function playIPTV(id,type,name,encodedDirectUrl,keepFullscreen,keepCatalogOpen,meta){
   stopRadioForVideo(); /* 6.6: um som por vez */
@@ -10040,7 +9764,7 @@ function answerUpdate(accept){
     if(pendingUpdate)updateDeferredCode=pendingUpdate.versionCode;
     saveUpdateReadyState();
     hideUpdateCard();
-    if(modalIsOpen()){if(autoFocusEnabled())focusEl(firstEntryActive?$('btn-gratis-entry'):$('mode-presets')); /* 8.6: brinde primeiro */}
+    if(modalIsOpen()){if(autoFocusEnabled())focusEl(firstEntryActive?$('btn-gerar-entry'):$('mode-presets')); /* 8.7: Gerar gratuito bem visível */}
     else if(!playerIsOpen())focusGridFirst();
     return false;}
   if(!pendingUpdate||updateInstalling)return false;
@@ -13049,7 +12773,6 @@ function boot(){
   checkForUpdate(forceUpdate);
   loadPropaganda(true); /* 7.7: postagem da propaganda do arquivo de fora */
   loadRoleta(true); /* 8.5: prêmio/link da live da roleta do arquivo de fora */
-  loadGratis(false); /* 8.6: lista do brinde 🎁 Grátis, com cache/reserva */
   maybeShowIosHint(); /* 7.5: iPhone aprende a pôr na tela de início */
   setupPip();
   scheduleScreensaver(false); /* 4.5: descanso após 20 segundos parado */
@@ -13106,10 +12829,10 @@ if(typeof module!=='undefined'&&module.exports){
   module.exports={norm:norm,esc:esc,normalizeServer:normalizeServer,parseServerInput:parseServerInput,normalizePlaylistUrl:normalizePlaylistUrl,_iptvFetchText:iptvFetchText,_fetchCatalogChecked:fetchCatalogChecked,_entryFailureMessage:entryFailureMessage,parsePlaylistText:parsePlaylistText,_addressVariants:addressVariants,_serverBaseCandidates:serverBaseCandidates,_playlistUrlCandidates:playlistUrlCandidates,_catalogFromServerM3u:catalogFromServerM3u,_parseJsonLoose:parseJsonLoose,IPTV_BROWSER_TIMEOUT_MS:IPTV_BROWSER_TIMEOUT_MS,_setIptvBrowserTimeoutMs:function(ms){IPTV_BROWSER_TIMEOUT_MS=ms;},
     buildStreamUrl:buildStreamUrl,playbackPlan:playbackPlan,playbackStepUrl:playbackStepUrl,_playbackState:function(){return{step:playbackDebug.step,steps:playbackDebug.steps.slice(),stepIdx:playbackDebug.stepIdx,token:playbackDebug.token};},PLAYBACK_START_TIMEOUT_MS:PLAYBACK_START_TIMEOUT_MS,PLAYBACK_STALL_TIMEOUT_MS:PLAYBACK_STALL_TIMEOUT_MS,PLAYBACK_AUDIO_ONLY_LIMIT:PLAYBACK_AUDIO_ONLY_LIMIT,_hasVideoImage:hasVideoImage,_isAudioOnlyPlayback:isAudioOnlyPlayback,_ensureVideoVisible:ensureVideoVisible,makeMyServer:makeMyServer,serverDisplayName:serverDisplayName,pickNextIndex:pickNextIndex,
     toggleFavoriteList:toggleFavoriteList,makeFavorite:makeFavorite,upsertContinueList:upsertContinueList,
-    trimCatalogForCache:trimCatalogForCache,pipAspectRatio:pipAspectRatio,pipStateFrom:pipStateFrom,recentHighlights:recentHighlights,GRID_BATCH:GRID_BATCH,CONTROLS_IDLE_MS:CONTROLS_IDLE_MS,BG_VIDEO_URL:BG_VIDEO_URL,BG_VIDEO_LOCAL_URL:BG_VIDEO_LOCAL_URL,BG_VIDEO_URLS:BG_VIDEO_URLS,BG_VIDEO_INTERVAL_MS:BG_VIDEO_INTERVAL_MS,BG_IMAGE_MS:BG_IMAGE_MS,BG_COVER_URL:BG_COVER_URL,_scheduleBgNext:scheduleBgNext,_bgVideoState:function(){return{index:bgVideoIndex,current:bgVideoCurrent,failed:bgVideoFailed.slice(),started:bgVideoStarted,cyclePos:bgCyclePos,weatherShown:(function(){try{var w=$('bg-weather-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),newsShown:(function(){try{var w=$('bg-news-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),cinemaShown:(function(){try{var w=$('bg-cinema-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),coverShown:(function(){try{var w=$('bg-cover-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),coverTurn:bgCoverTurn};},_resetBgVideo:function(){bgCoverTurn=0;bgImagePhase=false;bgVideoIndex=0;bgVideoCurrent=-1;bgVideoFailed=[false,false];bgVideoStarted=false;bgCyclePos=0;weatherData=null;weatherFetchedAt=0;weatherFetching=null;newsData=null;newsFetchedAt=0;newsFetching=null;footballData=null;footballFetchedAt=0;footballFetching=null;cinemaData=null;cinemaFetchedAt=0;cinemaFetching=null;clearTimeout(bgVideoTimer);bgVideoTimer=null;clearTimeout(bgVideoHideTimer);hideBgVideo();try{localStorage.removeItem(WEATHER_CACHE_KEY);localStorage.removeItem(NEWS_CACHE_KEY);localStorage.removeItem(FOOTBALL_CACHE_KEY);localStorage.removeItem(CINEMA_CACHE_KEY);}catch(e){}},WEATHER_CITIES:WEATHER_CITIES,WEATHER_SHOW_MS:WEATHER_SHOW_MS,WEATHER_CACHE_MS:WEATHER_CACHE_MS,_weatherCondition:weatherCondition,_parseWeather:parseWeather,_weatherUrl:weatherUrl,_loadWeather:loadWeather,_showBgCycle:showBgCycle,_showBgWeather:showBgWeather,NEWS_RSS_URL:NEWS_RSS_URL,NEWS_SHOW_MS:NEWS_SHOW_MS,NEWS_CACHE_MS:NEWS_CACHE_MS,_parseNewsRss:parseNewsRss,_loadNews:loadNews,_showBgNews:showBgNews,FOOTBALL_RSS_URLS:FOOTBALL_RSS_URLS,_loadFootball:loadFootball,_renderFootballInto:renderFootballInto,BG_FIXED_COVER_URL:BG_FIXED_COVER_URL,SS_COVER_URLS:SS_COVER_URLS,_showFixedBgCover:showFixedBgCover,_renderSsCover:renderSsCover,CINEMA_SHOW_MS:CINEMA_SHOW_MS,CINEMA_CACHE_MS:CINEMA_CACHE_MS,_cinemaUrl:cinemaUrl,_parseCinema:parseCinema,_loadCinema:loadCinema,_showBgCinema:showBgCinema,SCREENSAVER_IDLE_MS:SCREENSAVER_IDLE_MS,SCREENSAVER_SHOW_MS:SCREENSAVER_SHOW_MS,SCREENSAVER_RECHECK_MS:SCREENSAVER_RECHECK_MS,_enterScreensaver:enterScreensaver,_exitScreensaver:exitScreensaver,_tryEnterScreensaver:tryEnterScreensaver,_noteUserActivity:noteUserActivity,_showScreensaverSlot:showScreensaverSlot,_videoIsTransmitting:videoIsTransmitting,_screensaverBlocked:screensaverBlocked,_screensaverState:function(){return{active:ssActive,slot:ssSlot,shown:ssShown,lastActivity:ssLastActivity,cinemaIndex:ssCinemaIndex,cinemaTotal:ssCinemaItems.length,cinemaDone:ssCinemaDone,coverTurn:ssCoverTurn};},SS_CINEMA_ITEM_MS:SS_CINEMA_ITEM_MS,_ssCinemaList:ssCinemaList,_startSsCinema:startSsCinema,_finishSsCinema:finishSsCinema,_resetScreensaver:function(){if(ssActive)exitScreensaver();clearTimeout(ssTimer);ssTimer=null;clearTimeout(ssCycleTimer);ssCycleTimer=null;ssSlot=0;ssShown='';ssLastFocus=null;ssSwallowClickUntil=0;ssCinemaDone=false;ssCinemaItems=[];ssCinemaIndex=0;clearTimeout(ssCinemaTimer);ssCinemaTimer=null;ssLastSchedule=0;var w=$('screensaver');if(w)w.classList.add('hidden');},_ensurePlayerSound:ensurePlayerSound,_showLoadingAd:showLoadingAd,_hideLoadingAd:hideLoadingAd,_loadingAdVisible:loadingAdVisible,PROPAGANDA_JSON_URL:PROPAGANDA_JSON_URL,PROPAGANDA_SITE_URL:PROPAGANDA_SITE_URL,PROPAGANDA_IMAGE_DEFAULT:PROPAGANDA_IMAGE_DEFAULT,PROPAGANDA_DEFAULT:PROPAGANDA_DEFAULT,_normalizePropaganda:normalizePropaganda,_applyPropagandaConfig:applyPropagandaConfig,_loadPropaganda:loadPropaganda,_showPropaganda:showPropaganda,_hidePropaganda:hidePropaganda,_maybeShowPropaganda:maybeShowPropaganda,_closePropaganda:closePropaganda,_openPropaganda:openPropaganda,_propagandaState:propagandaState,_resetPropaganda:resetPropaganda,_schedulePropaganda:schedulePropaganda,_propagandaOnPlayStart:propagandaOnPlayStart,_refreshPropagandaEmbed:refreshPropagandaEmbed,_propagandaEmbedLoaded:propagandaEmbedLoaded,_propagandaEmbedFailed:propagandaEmbedFailed,_schedulePropagandaRefresh:schedulePropagandaRefresh,PROPAGANDA_EMBED_TIMEOUT_MS:PROPAGANDA_EMBED_TIMEOUT_MS,_enterMiniCatalog:enterMiniCatalog,INTRO_MS:INTRO_MS,_syncChatViewport:syncChatViewport,_bindChatViewport:bindChatViewport,_scrollChatMessagesToEnd:scrollChatMessagesToEnd,_isSiteBrowser:isSiteBrowser,_requestSiteFullscreen:requestSiteFullscreen,_bindSiteFullscreen:bindSiteFullscreen,_siteFullscreenState:function(){return{done:siteFullscreenDone,pending:siteFullscreenPending,bound:siteFullscreenBound};},_resetSiteFullscreen:function(){siteFullscreenDone=false;siteFullscreenPending=false;},_miniPlayerDragStart:miniPlayerDragStart,_miniPlayerDragMove:miniPlayerDragMove,_miniPlayerDragEnd:miniPlayerDragEnd,_miniPlayerOffset:function(){return Object.assign({},miniPlayerOffset);},_resetMiniPlayerDrag:function(){miniPlayerOffset={x:0,y:0};miniPlayerDrag=null;miniPlayerDragMovedUntil=0;applyMiniPlayerPosition();},_applyMiniPlayerPosition:applyMiniPlayerPosition,_exitMiniCatalog:exitMiniCatalog,_toggleMiniStrip:toggleMiniStrip,_renderMiniStrip:renderMiniStrip,_seekPlayer:seekPlayer,_togglePlayPause:togglePlayPause,_openMiniCatalogStrip:openMiniCatalogStrip,_isSeekableNow:isSeekableNow,_overlayCatalogPayload:overlayCatalogPayload,_selectOverlayCatalog:selectOverlayCatalog,_maybeAskOverlayPermission:maybeAskOverlayPermission,_answerOverlayPermission:answerOverlayPermission,_recheckOverlayPermission:recheckOverlayPermission,_overlayPermissionCardVisible:overlayPermissionCardVisible,_checkForUpdate:checkForUpdate,_updateInfoIfNewer:updateInfoIfNewer,_answerUpdate:answerUpdate,_onUpdateProgress:onUpdateProgress,_resetUpdateCheck:function(){updateChecked=false;pendingUpdate=null;updateDownloading=false;updateInstalling=false;updateReady=false;updateDeferredCode=0;updateLastCheckAt=0;updateHiddenAt=0;clearInterval(updatePeriodicTimer);updatePeriodicTimer=null;try{localStorage.removeItem(UPDATE_READY_KEY);}catch(e){}hideUpdateCard();setUpdatePill(null);},_restartAppFromLogo:restartAppFromLogo,_handleVisibilityForUpdate:handleVisibilityForUpdate,_updateCheckUrl:updateCheckUrl,_setUpdateRetryDelays:function(d){UPDATE_RETRY_DELAYS=d;},_updateState:function(){return{checked:updateChecked,lastCheckAt:updateLastCheckAt,hiddenAt:updateHiddenAt,pending:pendingUpdate,ready:updateReady,downloading:updateDownloading,installing:updateInstalling,deferredCode:updateDeferredCode,periodicMs:UPDATE_PERIODIC_MS};},_schedulePeriodicUpdateCheck:schedulePeriodicUpdateCheck,_startAutoUpdateDownload:startAutoUpdateDownload,_handleNewerUpdate:handleNewerUpdate,_showUpdateCard:showUpdateCard,UPDATE_PERIODIC_MS:UPDATE_PERIODIC_MS,UPDATE_READY_KEY:UPDATE_READY_KEY,APP_VERSION_CODE:APP_VERSION_CODE,UPDATE_JSON_URL:UPDATE_JSON_URL,SUPER_ANIME_URL:SUPER_ANIME_URL,CHAT_TOPIC:CHAT_TOPIC,CHAT_BROKER_URL:CHAT_BROKER_URL,CHAT_ROOMS:CHAT_ROOMS,_chatBlockedReason:chatBlockedReason,_validChatPhone:validChatPhone,_formatChatPhone:formatChatPhone,_maskChatPhoneInput:maskChatPhoneInput,_openChatPeople:openChatPeople,_openPrivateChat:openPrivateChat,_backToChatRooms:backToChatRooms,_chatPeopleList:chatPeopleList,_dictateChat:dictateChat,_dictateSearch:dictateSearch,_onSpeechResult:onSpeechResult,_onSpeechError:onSpeechError,_onSearchInput:onSearchInput,CHAT_PRIVATE_TOPIC:CHAT_PRIVATE_TOPIC,_openChat:openChat,_closeChat:closeChat,_minimizeChat:minimizeChat,_submitChatRegister:submitChatRegister,_submitChatMessage:submitChatMessage,_handleChatPayload:handleChatPayload,_changeChatName:changeChatName,_setChatRoom:setChatRoom,_chatRoomTopic:chatRoomTopic,_reactChatMessage:reactChatMessage,_toggleChatEmojis:toggleChatEmojis,_insertChatEmoji:insertChatEmoji,_sendChatPhotoData:sendChatPhotoData,_sendChatAudioData:sendChatAudioData,_sendChatAudioParts:sendChatAudioParts,_handleChatAudioPart:handleChatAudioPart,CHAT_AUDIO_PART_CHARS:CHAT_AUDIO_PART_CHARS,_toggleChatAudio:toggleChatAudio,_toggleChatRecording:toggleChatRecording,_chatMicPointerDown:chatMicPointerDown,_chatMicPointerMove:chatMicPointerMove,_chatMicPointerUp:chatMicPointerUp,_onChatAudioLevel:onChatAudioLevel,_cancelChatRecording:cancelChatRecording,_sendPendingChatAudio:sendPendingChatAudio,_playPendingChatAudio:playPendingChatAudio,_chatPendingAudio:function(){return chatPendingAudio;},_bindChatMicButton:bindChatMicButton,_stopChatRecording:stopChatRecording,_onChatAudioResult:onChatAudioResult,_onChatAudioError:onChatAudioError,_onChatAudioStarted:onChatAudioStarted,_chatAudioRecordingActive:chatAudioRecordingActive,_maybeNotifyChatMessage:maybeNotifyChatMessage,_chatNotificationPayload:chatNotificationPayload,_enableChatNotifications:enableChatNotifications,_syncChatNotificationService:syncChatNotificationService,_openChatNotification:openChatNotification,_setChatNotifyHooks:function(h){chatNotifyHooks=h;},_shareWatchingInChat:shareWatchingInChat,_currentWatchingTitle:currentWatchingTitle,_toggleChatAdminForm:toggleChatAdminForm,_submitChatAdmin:submitChatAdmin,_changeChatAdminCode:changeChatAdminCode,_exitChatAdmin:exitChatAdmin,_adminDeleteChatMessage:adminDeleteChatMessage,_adminPinChatMessage:adminPinChatMessage,_adminUnpinChat:adminUnpinChat,_adminMuteChatMessage:adminMuteChatMessage,_chatHashCode:chatHashCode,_resetChatRate:function(){chatLastSentAt=0;},_setChatTransport:function(fn){chatTransport=fn;chatConnected=!!fn;},_chatState:function(){return{name:chatName,phone:chatPhone,registered:chatRegistered(),view:chatView,privatePeer:chatPrivatePeer,privateByPeer:chatPrivateByPeer,privateUnread:Object.assign({},chatPrivateUnread),people:chatPeopleList(),wavePrivate:chatWavePrivate,clientId:chatClientId,panelOpen:chatPanelOpen,minimized:chatMinimized,connected:chatConnected,unread:chatTotalUnread(),room:chatRoom,waveVisible:chatWaveIsVisible(),waveRoom:chatWaveRoom,unreadByRoom:Object.assign({},chatUnreadByRoom),messages:(chatMessagesByRoom[chatRoom]||[]).slice(),messagesByRoom:chatMessagesByRoom,pinned:Object.assign({},chatPinned),admin:chatAdmin,mutedUntil:chatMutedUntil(),online:chatOnlineCount(),onlineTotal:chatOnlineTotal(),vote:appVoteCounts(),expiredIds:Object.assign({},chatExpiredIds),recording:chatAudioRecordingActive(),previewEnabled:chatPreviewEnabled,previewVisible:chatPreviewIsVisible(),focusOutside:chatFocusOutside};},_showChatWave:showChatWave,_hideChatWave:hideChatWave,_showChatPlayPreview:showChatPlayPreview,_hideChatPlayPreview:hideChatPlayPreview,_chatPreviewIsVisible:chatPreviewIsVisible,_setChatPreviewEnabled:setChatPreviewEnabled,_toggleChatPreview:toggleChatPreview,_syncChatPreviewToggle:syncChatPreviewToggle,_focusContentBehindChat:focusContentBehindChat,_focusChatFromContent:focusChatFromContent,_isInsideChat:isInsideChat,_contentFocusablesBehindChat:contentFocusablesBehindChat,_openChatFromWave:openChatFromWave,_connectChatInBackground:connectChatInBackground,CHAT_WAVE_MS:CHAT_WAVE_MS,CHAT_VOTE_TOPIC:CHAT_VOTE_TOPIC,CHAT_REI_MSG_TTL_MS:CHAT_REI_MSG_TTL_MS,APP_SHARE_URL:APP_SHARE_URL,APP_SHARE_TEXT:APP_SHARE_TEXT,_isReiDoApkChatName:isReiDoApkChatName,_chatMessageExpiredAt:chatMessageExpiredAt,_sweepExpiredChatMessages:sweepExpiredChatMessages,_chatOnlineTotal:chatOnlineTotal,_refreshOnlineCounters:refreshOnlineCounters,_voteApp:voteApp,_appVoteCounts:appVoteCounts,_renderAppVote:renderAppVote,_shareApp:shareApp,_communityHomeHtml:communityHomeHtml,_setShareHooks:function(h){shareHooks=h;},_loadChatIdentity:loadChatIdentity,_chatRegistered:chatRegistered,_resetChat:function(){hideChatWave();hideChatPlayPreview();chatPreviewEnabled=true;chatFocusOutside=false;chatLastContentFocus=null;chatExpiredIds={};appVotes={};myAppVote='';appVoteLoaded=false;shareHooks=null;clearTimeout(chatExpiryTimer);chatExpiryTimer=null;chatWaveRoom='geral';chatName='';chatPhone='';chatView='room';chatPrivatePeer=null;chatPrivateByPeer={};chatPrivateUnread={};chatPeople={};chatEditingRegister=false;chatPanelOpen=false;chatMinimized=false;chatDesired=false;chatConnected=false;chatRoom='geral';chatMessagesByRoom={geral:[],suporte:[],filmes:[],series:[]};chatMessages=chatMessagesByRoom.geral;chatUnreadByRoom={geral:0,suporte:0,filmes:0,series:0};chatPinned={};chatAdmin=false;chatAdminFormOpen=false;chatMutedMap={};chatSeenIds={};chatPresence={};chatUnread=0;chatLastSentAt=0;chatTransport=null;chatNotifyHooks=null;chatNativeRecording=false;chatRecorder=null;chatPendingAudio=null;chatRecordMode='';try{localStorage.removeItem(CHAT_NAME_KEY);localStorage.removeItem(CHAT_PHONE_KEY);localStorage.removeItem(CHAT_PEOPLE_KEY);localStorage.removeItem(CHAT_ADMIN_KEY);localStorage.removeItem(CHAT_ADMIN_HASH_KEY);localStorage.removeItem(CHAT_MUTED_KEY);localStorage.removeItem(CHAT_EXPIRED_KEY);localStorage.removeItem(APP_VOTE_KEY);localStorage.removeItem(CHAT_PREVIEW_KEY);}catch(e){}},ROLETA_JSON_URL:ROLETA_JSON_URL,ROLETA_TOPIC:ROLETA_TOPIC,ROLETA_DEFAULT:ROLETA_DEFAULT,_normalizeRoleta:normalizeRoleta,_brasiliaParts:brasiliaParts,_roletaJanela:roletaJanela,_roletaNomeValido:roletaNomeValido,_roletaBannerHtml:roletaBannerHtml,_openRoleta:openRoleta,_fecharRoleta:fecharRoleta,_submitRoleta:submitRoleta,_publishRoletaPendente:publishRoletaPendente,_openRoletaLive:openRoletaLive,ROLETA_CANAL_HTTPS:ROLETA_CANAL_HTTPS,_roletaEnviarHttps:roletaEnviarHttps,_applyRoletaConfig:applyRoletaConfig,_loadRoleta:loadRoleta,_roletaState:roletaState,_resetRoleta:resetRoleta,_renderRoletaCard:renderRoletaCard,_gerarTeste:gerarTeste,GERAR_MANUTENCAO:GERAR_MANUTENCAO,_fecharGerar:fecharGerar,_gerarAparelhoId:gerarAparelhoId,_fetchGerarServidorAtual:fetchGerarServidorAtual,_requestGerarTeste:requestGerarTeste,_normalizeGerarServidor:normalizeGerarServidor,_gerarValidadeTexto:gerarValidadeTexto,_gerarCardIsOpen:gerarCardIsOpen,_gerarState:gerarState,_resetGerar:resetGerar,GERAR_SERVIDOR_JSON_URL:GERAR_SERVIDOR_JSON_URL,GERAR_SERVIDOR_RESERVA:GERAR_SERVIDOR_RESERVA,GERAR_APARELHO_KEY:GERAR_APARELHO_KEY,_syncFirstEntry:syncFirstEntry,_firstEntryActive:function(){return firstEntryActive;},_submitFirstPlaylist:submitFirstPlaylist,_submitFirstXtream:submitFirstXtream,_openRadio:openRadio,_closeRadioView:closeRadioView,_loadRadioStations:loadRadioStations,_playRadioStation:playRadioStation,_toggleRadioPlay:toggleRadioPlay,_radioPrevNext:radioPrevNext,_radioToggleFav:radioToggleFav,_setRadioChip:setRadioChip,_cycleRadioSort:cycleRadioSort,_shareRadioStation:shareRadioStation,_setRadioVolume:setRadioVolume,_stopRadioForVideo:stopRadioForVideo,_radioState:radioState,_resetRadio:resetRadio,_radioFilterStations:radioFilterStations,_radioGenreChips:radioGenreChips,_radioNormalizeRb:radioNormalizeRb,_radioNormalizeZeno:radioNormalizeZeno,RADIO_FAVS_KEY:RADIO_FAVS_KEY,_openSuperAnime:openSuperAnime,_closeSuperAnime:closeSuperAnime,_superAnimeEntriesFromText:superAnimeEntriesFromText,GRATIS_LISTA_URL:GRATIS_LISTA_URL,GRATIS_FONTES:GRATIS_FONTES,GRATIS_RESERVA_M3U:GRATIS_RESERVA_M3U,_parseGratisM3u:parseGratisM3u,_gratisBannerHtml:gratisBannerHtml,_openGratis:openGratis,_closeGratis:closeGratis,_renderGratis:renderGratis,_loadGratis:loadGratis,_gratisState:gratisState,_resetGratis:resetGratis,_gratisEntries:gratisEntries,PRESENCA24_TOPIC:PRESENCA24_TOPIC,PRESENCA24_JANELA_MS:PRESENCA24_JANELA_MS,_presenca24Count:presenca24Count,_presenca24Texto:presenca24Texto,_presenca24Html:presenca24Html,_registrarPresenca24:registrarPresenca24,_handlePresenca24:handlePresenca24,_renderPresenca24:renderPresenca24,_resetPresenca24:resetPresenca24,_presenca24AparelhoId:presenca24AparelhoId,CHAT_PRESENCE_TTL_MS:CHAT_PRESENCE_TTL_MS,_chatPresenceFresh:chatPresenceFresh,_chatOnlinePeople:chatOnlinePeople,_printParaChat:printParaChat,_capturarPrintDoPlay:capturarPrintDoPlay,_setPrintHooks:function(h){printHooks=h;},_capturarPaginaDoCatalogo:capturarPaginaDoCatalogo,_restaurarPaginaDoCatalogo:restaurarPaginaDoCatalogo,_aplicarPaginaNaGaveta:aplicarPaginaNaGaveta,_paginaDoPlayState:paginaDoPlayState,_agoraState:function(){return{tab:agoraTab,category:agoraCategory,drawerOpen:drawerIsOpen()};},
+    trimCatalogForCache:trimCatalogForCache,pipAspectRatio:pipAspectRatio,pipStateFrom:pipStateFrom,recentHighlights:recentHighlights,GRID_BATCH:GRID_BATCH,CONTROLS_IDLE_MS:CONTROLS_IDLE_MS,BG_VIDEO_URL:BG_VIDEO_URL,BG_VIDEO_LOCAL_URL:BG_VIDEO_LOCAL_URL,BG_VIDEO_URLS:BG_VIDEO_URLS,BG_VIDEO_INTERVAL_MS:BG_VIDEO_INTERVAL_MS,BG_IMAGE_MS:BG_IMAGE_MS,BG_COVER_URL:BG_COVER_URL,_scheduleBgNext:scheduleBgNext,_bgVideoState:function(){return{index:bgVideoIndex,current:bgVideoCurrent,failed:bgVideoFailed.slice(),started:bgVideoStarted,cyclePos:bgCyclePos,weatherShown:(function(){try{var w=$('bg-weather-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),newsShown:(function(){try{var w=$('bg-news-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),cinemaShown:(function(){try{var w=$('bg-cinema-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),coverShown:(function(){try{var w=$('bg-cover-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),coverTurn:bgCoverTurn};},_resetBgVideo:function(){bgCoverTurn=0;bgImagePhase=false;bgVideoIndex=0;bgVideoCurrent=-1;bgVideoFailed=[false,false];bgVideoStarted=false;bgCyclePos=0;weatherData=null;weatherFetchedAt=0;weatherFetching=null;newsData=null;newsFetchedAt=0;newsFetching=null;footballData=null;footballFetchedAt=0;footballFetching=null;cinemaData=null;cinemaFetchedAt=0;cinemaFetching=null;clearTimeout(bgVideoTimer);bgVideoTimer=null;clearTimeout(bgVideoHideTimer);hideBgVideo();try{localStorage.removeItem(WEATHER_CACHE_KEY);localStorage.removeItem(NEWS_CACHE_KEY);localStorage.removeItem(FOOTBALL_CACHE_KEY);localStorage.removeItem(CINEMA_CACHE_KEY);}catch(e){}},WEATHER_CITIES:WEATHER_CITIES,WEATHER_SHOW_MS:WEATHER_SHOW_MS,WEATHER_CACHE_MS:WEATHER_CACHE_MS,_weatherCondition:weatherCondition,_parseWeather:parseWeather,_weatherUrl:weatherUrl,_loadWeather:loadWeather,_showBgCycle:showBgCycle,_showBgWeather:showBgWeather,NEWS_RSS_URL:NEWS_RSS_URL,NEWS_SHOW_MS:NEWS_SHOW_MS,NEWS_CACHE_MS:NEWS_CACHE_MS,_parseNewsRss:parseNewsRss,_loadNews:loadNews,_showBgNews:showBgNews,FOOTBALL_RSS_URLS:FOOTBALL_RSS_URLS,_loadFootball:loadFootball,_renderFootballInto:renderFootballInto,BG_FIXED_COVER_URL:BG_FIXED_COVER_URL,SS_COVER_URLS:SS_COVER_URLS,_showFixedBgCover:showFixedBgCover,_renderSsCover:renderSsCover,CINEMA_SHOW_MS:CINEMA_SHOW_MS,CINEMA_CACHE_MS:CINEMA_CACHE_MS,_cinemaUrl:cinemaUrl,_parseCinema:parseCinema,_loadCinema:loadCinema,_showBgCinema:showBgCinema,SCREENSAVER_IDLE_MS:SCREENSAVER_IDLE_MS,SCREENSAVER_SHOW_MS:SCREENSAVER_SHOW_MS,SCREENSAVER_RECHECK_MS:SCREENSAVER_RECHECK_MS,_enterScreensaver:enterScreensaver,_exitScreensaver:exitScreensaver,_tryEnterScreensaver:tryEnterScreensaver,_noteUserActivity:noteUserActivity,_showScreensaverSlot:showScreensaverSlot,_videoIsTransmitting:videoIsTransmitting,_screensaverBlocked:screensaverBlocked,_screensaverState:function(){return{active:ssActive,slot:ssSlot,shown:ssShown,lastActivity:ssLastActivity,cinemaIndex:ssCinemaIndex,cinemaTotal:ssCinemaItems.length,cinemaDone:ssCinemaDone,coverTurn:ssCoverTurn};},SS_CINEMA_ITEM_MS:SS_CINEMA_ITEM_MS,_ssCinemaList:ssCinemaList,_startSsCinema:startSsCinema,_finishSsCinema:finishSsCinema,_resetScreensaver:function(){if(ssActive)exitScreensaver();clearTimeout(ssTimer);ssTimer=null;clearTimeout(ssCycleTimer);ssCycleTimer=null;ssSlot=0;ssShown='';ssLastFocus=null;ssSwallowClickUntil=0;ssCinemaDone=false;ssCinemaItems=[];ssCinemaIndex=0;clearTimeout(ssCinemaTimer);ssCinemaTimer=null;ssLastSchedule=0;var w=$('screensaver');if(w)w.classList.add('hidden');},_ensurePlayerSound:ensurePlayerSound,_showLoadingAd:showLoadingAd,_hideLoadingAd:hideLoadingAd,_loadingAdVisible:loadingAdVisible,PROPAGANDA_JSON_URL:PROPAGANDA_JSON_URL,PROPAGANDA_SITE_URL:PROPAGANDA_SITE_URL,PROPAGANDA_IMAGE_DEFAULT:PROPAGANDA_IMAGE_DEFAULT,PROPAGANDA_DEFAULT:PROPAGANDA_DEFAULT,_normalizePropaganda:normalizePropaganda,_applyPropagandaConfig:applyPropagandaConfig,_loadPropaganda:loadPropaganda,_showPropaganda:showPropaganda,_hidePropaganda:hidePropaganda,_maybeShowPropaganda:maybeShowPropaganda,_closePropaganda:closePropaganda,_openPropaganda:openPropaganda,_propagandaState:propagandaState,_resetPropaganda:resetPropaganda,_schedulePropaganda:schedulePropaganda,_propagandaOnPlayStart:propagandaOnPlayStart,_refreshPropagandaEmbed:refreshPropagandaEmbed,_propagandaEmbedLoaded:propagandaEmbedLoaded,_propagandaEmbedFailed:propagandaEmbedFailed,_schedulePropagandaRefresh:schedulePropagandaRefresh,PROPAGANDA_EMBED_TIMEOUT_MS:PROPAGANDA_EMBED_TIMEOUT_MS,_enterMiniCatalog:enterMiniCatalog,INTRO_MS:INTRO_MS,_syncChatViewport:syncChatViewport,_bindChatViewport:bindChatViewport,_scrollChatMessagesToEnd:scrollChatMessagesToEnd,_isSiteBrowser:isSiteBrowser,_requestSiteFullscreen:requestSiteFullscreen,_bindSiteFullscreen:bindSiteFullscreen,_siteFullscreenState:function(){return{done:siteFullscreenDone,pending:siteFullscreenPending,bound:siteFullscreenBound};},_resetSiteFullscreen:function(){siteFullscreenDone=false;siteFullscreenPending=false;},_miniPlayerDragStart:miniPlayerDragStart,_miniPlayerDragMove:miniPlayerDragMove,_miniPlayerDragEnd:miniPlayerDragEnd,_miniPlayerOffset:function(){return Object.assign({},miniPlayerOffset);},_resetMiniPlayerDrag:function(){miniPlayerOffset={x:0,y:0};miniPlayerDrag=null;miniPlayerDragMovedUntil=0;applyMiniPlayerPosition();},_applyMiniPlayerPosition:applyMiniPlayerPosition,_exitMiniCatalog:exitMiniCatalog,_toggleMiniStrip:toggleMiniStrip,_renderMiniStrip:renderMiniStrip,_seekPlayer:seekPlayer,_togglePlayPause:togglePlayPause,_openMiniCatalogStrip:openMiniCatalogStrip,_isSeekableNow:isSeekableNow,_overlayCatalogPayload:overlayCatalogPayload,_selectOverlayCatalog:selectOverlayCatalog,_maybeAskOverlayPermission:maybeAskOverlayPermission,_answerOverlayPermission:answerOverlayPermission,_recheckOverlayPermission:recheckOverlayPermission,_overlayPermissionCardVisible:overlayPermissionCardVisible,_checkForUpdate:checkForUpdate,_updateInfoIfNewer:updateInfoIfNewer,_answerUpdate:answerUpdate,_onUpdateProgress:onUpdateProgress,_resetUpdateCheck:function(){updateChecked=false;pendingUpdate=null;updateDownloading=false;updateInstalling=false;updateReady=false;updateDeferredCode=0;updateLastCheckAt=0;updateHiddenAt=0;clearInterval(updatePeriodicTimer);updatePeriodicTimer=null;try{localStorage.removeItem(UPDATE_READY_KEY);}catch(e){}hideUpdateCard();setUpdatePill(null);},_restartAppFromLogo:restartAppFromLogo,_handleVisibilityForUpdate:handleVisibilityForUpdate,_updateCheckUrl:updateCheckUrl,_setUpdateRetryDelays:function(d){UPDATE_RETRY_DELAYS=d;},_updateState:function(){return{checked:updateChecked,lastCheckAt:updateLastCheckAt,hiddenAt:updateHiddenAt,pending:pendingUpdate,ready:updateReady,downloading:updateDownloading,installing:updateInstalling,deferredCode:updateDeferredCode,periodicMs:UPDATE_PERIODIC_MS};},_schedulePeriodicUpdateCheck:schedulePeriodicUpdateCheck,_startAutoUpdateDownload:startAutoUpdateDownload,_handleNewerUpdate:handleNewerUpdate,_showUpdateCard:showUpdateCard,UPDATE_PERIODIC_MS:UPDATE_PERIODIC_MS,UPDATE_READY_KEY:UPDATE_READY_KEY,APP_VERSION_CODE:APP_VERSION_CODE,UPDATE_JSON_URL:UPDATE_JSON_URL,SUPER_ANIME_URL:SUPER_ANIME_URL,CHAT_TOPIC:CHAT_TOPIC,CHAT_BROKER_URL:CHAT_BROKER_URL,CHAT_ROOMS:CHAT_ROOMS,_chatBlockedReason:chatBlockedReason,_validChatPhone:validChatPhone,_formatChatPhone:formatChatPhone,_maskChatPhoneInput:maskChatPhoneInput,_openChatPeople:openChatPeople,_openPrivateChat:openPrivateChat,_backToChatRooms:backToChatRooms,_chatPeopleList:chatPeopleList,_dictateChat:dictateChat,_dictateSearch:dictateSearch,_onSpeechResult:onSpeechResult,_onSpeechError:onSpeechError,_onSearchInput:onSearchInput,CHAT_PRIVATE_TOPIC:CHAT_PRIVATE_TOPIC,_openChat:openChat,_closeChat:closeChat,_minimizeChat:minimizeChat,_submitChatRegister:submitChatRegister,_submitChatMessage:submitChatMessage,_handleChatPayload:handleChatPayload,_changeChatName:changeChatName,_setChatRoom:setChatRoom,_chatRoomTopic:chatRoomTopic,_reactChatMessage:reactChatMessage,_toggleChatEmojis:toggleChatEmojis,_insertChatEmoji:insertChatEmoji,_sendChatPhotoData:sendChatPhotoData,_sendChatAudioData:sendChatAudioData,_sendChatAudioParts:sendChatAudioParts,_handleChatAudioPart:handleChatAudioPart,CHAT_AUDIO_PART_CHARS:CHAT_AUDIO_PART_CHARS,_toggleChatAudio:toggleChatAudio,_toggleChatRecording:toggleChatRecording,_chatMicPointerDown:chatMicPointerDown,_chatMicPointerMove:chatMicPointerMove,_chatMicPointerUp:chatMicPointerUp,_onChatAudioLevel:onChatAudioLevel,_cancelChatRecording:cancelChatRecording,_sendPendingChatAudio:sendPendingChatAudio,_playPendingChatAudio:playPendingChatAudio,_chatPendingAudio:function(){return chatPendingAudio;},_bindChatMicButton:bindChatMicButton,_stopChatRecording:stopChatRecording,_onChatAudioResult:onChatAudioResult,_onChatAudioError:onChatAudioError,_onChatAudioStarted:onChatAudioStarted,_chatAudioRecordingActive:chatAudioRecordingActive,_maybeNotifyChatMessage:maybeNotifyChatMessage,_chatNotificationPayload:chatNotificationPayload,_enableChatNotifications:enableChatNotifications,_syncChatNotificationService:syncChatNotificationService,_openChatNotification:openChatNotification,_setChatNotifyHooks:function(h){chatNotifyHooks=h;},_shareWatchingInChat:shareWatchingInChat,_currentWatchingTitle:currentWatchingTitle,_toggleChatAdminForm:toggleChatAdminForm,_submitChatAdmin:submitChatAdmin,_changeChatAdminCode:changeChatAdminCode,_exitChatAdmin:exitChatAdmin,_adminDeleteChatMessage:adminDeleteChatMessage,_adminPinChatMessage:adminPinChatMessage,_adminUnpinChat:adminUnpinChat,_adminMuteChatMessage:adminMuteChatMessage,_chatHashCode:chatHashCode,_resetChatRate:function(){chatLastSentAt=0;},_setChatTransport:function(fn){chatTransport=fn;chatConnected=!!fn;},_chatState:function(){return{name:chatName,phone:chatPhone,registered:chatRegistered(),view:chatView,privatePeer:chatPrivatePeer,privateByPeer:chatPrivateByPeer,privateUnread:Object.assign({},chatPrivateUnread),people:chatPeopleList(),wavePrivate:chatWavePrivate,clientId:chatClientId,panelOpen:chatPanelOpen,minimized:chatMinimized,connected:chatConnected,unread:chatTotalUnread(),room:chatRoom,waveVisible:chatWaveIsVisible(),waveRoom:chatWaveRoom,unreadByRoom:Object.assign({},chatUnreadByRoom),messages:(chatMessagesByRoom[chatRoom]||[]).slice(),messagesByRoom:chatMessagesByRoom,pinned:Object.assign({},chatPinned),admin:chatAdmin,mutedUntil:chatMutedUntil(),online:chatOnlineCount(),onlineTotal:chatOnlineTotal(),vote:appVoteCounts(),expiredIds:Object.assign({},chatExpiredIds),recording:chatAudioRecordingActive(),previewEnabled:chatPreviewEnabled,previewVisible:chatPreviewIsVisible(),focusOutside:chatFocusOutside};},_showChatWave:showChatWave,_hideChatWave:hideChatWave,_showChatPlayPreview:showChatPlayPreview,_hideChatPlayPreview:hideChatPlayPreview,_chatPreviewIsVisible:chatPreviewIsVisible,_setChatPreviewEnabled:setChatPreviewEnabled,_toggleChatPreview:toggleChatPreview,_syncChatPreviewToggle:syncChatPreviewToggle,_focusContentBehindChat:focusContentBehindChat,_focusChatFromContent:focusChatFromContent,_isInsideChat:isInsideChat,_contentFocusablesBehindChat:contentFocusablesBehindChat,_openChatFromWave:openChatFromWave,_connectChatInBackground:connectChatInBackground,CHAT_WAVE_MS:CHAT_WAVE_MS,CHAT_VOTE_TOPIC:CHAT_VOTE_TOPIC,CHAT_REI_MSG_TTL_MS:CHAT_REI_MSG_TTL_MS,APP_SHARE_URL:APP_SHARE_URL,APP_SHARE_TEXT:APP_SHARE_TEXT,_isReiDoApkChatName:isReiDoApkChatName,_chatMessageExpiredAt:chatMessageExpiredAt,_sweepExpiredChatMessages:sweepExpiredChatMessages,_chatOnlineTotal:chatOnlineTotal,_refreshOnlineCounters:refreshOnlineCounters,_voteApp:voteApp,_appVoteCounts:appVoteCounts,_renderAppVote:renderAppVote,_shareApp:shareApp,_communityHomeHtml:communityHomeHtml,_setShareHooks:function(h){shareHooks=h;},_loadChatIdentity:loadChatIdentity,_chatRegistered:chatRegistered,_resetChat:function(){hideChatWave();hideChatPlayPreview();chatPreviewEnabled=true;chatFocusOutside=false;chatLastContentFocus=null;chatExpiredIds={};appVotes={};myAppVote='';appVoteLoaded=false;shareHooks=null;clearTimeout(chatExpiryTimer);chatExpiryTimer=null;chatWaveRoom='geral';chatName='';chatPhone='';chatView='room';chatPrivatePeer=null;chatPrivateByPeer={};chatPrivateUnread={};chatPeople={};chatEditingRegister=false;chatPanelOpen=false;chatMinimized=false;chatDesired=false;chatConnected=false;chatRoom='geral';chatMessagesByRoom={geral:[],suporte:[],filmes:[],series:[]};chatMessages=chatMessagesByRoom.geral;chatUnreadByRoom={geral:0,suporte:0,filmes:0,series:0};chatPinned={};chatAdmin=false;chatAdminFormOpen=false;chatMutedMap={};chatSeenIds={};chatPresence={};chatUnread=0;chatLastSentAt=0;chatTransport=null;chatNotifyHooks=null;chatNativeRecording=false;chatRecorder=null;chatPendingAudio=null;chatRecordMode='';try{localStorage.removeItem(CHAT_NAME_KEY);localStorage.removeItem(CHAT_PHONE_KEY);localStorage.removeItem(CHAT_PEOPLE_KEY);localStorage.removeItem(CHAT_ADMIN_KEY);localStorage.removeItem(CHAT_ADMIN_HASH_KEY);localStorage.removeItem(CHAT_MUTED_KEY);localStorage.removeItem(CHAT_EXPIRED_KEY);localStorage.removeItem(APP_VOTE_KEY);localStorage.removeItem(CHAT_PREVIEW_KEY);}catch(e){}},ROLETA_JSON_URL:ROLETA_JSON_URL,ROLETA_TOPIC:ROLETA_TOPIC,ROLETA_DEFAULT:ROLETA_DEFAULT,_normalizeRoleta:normalizeRoleta,_brasiliaParts:brasiliaParts,_roletaJanela:roletaJanela,_roletaNomeValido:roletaNomeValido,_roletaBannerHtml:roletaBannerHtml,_openRoleta:openRoleta,_fecharRoleta:fecharRoleta,_submitRoleta:submitRoleta,_publishRoletaPendente:publishRoletaPendente,_openRoletaLive:openRoletaLive,ROLETA_CANAL_HTTPS:ROLETA_CANAL_HTTPS,_roletaEnviarHttps:roletaEnviarHttps,_applyRoletaConfig:applyRoletaConfig,_loadRoleta:loadRoleta,_roletaState:roletaState,_resetRoleta:resetRoleta,_renderRoletaCard:renderRoletaCard,_gerarTeste:gerarTeste,GERAR_MANUTENCAO:false,GERAR_CONTA_KEY:GERAR_CONTA_KEY,_gerarContaSalva:gerarContaSalva,_copiarDadosGerar:copiarDadosGerar,_tentarGerarDeNovo:tentarGerarDeNovo,_fecharGerar:fecharGerar,_gerarAparelhoId:gerarAparelhoId,_fetchGerarServidorAtual:fetchGerarServidorAtual,_requestGerarTeste:requestGerarTeste,_normalizeGerarServidor:normalizeGerarServidor,_gerarValidadeTexto:gerarValidadeTexto,_gerarCardIsOpen:gerarCardIsOpen,_gerarState:gerarState,_resetGerar:resetGerar,GERAR_SERVIDOR_JSON_URL:GERAR_SERVIDOR_JSON_URL,GERAR_SERVIDOR_RESERVA:GERAR_SERVIDOR_RESERVA,GERAR_APARELHO_KEY:GERAR_APARELHO_KEY,_syncFirstEntry:syncFirstEntry,_firstEntryActive:function(){return firstEntryActive;},_submitFirstPlaylist:submitFirstPlaylist,_submitFirstXtream:submitFirstXtream,_openRadio:openRadio,_closeRadioView:closeRadioView,_loadRadioStations:loadRadioStations,_playRadioStation:playRadioStation,_toggleRadioPlay:toggleRadioPlay,_radioPrevNext:radioPrevNext,_radioToggleFav:radioToggleFav,_setRadioChip:setRadioChip,_cycleRadioSort:cycleRadioSort,_shareRadioStation:shareRadioStation,_setRadioVolume:setRadioVolume,_stopRadioForVideo:stopRadioForVideo,_radioState:radioState,_resetRadio:resetRadio,_radioFilterStations:radioFilterStations,_radioGenreChips:radioGenreChips,_radioNormalizeRb:radioNormalizeRb,_radioNormalizeZeno:radioNormalizeZeno,RADIO_FAVS_KEY:RADIO_FAVS_KEY,_openSuperAnime:openSuperAnime,_closeSuperAnime:closeSuperAnime,_superAnimeEntriesFromText:superAnimeEntriesFromText,PRESENCA24_TOPIC:PRESENCA24_TOPIC,PRESENCA24_JANELA_MS:PRESENCA24_JANELA_MS,_presenca24Count:presenca24Count,_presenca24Texto:presenca24Texto,_presenca24Html:presenca24Html,_registrarPresenca24:registrarPresenca24,_handlePresenca24:handlePresenca24,_renderPresenca24:renderPresenca24,_resetPresenca24:resetPresenca24,_presenca24AparelhoId:presenca24AparelhoId,CHAT_PRESENCE_TTL_MS:CHAT_PRESENCE_TTL_MS,_chatPresenceFresh:chatPresenceFresh,_chatOnlinePeople:chatOnlinePeople,_printParaChat:printParaChat,_capturarPrintDoPlay:capturarPrintDoPlay,_setPrintHooks:function(h){printHooks=h;},_capturarPaginaDoCatalogo:capturarPaginaDoCatalogo,_restaurarPaginaDoCatalogo:restaurarPaginaDoCatalogo,_aplicarPaginaNaGaveta:aplicarPaginaNaGaveta,_paginaDoPlayState:paginaDoPlayState,_agoraState:function(){return{tab:agoraTab,category:agoraCategory,drawerOpen:drawerIsOpen()};},
     _animateSelect:animateSelect,_animateCategorySelect:animateCategorySelect,CAT_SELECT_ANIM_MS:CAT_SELECT_ANIM_MS,_selectAnimMs:selectAnimMs,SELECT_ANIM_TV_MS:SELECT_ANIM_TV_MS,SELECT_ANIM_TOUCH_MS:SELECT_ANIM_TOUCH_MS,_isIosDevice:isIosDevice,_isStandaloneWeb:isStandaloneWeb,_maybeShowIosHint:maybeShowIosHint,_dismissIosHint:dismissIosHint,_holoTiltFromPoint:holoTiltFromPoint,_holoApply:holoApply,_holoClear:holoClear,_holoSpin:holoSpin,_bindHologram:bindHologram,_bindHologramEl:bindHologramEl,HOLO_SPIN_MS:HOLO_SPIN_MS,_isMobileLayout:isMobileLayout,_setMobileLayout:function(v){mobileLayoutForced=(v===null||v===undefined)?null:!!v;},_toggleMobileMenu:toggleMobileMenu,_toggleMobileSearch:toggleMobileSearch,_renderHomeMobile:renderHomeMobile,_tvHeroHtml:tvHeroHtml,_tvRowHtml:tvRowHtml,_mobileListCardHtml:mobileListCardHtml,_renderTvCatalog:renderTvCatalog,_selectTvCategory:selectTvCategory,_tvCatalogCategories:tvCatalogCategories,_tvCatalogState:function(){return{active:tvCatalogActive,tab:tvCatalogTab,catId:tvCatalogCatId,cats:tvCatalogCats.slice()};},_handleRemoteKey:handleRemoteKey,_moveFocus:moveFocus,_moveFocusInHomeRow:moveFocusInHomeRow,_moveFocusInTvCatalog:moveFocusInTvCatalog,_renderHome:renderHome,_focusablesIn:focusablesIn,_topBarScrollTarget:topBarScrollTarget,_ensureTopBarItemVisible:ensureTopBarItemVisible,_focusEl:focusEl,
     _setState:function(s){if(s.dataStore)dataStore=s.dataStore;if(s.contentStore)contentStore=s.contentStore;if('activeXtream'in s)activeXtream=s.activeXtream;if(s.myServers)myServers=s.myServers;if(s.savedPlaylists)savedPlaylists=s.savedPlaylists;if('activePlaylistId'in s)activePlaylistId=s.activePlaylistId;if(s.favorites)favorites=s.favorites;if(s.continueList)continueList=s.continueList;if('nowPlayingMeta'in s)nowPlayingMeta=s.nowPlayingMeta;},
-    _getState:function(){return{dataStore:dataStore,contentStore:contentStore,activeXtream:activeXtream,nowPlayingUrl:nowPlayingUrl,myServers:myServers,remoteMode:remoteMode,favorites:favorites,continueList:continueList,cacheShown:cacheShown,gridRendered:gridRendered,gridEntries:gridEntries,miniCatalogMode:miniCatalogMode,miniStripOpen:miniStripOpen,soundPending:soundPending,externalCatalogSelection:externalCatalogSelection,inPipMode:inPipMode,pipWasMiniCatalog:pipWasMiniCatalog,floatingMode:floatingMode,drillLevel:drillLevel,currentView:currentView,nowPlayingMeta:nowPlayingMeta,firstEntryActive:firstEntryActive};}};
+    _getState:function(){return{dataStore:dataStore,contentStore:contentStore,activeXtream:activeXtream,nowPlayingUrl:nowPlayingUrl,myServers:myServers,savedPlaylists:savedPlaylists,remoteMode:remoteMode,favorites:favorites,continueList:continueList,cacheShown:cacheShown,gridRendered:gridRendered,gridEntries:gridEntries,miniCatalogMode:miniCatalogMode,miniStripOpen:miniStripOpen,soundPending:soundPending,externalCatalogSelection:externalCatalogSelection,inPipMode:inPipMode,pipWasMiniCatalog:pipWasMiniCatalog,floatingMode:floatingMode,drillLevel:drillLevel,currentView:currentView,nowPlayingMeta:nowPlayingMeta,firstEntryActive:firstEntryActive};}};
 }
 
 </script>
