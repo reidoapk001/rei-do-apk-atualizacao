@@ -1,8 +1,8 @@
 {
-  "versionCode": 80,
-  "versionName": "8.9",
+  "versionCode": 81,
+  "versionName": "9.0",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: o aviso do Rei agora aparece encostado no lado esquerdo ou direito da tela, acima do play e em qualquer parte do aplicativo, mostrando a mensagem inteira, linha por linha, escrevendo letra por letra. A mensagem pode ficar na tela por até 1 hora e você pode copiar o texto tocando em Copiar. A categoria ⚡ Gerar continua gerando servidor, usuário e senha de teste gratuito de 1 dia e abrindo direto nos conteúdos. A 🎡 Roleta da Sorte, a propaganda de divulgação, o contador de quem entrou nas últimas 24 horas, o contador online certinho, o 📸 Print para o chat, o voltar exatamente para a página onde você parou, o fundo de Ano Novo, o futebol no descanso e o áudio do chat continuam como estavam. Seu servidor, sua lista e tudo salvo continuam do mesmo jeito. O aplicativo procura e baixa a versão nova sozinho, conferindo o download inteiro; quando estiver pronta, é só tocar em Instalar agora e confirmar. Instala por cima mantendo tudo salvo, sem desinstalar.",
+  "message": "Nova versão do REI DO APK: o aviso do Rei agora aparece bem minimizado no canto da tela, do lado esquerdo ou direito, sem cobrir a tela inteira e sem atrapalhar o aplicativo nem o play, no celular e na Smart TV. A mensagem continua inteira, linha por linha, escrevendo letra por letra e rolando dentro do cartãozinho quando é longa; pode ficar na tela por até 1 hora e você pode copiar o texto tocando em Copiar. A categoria ⚡ Gerar continua gerando servidor, usuário e senha de teste gratuito de 1 dia e abrindo direto nos conteúdos. A 🎡 Roleta da Sorte, a propaganda de divulgação, o contador de quem entrou nas últimas 24 horas, o contador online certinho, o 📸 Print para o chat, o voltar exatamente para a página onde você parou, o fundo de Ano Novo, o futebol no descanso e o áudio do chat continuam como estavam. Seu servidor, sua lista e tudo salvo continuam do mesmo jeito. O aplicativo procura e baixa a versão nova sozinho, conferindo o download inteiro; quando estiver pronta, é só tocar em Instalar agora e confirmar. Instala por cima mantendo tudo salvo, sem desinstalar.",
   "apkSize": 3048614,
-  "apkSha256": "543a519294e3cca18e53a6ef022659ed2a4a29553eab3d701615a56e8b242a8c"
+  "apkSha256": "ab61e0cfbac5951945db1579dfe59216cb22764bc9c20b1a92e7ccfe6945d75e"
 }
