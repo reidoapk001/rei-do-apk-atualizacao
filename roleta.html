@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>🎡 Roleta da Sorte — Ao Vivo · REI DO APK</title>
+<meta name="description" content="Assista à live da Roleta da Sorte do REI DO APK: roleta com os nomes, prêmios, ganhadores, voz do Rei ao vivo e chat. Cadastro toda terça das 16h às 19h, live às 19h.">
+<meta name="theme-color" content="#0b0b0f">
+<meta property="og:title" content="🎡 Roleta da Sorte — Ao Vivo · REI DO APK">
+<meta property="og:description" content="Roleta ao vivo com prêmios, ganhadores, voz do Rei e chat. Cadastro terça 16h–19h, live às 19h.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b0b0f'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle'%3E%F0%9F%8E%A1%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:Arial,Helvetica,sans-serif;color:#f5f0df;
+  background:radial-gradient(900px 500px at 50% -10%,rgba(220,38,38,.45),transparent 60%),
+    radial-gradient(700px 420px at 85% 110%,rgba(245,197,66,.22),transparent 60%),
+    linear-gradient(180deg,#16060a 0%,#0b0b0f 55%,#12060a 100%);
+  padding:18px 14px calc(28px + env(safe-area-inset-bottom))}
+main{width:100%;max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.topo{text-align:center}
+.crown{font-size:52px;line-height:1;filter:drop-shadow(0 8px 22px rgba(245,197,66,.45))}
+h1{font-size:clamp(32px,8vw,54px);line-height:1.05;margin:8px 0 4px;
+  background:linear-gradient(180deg,#fff3c4,#f5c542 45%,#b45309 80%,#fde68a);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#f3f4f6;font-size:clamp(16px,4.4vw,20px);font-weight:700;line-height:1.4}
+.linha-badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.badge{padding:7px 14px;border-radius:999px;font-weight:900;font-size:15px;
+  border:1.5px solid rgba(245,197,66,.8);background:rgba(245,197,66,.12);color:#fff7d6}
+.badge.ao-vivo{background:#dc2626;border-color:#fecaca;color:#fff;animation:pulsa 1.2s ease-in-out infinite}
+@keyframes pulsa{50%{filter:brightness(1.35)}}
+.cartao{padding:16px;border-radius:18px;border:1.5px solid rgba(245,197,66,.55);
+  background:rgba(255,255,255,.05)}
+.cartao h2{font-size:21px;color:#fff3c4;margin-bottom:10px}
+#premios{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.premio{padding:10px 18px;border-radius:999px;font-size:18px;font-weight:900;color:#2a1503;
+  background:linear-gradient(180deg,#fde68a,#f5c542 55%,#d97706);border:2px solid #fff3c4;
+  box-shadow:0 8px 26px rgba(245,197,66,.35);text-align:center}
+#status{font-size:17px;font-weight:800;line-height:1.5;text-align:center}
+.roda-wrap{position:relative;width:min(92vw,520px);aspect-ratio:1;margin:4px auto}
+.ponteiro{position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  font-size:42px;color:#f5c542;z-index:2;filter:drop-shadow(0 4px 8px rgba(0,0,0,.8))}
+#roda{width:100%;height:100%;border-radius:50%;border:6px solid #f5c542;
+  box-shadow:0 0 44px rgba(245,197,66,.5),0 24px 60px rgba(0,0,0,.7)}
+#celebracao{font-size:22px;font-weight:900;text-align:center;color:#fff3c4;
+  padding:14px;border-radius:16px;border:2px solid #f5c542;
+  background:linear-gradient(120deg,rgba(220,38,38,.85),rgba(120,53,4,.9))}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+button:focus,input:focus{outline:3px solid #f5c542;outline-offset:2px}
+#btn-ouvir{display:block;width:100%;padding:18px;border-radius:18px;border:3px solid #fff3c4;
+  background:linear-gradient(180deg,#fde68a,#f5c542 48%,#d97706);color:#2a1503;
+  font-size:clamp(20px,5.6vw,27px);font-weight:900;box-shadow:0 12px 32px rgba(245,197,66,.35)}
+#audio-status{text-align:center;font-weight:800;color:#fde68a;margin-top:10px;font-size:16px}
+.lista{list-style:none;display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;
+  font-size:17px;font-weight:700}
+.lista li{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.07)}
+.lista .vazio{color:#d6cfae;font-weight:600}
+.grade{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.grade{grid-template-columns:1fr 1fr}}
+label{display:block;font-weight:900;margin:10px 0 6px;color:#fff3c4}
+input{width:100%;min-height:54px;padding:12px 14px;border-radius:14px;
+  border:2px solid rgba(245,197,66,.7);background:rgba(255,255,255,.08);
+  color:#fff;font-size:18px;font-weight:700}
+.btn{display:block;width:100%;margin-top:14px;padding:16px;border-radius:16px;
+  border:2px solid #fff3c4;background:linear-gradient(180deg,#ef4444,#b91c1c);
+  color:#fff;font-size:19px;font-weight:900;text-align:center;text-decoration:none}
+.btn.dourado{background:linear-gradient(180deg,#fde68a,#f5c542 48%,#d97706);color:#2a1503}
+.aviso{font-size:15.5px;font-weight:800;line-height:1.5;color:#fde68a;margin-top:10px}
+.privacidade{font-size:14px;line-height:1.5;color:#e5e7eb;margin-top:8px}
+#chat-mensagens{display:flex;flex-direction:column;gap:7px;max-height:320px;overflow-y:auto;padding:4px}
+.chat-msg{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.09);
+  font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+.chat-msg.mine{background:rgba(245,197,66,.22)}
+.chat-sistema{text-align:center;color:#d6cfae;font-size:15px;padding:8px}
+.chat-linha{display:flex;gap:8px;margin-top:10px}
+.chat-linha input{flex:1;min-width:0}
+.chat-linha button{flex:0 0 auto;padding:0 20px;border-radius:14px;border:2px solid #fff3c4;
+  background:linear-gradient(180deg,#fde68a,#d97706);color:#2a1503;font-size:20px;font-weight:900}
+.rodape{text-align:center;color:#f5c542;font-weight:900;letter-spacing:1px;font-size:14px}
+@media(prefers-reduced-motion:reduce){.badge.ao-vivo{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <div class="crown" aria-hidden="true">👑</div>
+    <h1>🎡 Roleta da Sorte<br>Ao Vivo</h1>
+    <p class="sub">REI DO APK — assista aqui, sem baixar nada.<br>
+      Cadastro toda <strong>terça das 16h às 19h</strong> · live às <strong>19h</strong> (Brasília)</p>
+    <div class="linha-badges">
+      <span id="badge" class="badge">⏰ Live toda terça às 19h</span>
+      <span id="assistindo" class="badge">👀 0 assistindo</span>
+    </div>
+  </header>
+
+  <section class="cartao" aria-label="Prêmio e status da live">
+    <div id="premios"><span class="premio">🏆 Prêmio de streaming toda terça na live</span></div>
+    <p id="status" role="status" style="margin-top:12px">Carregando a Roleta da Sorte...</p>
+  </section>
+
+  <section class="cartao" aria-label="Roleta ao vivo">
+    <div class="roda-wrap">
+      <div class="ponteiro" aria-hidden="true">▼</div>
+      <canvas id="roda" width="640" height="640" aria-label="Roleta com os nomes dos participantes"></canvas>
+    </div>
+    <p id="celebracao" class="hidden" role="status"></p>
+    <button type="button" id="btn-ouvir">🔊 Toque para ouvir a voz do Rei</button>
+    <p id="audio-status">🔊 A voz do Rei toca aqui durante a live</p>
+  </section>
+
+  <div class="grade">
+    <section class="cartao" aria-label="Participantes">
+      <h2>👥 Participantes <span id="participantes-conta">(0)</span></h2>
+      <ul id="participantes" class="lista">
+        <li class="vazio">Ninguém na lista ainda. O cadastro abre terça às 16h.</li>
+      </ul>
+    </section>
+    <section class="cartao" aria-label="Ganhadores">
+      <h2>🏆 Ganhadores</h2>
+      <ul id="ganhadores" class="lista">
+        <li class="vazio">Nenhum ganhador ainda nesta live.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="cartao" aria-label="Cadastro da Roleta da Sorte">
+    <h2>🎟️ Entrar na roleta</h2>
+    <form id="form-cadastro" class="hidden" novalidate>
+      <label for="nome-cadastro">Seu nome para a roleta de terça</label>
+      <input id="nome-cadastro" type="text" maxlength="40" autocomplete="name" placeholder="Coloque só o seu nome">
+      <button type="submit" class="btn" id="btn-cadastrar">Quero participar</button>
+      <p class="privacidade">Seu nome vai para a lista do Rei do sorteio e aparece na roleta. Só o nome, sem telefone.</p>
+    </form>
+    <p id="cadastro-fechado" class="aviso"></p>
+    <p id="cadastro-aviso" class="aviso" role="status"></p>
+  </section>
+
+  <section class="cartao" aria-label="Chat da Roleta">
+    <h2>💬 Chat da live</h2>
+    <div id="chat-mensagens" aria-live="polite">
+      <div class="chat-sistema">Nenhuma mensagem ainda na sala 🎡 Roleta. Diga oi! 👋</div>
+    </div>
+    <form id="form-chat-cadastro" novalidate>
+      <label for="chat-nome">Seu nome no chat</label>
+      <input id="chat-nome" type="text" maxlength="30" autocomplete="name" placeholder="Seu nome">
+      <label for="chat-telefone">Seu telefone (fica visível no chat)</label>
+      <input id="chat-telefone" type="tel" maxlength="16" autocomplete="tel" placeholder="(00) 00000-0000">
+      <button type="submit" class="btn">Entrar no chat</button>
+      <p class="privacidade">Nome e telefone ficam salvos neste aparelho e o telefone aparece para quem está no chat. Não envie lista nem usuário/senha no chat.</p>
+    </form>
+    <form id="form-chat" class="hidden" novalidate>
+      <div class="chat-linha">
+        <input id="chat-input" type="text" maxlength="500" autocomplete="off"
+          placeholder="Mensagem para a live" aria-label="Mensagem para o chat da roleta">
+        <button type="submit" aria-label="Enviar mensagem">➤</button>
+      </div>
+    </form>
+    <p id="chat-aviso" class="aviso" role="status"></p>
+  </section>
+
+  <section class="cartao" aria-label="Baixar o aplicativo">
+    <h2>📲 Quer o aplicativo completo?</h2>
+    <p class="privacidade" style="font-size:16px">TV, filmes, séries, rádio, chat e a Roleta da Sorte ao vivo no celular, TV Box e Smart TV.</p>
+    <a class="btn dourado" href="./">📲 Baixar o aplicativo REI DO APK</a>
+  </section>
+
+  <p class="rodape">REI DO APK — O REI DO STREAMING</p>
+</main>
+
+<script>
+'use strict';
+/* Página da transmissão da Roleta da Sorte (sem baixar o app).
+   Mesmo protocolo assinado do aplicativo: só estado/voz com
+   assinatura válida do Aviso do Rei comandam esta página. */
+var ROLETA_JSON_URLS=['roleta.json',
+  'https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/roleta.json'];
+var ROLETA_TOPIC='rei-do-apk/roleta/v1/inscricao/';
+var ROLETA_CANAL_HTTPS='https://ps.pndsn.com/publish/demo/demo/0/rei-do-apk-roleta-v1-e6013d544a81/0/';
+var ROLETA_LIVE_STATE_TOPIC='rei-do-apk/roleta-live/v1/state';
+var ROLETA_LIVE_AUDIO_TOPIC='rei-do-apk/roleta-live/v1/audio';
+var ROLETA_LIVE_ASSISTINDO_TOPIC='rei-do-apk/roleta-live/v1/assistindo/';
+var ROLETA_LIVE_CANAL_HTTPS='rei-do-apk-roleta-live-v1-9a91';
+var ROLETA_LIVE_AUDIO_CANAL_HTTPS='rei-do-apk-roleta-live-audio-v1-9a91';
+var ROLETA_INSCRICOES_CANAL_HTTPS='rei-do-apk-roleta-v1-e6013d544a81';
+var CHAT_BROKER_URL='wss://broker.hivemq.com:8884/mqtt';
+var CHAT_ROLETA_TOPIC='rei-do-apk/chat/v1/room/roleta';
+var AVISO_PUBLIC_JWK={kty:'EC',crv:'P-256',x:'i0_ozBitFY8lLm9PnFnWkNalUsS1Z8BRWL6Lay6HExA',y:'xr3O-iefpnY43_H5GR-rxhz8dtxfjQQIRcUigIEocHY'};
+var ROLETA_APARELHO_KEY='rei_do_apk_roleta_aparelho_v1';
+var ROLETA_INSCRICAO_KEY='rei_do_apk_roleta_inscricao_v1';
+var ROLETA_PENDENTE_KEY='rei_do_apk_roleta_pendente_v1';
+var CHAT_NAME_KEY='rei_do_apk_chat_name_v1';
+var CHAT_PHONE_KEY='rei_do_apk_chat_phone_v1';
+var CHAT_CLIENT_KEY='rei_do_apk_chat_client_v1';
+
+function $(id){return document.getElementById(id);}
+function esc(str){return String(str==null?'':str).replace(/[&<>"']/g,function(c){
+  return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function chatBlockedReason(text){
+  var t=String(text||'');
+  if(/#EXTM3U|#EXTINF/i.test(t))return 'lista';
+  if(/\.(m3u8?|ts)(\?|#|\s|$)/i.test(t))return 'lista';
+  if(/get\.php\?|player_api\.php/i.test(t))return 'lista';
+  if(/:\/\/[^\s\/:@]+:[^\s\/@]+@/.test(t))return 'credencial';
+  if(/(username|user|usuario|usuário|login)\s*[:=]/i.test(t))return 'credencial';
+  if(/(password|passwd|pass|senha)\s*[:=]/i.test(t))return 'credencial';
+  if(/senha\s+(é|eh)\s+\S+/i.test(t))return 'credencial';
+  return '';
+}
+/* --- horário de Brasília e janela de terça (igual ao app) --- */
+function brasiliaParts(nowMs){
+  var now=(typeof nowMs==='number'&&isFinite(nowMs))?nowMs:Date.now();
+  try{
+    var parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',
+      weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',
+      hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})
+      .formatToParts(new Date(now));
+    var map={},dias={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+    parts.forEach(function(p){map[p.type]=p.value;});
+    var ano=Number(map.year),mes=Number(map.month),dia=Number(map.day);
+    if(ano&&mes&&dia&&dias[map.weekday]!==undefined){
+      return{ano:ano,mes:mes,dia:dia,diaSemana:dias[map.weekday],
+        hora:Number(map.hour)%24,minuto:Number(map.minute),
+        data:ano+'-'+('0'+mes).slice(-2)+'-'+('0'+dia).slice(-2)};
+    }
+  }catch(e){}
+  var d=new Date(now-3*60*60*1000);
+  var a=d.getUTCFullYear(),m=d.getUTCMonth()+1,dd=d.getUTCDate();
+  return{ano:a,mes:m,dia:dd,diaSemana:d.getUTCDay(),hora:d.getUTCHours(),
+    minuto:d.getUTCMinutes(),
+    data:a+'-'+('0'+m).slice(-2)+'-'+('0'+dd).slice(-2)};
+}
+function roletaJanela(nowMs){
+  var p=brasiliaParts(nowMs),minutos=p.hora*60+p.minuto,estado='fechado';
+  if(p.diaSemana===2&&minutos>=16*60&&minutos<19*60)estado='aberto';
+  else if(p.diaSemana===2&&minutos>=19*60)estado='live';
+  var delta=(2-p.diaSemana+7)%7;
+  if(p.diaSemana===2&&minutos>=19*60)delta=7;
+  var t=new Date(Date.UTC(p.ano,p.mes-1,p.dia+delta));
+  var terca=t.getUTCFullYear()+'-'+('0'+(t.getUTCMonth()+1)).slice(-2)+
+    '-'+('0'+t.getUTCDate()).slice(-2);
+  var m=terca.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return{estado:estado,hojeTerca:p.diaSemana===2,terca:terca,
+    tercaTexto:'terça-feira, '+(m?(m[3]+'/'+m[2]):terca)};
+}
+function roletaNomeValido(raw){
+  var nome=String(raw||'').trim().replace(/\s+/g,' ');
+  if(nome.length<2)return{ok:false,nome:nome,motivo:'Coloque o seu nome para participar.'};
+  if(nome.length>40)return{ok:false,nome:nome,motivo:'Nome muito comprido. Coloque só o seu nome.'};
+  if((nome.match(/[A-Za-zÀ-ÖØ-öø-ÿ]/g)||[]).length<2)
+    return{ok:false,nome:nome,motivo:'Coloque o seu nome com letras.'};
+  if(/https?:|www\.|\.(com|net|org|br|io|dev|live|tv)\b|@/i.test(nome)||
+     chatBlockedReason(nome))
+    return{ok:false,nome:nome,motivo:'Coloque só o seu nome, sem link nem lista.'};
+  if((nome.match(/\d/g)||[]).length>=7)
+    return{ok:false,nome:nome,motivo:'Coloque só o seu nome, sem telefone.'};
+  return{ok:true,nome:nome,motivo:''};
+}
+function aparelhoId(){
+  var id='';
+  try{id=String(localStorage.getItem(ROLETA_APARELHO_KEY)||'');}catch(e){}
+  if(/^[A-Za-z0-9_-]{8,80}$/.test(id))return id;
+  id='roleta-'+Date.now().toString(36)+'-'+
+    Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);
+  try{localStorage.setItem(ROLETA_APARELHO_KEY,id);}catch(e){}
+  return id;
+}
+function chatClientId(){
+  var id='';
+  try{id=String(localStorage.getItem(CHAT_CLIENT_KEY)||'');}catch(e){}
+  if(!id){
+    id='rei-'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+    try{localStorage.setItem(CHAT_CLIENT_KEY,id);}catch(e){}
+  }
+  return id;
+}
+/* --- assinatura (mesma chave pública e mesmo texto do app) --- */
+var chavePublica=null,chaveTeste=null;
+function base64UrlBytes(txt){
+  var b64=String(txt||'').replace(/-/g,'+').replace(/_/g,'/');
+  while(b64.length%4)b64+='=';
+  var bin=atob(b64),out=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+  return out;
+}
+function verificarAssinatura(sig,canon){
+  if(typeof crypto==='undefined'||!crypto.subtle)return Promise.resolve(false);
+  var importar=chavePublica?Promise.resolve(chavePublica)
+    :crypto.subtle.importKey('jwk',chaveTeste||AVISO_PUBLIC_JWK,
+      {name:'ECDSA',namedCurve:'P-256'},false,['verify'])
+      .then(function(k){chavePublica=k;return k;});
+  return importar.then(function(k){
+    return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,
+      base64UrlBytes(sig),new TextEncoder().encode(canon));
+  }).then(function(ok){return !!ok;}).catch(function(){return false;});
+}
+function rlTexto(v,max){return typeof v==='string'?v.slice(0,max||200):null;}
+function rlNumero(v){var n=Number(v);return isFinite(n)?n:null;}
+function rlBool(v){return v===true||v===1?true:(v===false||v===0?false:null);}
+function rlPessoa(v){
+  if(!v||typeof v!=='object'||Array.isArray(v))return null;
+  var id=rlTexto(v.id,100),nome=rlTexto(v.nome,60);
+  if(!id||!nome||!nome.trim())return null;
+  return{id:id,nome:nome};
+}
+function canonicoEstado(d){
+  return JSON.stringify([2,d.id,d.ts,d.exp,d.sessao,d.teste?1:0,d.aoVivo?1:0,
+    d.premios,d.participantes.map(function(p){return[p.id,p.nome];}),
+    d.ganhadores.map(function(g){return[g.id,g.nome,g.premio,g.ts,g.notificado?1:0];}),
+    d.giro?[d.giro.id,d.giro.premio,d.giro.vencedorId,d.giro.inicio,
+      d.giro.duracaoMs,d.giro.ordem]:null]);
+}
+function canonicoAudio(d){
+  return JSON.stringify([4,d.id,d.sessao,d.teste?1:0,d.seq,d.ts,d.mime,d.data]);
+}
+function normalizarEstado(d,now){
+  now=now||Date.now();
+  if(!d||typeof d!=='object'||Array.isArray(d))return null;
+  if(Number(d.v)!==1||d.kind!=='roleta-live-state')return null;
+  var id=rlTexto(d.id,100),sessao=rlTexto(d.sessao,40);
+  var ts=rlNumero(d.ts),exp=rlNumero(d.exp);
+  var teste=rlBool(d.teste),aoVivo=rlBool(d.aoVivo);
+  if(!id||!sessao||ts===null||exp===null||teste===null||aoVivo===null)return null;
+  if(exp<=now||ts-now>5*60*1000||exp-ts>31*24*60*60*1000)return null;
+  if(!Array.isArray(d.premios)||d.premios.length>50)return null;
+  var premios=[],i,pr;
+  for(i=0;i<d.premios.length;i++){pr=rlTexto(d.premios[i],200);
+    if(pr===null)return null;premios.push(pr);}
+  if(!Array.isArray(d.participantes)||d.participantes.length>1000)return null;
+  var participantes=[];
+  for(i=0;i<d.participantes.length;i++){var p=rlPessoa(d.participantes[i]);
+    if(!p)return null;participantes.push(p);}
+  if(!Array.isArray(d.ganhadores)||d.ganhadores.length>500)return null;
+  var ganhadores=[];
+  for(i=0;i<d.ganhadores.length;i++){
+    var g0=d.ganhadores[i],gp=rlPessoa(g0);
+    if(!gp||!g0||typeof g0!=='object')return null;
+    var gpremio=rlTexto(g0.premio,200),gts=rlNumero(g0.ts),gnot=rlBool(g0.notificado);
+    if(gpremio===null||gts===null||gnot===null)return null;
+    ganhadores.push({id:gp.id,nome:gp.nome,premio:gpremio,ts:gts,notificado:gnot});
+  }
+  var giro=null;
+  if(d.giro!==null&&d.giro!==undefined){
+    var gr=d.giro;
+    if(!gr||typeof gr!=='object'||Array.isArray(gr))return null;
+    var gid=rlTexto(gr.id,100),gpr=rlTexto(gr.premio,200);
+    var vid=rlTexto(gr.vencedorId,100),vnome=rlTexto(gr.vencedorNome,60);
+    var inicio=rlNumero(gr.inicio),dur=rlNumero(gr.duracaoMs);
+    if(!gid||gpr===null||!vid||vnome===null||inicio===null||dur===null)return null;
+    if(dur<500||dur>10*60*1000||!Array.isArray(gr.ordem)||gr.ordem.length>1000)return null;
+    var ordem=[];
+    for(i=0;i<gr.ordem.length;i++){var oid=rlTexto(gr.ordem[i],100);
+      if(!oid)return null;ordem.push(oid);}
+    giro={id:gid,premio:gpr,vencedorId:vid,vencedorNome:vnome,
+      inicio:inicio,duracaoMs:dur,ordem:ordem};
+  }
+  if(!d.sig||String(d.sig).length<40)return null;
+  return{v:1,kind:'roleta-live-state',id:id,ts:ts,exp:exp,sessao:sessao,
+    teste:teste,aoVivo:aoVivo,premios:premios,participantes:participantes,
+    ganhadores:ganhadores,giro:giro,sig:String(d.sig)};
+}
+function normalizarAudio(d,now){
+  now=now||Date.now();
+  if(!d||typeof d!=='object'||Array.isArray(d))return null;
+  if(Number(d.v)!==1||d.kind!=='roleta-live-audio')return null;
+  var id=rlTexto(d.id,100),sessao=rlTexto(d.sessao,40),teste=rlBool(d.teste);
+  var seq=rlNumero(d.seq),ts=rlNumero(d.ts),mime=rlTexto(d.mime,60);
+  var data=typeof d.data==='string'?d.data:null;
+  if(!id||!sessao||teste===null||seq===null||Math.floor(seq)!==seq||seq<0||
+     ts===null||!mime||
+     !/^audio\/[A-Za-z0-9.+-]+(;codecs=[A-Za-z0-9.,_-]+)?$/.test(mime)||
+     !data)return null;
+  if(data.length>600000||!/^[A-Za-z0-9+/=]+$/.test(data))return null;
+  if(now-ts>30000||ts-now>60000)return null;
+  if(!d.sig||String(d.sig).length<40)return null;
+  return{v:1,kind:'roleta-live-audio',id:id,sessao:sessao,teste:teste,
+    seq:seq,ts:ts,mime:mime,data:data,sig:String(d.sig)};
+}
+/* --- estado da página --- */
+var premioForaLive='🏆 Prêmio de streaming toda terça na live';
+var estado=null,inscricoes={},assistindo={},giroConcluido={},celebracao=null;
+var angulo=0,giroAnim=null,erroHttpsEm=0;
+function sessaoAtual(){
+  if(estado&&estado.sessao)return estado.sessao;
+  var p=brasiliaParts();
+  return p.diaSemana===2?p.data:roletaJanela().terca;
+}
+function registrarInscricao(d){
+  if(!d||typeof d!=='object')return false;
+  var id=String(d.aparelho||d.id||''),nome=String(d.nome||'');
+  var terca=String(d.terca||''),ts=Number(d.ts)||0;
+  if(!/^[A-Za-z0-9_-]{4,100}$/.test(id)||!ts)return false;
+  var v=roletaNomeValido(nome);if(!v.ok)return false;
+  var j=roletaJanela(ts);
+  if(j.estado!=='aberto'||j.terca!==terca)return false;
+  var atual=inscricoes[id];
+  if(atual&&atual.ts>ts)return true;
+  inscricoes[id]={id:id,nome:v.nome,terca:terca,ts:ts};
+  render();
+  return true;
+}
+function participantes(){
+  var sessao=sessaoAtual(),fora={},out=[],vistos={};
+  if(estado)estado.ganhadores.forEach(function(g){fora[g.id]=true;});
+  Object.keys(giroConcluido).forEach(function(gid){fora[giroConcluido[gid]]=true;});
+  function entra(p){
+    if(!p||vistos[p.id]||fora[p.id])return;
+    vistos[p.id]=true;out.push({id:p.id,nome:p.nome});
+  }
+  if(estado)estado.participantes.forEach(entra);
+  if(!(estado&&estado.teste)){
+    Object.keys(inscricoes).map(function(id){return inscricoes[id];})
+      .filter(function(p){return p.terca===sessao;})
+      .sort(function(a,b){return a.ts-b.ts;}).forEach(entra);
+  }
+  return out;
+}
+function ordemAtual(){
+  if(estado&&estado.giro&&estado.giro.ordem.length){
+    var nomes={},out=[],vistos={};
+    Object.keys(inscricoes).forEach(function(id){nomes[id]=inscricoes[id].nome;});
+    estado.participantes.forEach(function(p){nomes[p.id]=p.nome;});
+    estado.ganhadores.forEach(function(g){nomes[g.id]=g.nome;});
+    nomes[estado.giro.vencedorId]=estado.giro.vencedorNome;
+    estado.giro.ordem.forEach(function(id){
+      if(vistos[id])return;vistos[id]=true;
+      out.push({id:id,nome:nomes[id]||'Participante'});
+    });
+    if(!vistos[estado.giro.vencedorId])
+      out.push({id:estado.giro.vencedorId,nome:estado.giro.vencedorNome});
+    return out;
+  }
+  return participantes();
+}
+function giroAngulo(giro,ordem,now){
+  var n=Math.max(1,ordem.length),idx=0,i;
+  for(i=0;i<ordem.length;i++)if(ordem[i].id===giro.vencedorId){idx=i;break;}
+  var fatia=360/n,centro=(idx+0.5)*fatia,final=-centro;
+  var soma=0;String(giro.id).split('').forEach(function(c){soma+=c.charCodeAt(0);});
+  var voltas=5+(soma%3),desloc=90+(soma%180);
+  var inicioAngulo=final-voltas*360-desloc;
+  var p=(now-giro.inicio)/giro.duracaoMs;
+  p=Math.max(0,Math.min(1,p));
+  var eased=1-Math.pow(1-p,3);
+  return{angulo:inicioAngulo+(final-inicioAngulo)*eased,acabou:p>=1};
+}
+function desenharRoda(){
+  var canvas=$('roda');
+  if(!canvas||!canvas.getContext)return;
+  var ctx=null;try{ctx=canvas.getContext('2d');}catch(e){}
+  if(!ctx)return;
+  var ordem=ordemAtual();
+  if(!ordem.length)ordem=[{id:'a',nome:'Roleta da Sorte'},{id:'b',nome:'Terça às 19h'}];
+  var W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,R=Math.min(W,H)/2-8;
+  var cores=['#dc2626','#f5c542','#7f1d1d','#fde68a','#b91c1c','#d97706','#991b1b','#f59e0b'];
+  var n=ordem.length,fatia=2*Math.PI/n,base=-Math.PI/2+angulo*Math.PI/180,i;
+  ctx.clearRect(0,0,W,H);
+  for(i=0;i<n;i++){
+    var a0=base+i*fatia,a1=a0+fatia;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a0,a1);ctx.closePath();
+    ctx.fillStyle=cores[i%cores.length];ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=2;ctx.stroke();
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(a0+fatia/2);
+    ctx.textAlign='right';ctx.textBaseline='middle';
+    ctx.fillStyle=(i%2)?'#2a1503':'#ffffff';
+    ctx.font='900 '+Math.max(13,Math.min(30,Math.floor(340/Math.max(6,n))))+'px sans-serif';
+    var nome=String(ordem[i].nome||'');
+    if(nome.length>16)nome=nome.slice(0,15)+'…';
+    ctx.fillText(nome,R-14,0);
+    ctx.restore();
+  }
+  ctx.beginPath();ctx.arc(cx,cy,R*0.2,0,2*Math.PI);
+  ctx.fillStyle='#12060a';ctx.fill();
+  ctx.strokeStyle='#f5c542';ctx.lineWidth=5;ctx.stroke();
+  ctx.font=Math.floor(R*0.22)+'px sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('👑',cx,cy+2);
+}
+function assistindoCount(){
+  var now=Date.now(),n=0;
+  Object.keys(assistindo).forEach(function(id){
+    var p=assistindo[id];
+    if(!p||!p.online||now-p.ts>45000||p.ts-now>60000)delete assistindo[id];
+    else n++;
+  });
+  return n;
+}
+function render(){
+  var j=roletaJanela();
+  var aoVivo=!!(estado&&estado.aoVivo&&estado.exp>Date.now());
+  var badge=$('badge');
+  badge.textContent=aoVivo?(estado.teste?'🧪 TESTE · 🔴 AO VIVO':'🔴 AO VIVO')
+    :'⏰ Live toda terça às 19h';
+  badge.classList.toggle('ao-vivo',aoVivo);
+  $('assistindo').textContent='👀 '+assistindoCount()+' assistindo';
+  var lista=(estado&&estado.premios.length)?estado.premios:[premioForaLive];
+  $('premios').innerHTML=lista.map(function(p){
+    return '<span class="premio">🏆 '+esc(p)+'</span>';}).join('');
+  var status=$('status');
+  if(estado&&estado.giro&&!giroConcluido[estado.giro.id])
+    status.textContent='🎡 Girando para o prêmio: '+estado.giro.premio+'... boa sorte!';
+  else if(aoVivo)
+    status.textContent='🔴 O Rei está ao vivo! A roleta gira aqui, com a voz dele e o chat abaixo.';
+  else if(erroHttpsEm&&Date.now()-erroHttpsEm<60000&&!mqttConectado)
+    status.textContent='📡 Sem internet agora. Confira a conexão. Cadastro toda terça das 16h às 19h e live às 19h, horário de Brasília.';
+  else if(j.estado==='aberto')
+    status.textContent='🟢 Cadastro aberto até às 19h! Coloque só o seu nome abaixo. A live começa hoje às 19h aqui.';
+  else if(j.estado==='live')
+    status.textContent='🔴 Hoje é terça e o sorteio é às 19h aqui nesta página. Fique por aqui!';
+  else
+    status.textContent='⏰ Cadastro na '+j.tercaTexto+', das 16h às 19h, e live às 19h aqui nesta página. Coloque só o seu nome, sem telefone.';
+  var form=$('form-cadastro'),fechado=$('cadastro-fechado');
+  form.classList.toggle('hidden',j.estado!=='aberto');
+  fechado.classList.toggle('hidden',j.estado==='aberto');
+  fechado.textContent=j.estado==='live'
+    ?'O cadastro de hoje fechou às 19h. Boa sorte para quem entrou!'
+    :'O cadastro abre na '+j.tercaTexto+', às 16h, e fecha às 19h.';
+  var minha=null;
+  try{minha=JSON.parse(localStorage.getItem(ROLETA_INSCRICAO_KEY)||'null');}catch(e){}
+  if(minha&&minha.terca===j.terca&&j.estado==='aberto'){
+    var input=$('nome-cadastro');
+    if(!input.value)input.value=minha.nome;
+    $('btn-cadastrar').textContent='Corrigir meu nome';
+  }
+  var parts=participantes();
+  $('participantes-conta').textContent='('+parts.length+')';
+  $('participantes').innerHTML=parts.length?parts.map(function(p){
+    return '<li>'+esc(p.nome)+'</li>';}).join('')
+    :'<li class="vazio">Ninguém na lista ainda. O cadastro abre terça às 16h.</li>';
+  var ganhadores=(estado&&estado.ganhadores)||[];
+  $('ganhadores').innerHTML=ganhadores.length?ganhadores.map(function(g){
+    return '<li>🏆 <b>'+esc(g.nome)+'</b> — '+esc(g.premio)+'</li>';}).join('')
+    :'<li class="vazio">Nenhum ganhador ainda nesta live.</li>';
+  var cel=$('celebracao');
+  cel.classList.toggle('hidden',!celebracao);
+  if(celebracao)cel.textContent='🎉 '+celebracao.nome+' ganhou: '+celebracao.premio+' 🏆';
+  desenharRoda();
+  atualizarAudioStatus();
+}
+function concluirGiro(giro){
+  giroConcluido[giro.id]=giro.vencedorId;
+  celebracao={nome:giro.vencedorNome,premio:giro.premio};
+  angulo=giroAngulo(giro,ordemAtual(),giro.inicio+giro.duracaoMs).angulo;
+  if(giroAnim){cancelAnimationFrame(giroAnim);giroAnim=null;}
+  render();
+}
+function animarGiro(){
+  if(!estado||!estado.giro||giroConcluido[estado.giro.id])return;
+  var giro=estado.giro,ordem=ordemAtual();
+  var passo=function(){
+    var c=giroAngulo(giro,ordem,Date.now());
+    angulo=c.angulo;desenharRoda();
+    if(c.acabou){giroAnim=null;concluirGiro(giro);return;}
+    giroAnim=requestAnimationFrame(passo);
+  };
+  if(giroAnim)cancelAnimationFrame(giroAnim);
+  passo();
+}
+function handleEstado(data,now){
+  var novo=normalizarEstado(data,now);
+  if(!novo)return Promise.resolve(false);
+  if(estado&&novo.ts<estado.ts)return Promise.resolve(false);
+  return verificarAssinatura(novo.sig,canonicoEstado(novo)).then(function(ok){
+    if(!ok)return false;
+    if(estado&&novo.ts<estado.ts)return false;
+    if(estado&&estado.sessao!==novo.sessao){giroConcluido={};celebracao=null;}
+    estado=novo;
+    if(estado.giro)animarGiro();
+    else{
+      if(giroAnim){cancelAnimationFrame(giroAnim);giroAnim=null;}
+      celebracao=null;
+    }
+    render();
+    return true;
+  });
+}
+/* --- voz do Rei: segmentos completos em fila (igual ao app) --- */
+var audioFila=[],audioVistos={},audioAtual=null,audioBloqueado=false;
+var audioSessao='',audioUltimoSeq=-1,audioUltimoEm=0,audioHooks=null;
+var somLiberado=false;
+function atualizarAudioStatus(){
+  var el=$('audio-status'),btn=$('btn-ouvir');
+  var falando=!!audioAtual||(audioUltimoEm&&Date.now()-audioUltimoEm<10000);
+  el.textContent=audioBloqueado||!somLiberado
+    ?'🔊 Toque no botão acima para ouvir a voz do Rei'
+    :(falando?'🎤 O Rei está falando ao vivo':'🔊 Voz do Rei ao vivo aqui');
+  btn.textContent=somLiberado?'🔊 Som ligado — voz do Rei ao vivo'
+    :'🔊 Toque para ouvir a voz do Rei';
+}
+function audioCriar(pedaco){
+  if(audioHooks&&audioHooks.create)return audioHooks.create(pedaco);
+  var src='data:'+pedaco.mime+';base64,'+pedaco.data,blobUrl='';
+  try{
+    var bin=atob(pedaco.data),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    blobUrl=URL.createObjectURL(new Blob([bytes],{type:pedaco.mime}));
+    src=blobUrl;
+  }catch(e){}
+  var audio=new Audio(src);
+  if(blobUrl)audio.__blobUrl=blobUrl;
+  return audio;
+}
+function audioPodarFila(){
+  var agora=Date.now();
+  audioFila=audioFila.filter(function(p){return agora-p.ts<=20000;});
+  audioFila.sort(function(a,b){return a.seq!==b.seq?a.seq-b.seq:a.ts-b.ts;});
+  while(audioFila.length>6)audioFila.shift();
+}
+function audioTocarProximo(){
+  if(audioAtual||audioBloqueado||!somLiberado)return false;
+  audioPodarFila();
+  var pedaco=audioFila.shift();
+  if(!pedaco){atualizarAudioStatus();return false;}
+  var audio;
+  try{audio=audioCriar(pedaco);}
+  catch(e){return audioTocarProximo();}
+  audioAtual={pedaco:pedaco,audio:audio,timer:null};
+  audioUltimoSeq=Math.max(audioUltimoSeq,pedaco.seq);
+  try{audio.muted=false;audio.volume=1;}catch(e){}
+  var terminou=function(){
+    if(!audioAtual||audioAtual.audio!==audio)return;
+    if(audioAtual.timer)clearTimeout(audioAtual.timer);
+    audioAtual=null;
+    if(audio.__blobUrl){try{URL.revokeObjectURL(audio.__blobUrl);}catch(e){}}
+    atualizarAudioStatus();
+    audioTocarProximo();
+  };
+  audio.onended=terminou;
+  audio.onerror=terminou;
+  audioAtual.timer=setTimeout(terminou,7000);
+  atualizarAudioStatus();
+  var pr=null,erro=null;
+  try{pr=audio.play&&audio.play();}catch(e){erro=e;}
+  function falhou(e){
+    if(!audioAtual||audioAtual.audio!==audio)return;
+    var nome=String((e&&e.name)||'');
+    if(nome==='NotAllowedError'||nome==='SecurityError'){
+      if(audioAtual.timer)clearTimeout(audioAtual.timer);
+      audioBloqueado=true;somLiberado=false;
+      audioFila.unshift(pedaco);audioAtual=null;
+      atualizarAudioStatus();
+      return;
+    }
+    terminou();
+  }
+  if(erro)falhou(erro);
+  else if(pr&&pr.catch)pr.catch(falhou);
+  return true;
+}
+function liberarSom(){
+  somLiberado=true;audioBloqueado=false;
+  atualizarAudioStatus();
+  return audioTocarProximo();
+}
+function handleAudio(data,now){
+  var pedaco=normalizarAudio(data,now);
+  if(!pedaco)return Promise.resolve(false);
+  var chave=pedaco.id+'/'+pedaco.seq;
+  if(audioVistos[chave])return Promise.resolve(false);
+  return verificarAssinatura(pedaco.sig,canonicoAudio(pedaco)).then(function(ok){
+    if(!ok)return false;
+    if(audioVistos[chave])return false;
+    if(audioSessao&&audioSessao!==pedaco.sessao){
+      if(audioAtual&&audioAtual.audio.pause)
+        try{audioAtual.audio.pause();}catch(e){}
+      audioAtual=null;audioFila=[];audioUltimoSeq=-1;
+    }
+    audioSessao=pedaco.sessao;
+    if(pedaco.seq<=audioUltimoSeq)return false;
+    var jaNaFila=audioFila.some(function(p){return p.seq===pedaco.seq;})||
+      (audioAtual&&audioAtual.pedaco.seq===pedaco.seq);
+    if(jaNaFila)return false;
+    audioVistos[chave]=true;
+    var chaves=Object.keys(audioVistos);
+    if(chaves.length>240)chaves.slice(0,chaves.length-200)
+      .forEach(function(k){delete audioVistos[k];});
+    audioUltimoEm=Date.now();
+    audioFila.push(pedaco);
+    audioPodarFila();
+    audioTocarProximo();
+    atualizarAudioStatus();
+    return true;
+  });
+}
+/* --- MQTT mínimo (mesmo cliente do app) --- */
+function mqttUtf8(str){
+  var bytes=[],encoded=unescape(encodeURIComponent(String(str)));
+  for(var i=0;i<encoded.length;i++)bytes.push(encoded.charCodeAt(i)&255);
+  return bytes;
+}
+function mqttField(str){
+  var b=mqttUtf8(str);
+  return [(b.length>>8)&255,b.length&255].concat(b);
+}
+function mqttPacket(type,body){
+  var out=[type],len=body.length;
+  do{var digit=len%128;len=Math.floor(len/128);if(len>0)digit|=128;out.push(digit);}while(len>0);
+  return new Uint8Array(out.concat(body));
+}
+function mqttConnectPacket(clientId,willTopic,willPayload){
+  var flags=0x02|0x04|0x20;
+  var body=mqttField('MQTT').concat([4,flags,0,60]);
+  body=body.concat(mqttField(clientId));
+  body=body.concat(mqttField(willTopic));
+  body=body.concat(mqttField(willPayload));
+  return mqttPacket(0x10,body);
+}
+function mqttSubscribePacket(topic,packetId){
+  return mqttPacket(0x82,[(packetId>>8)&255,packetId&255]
+    .concat(mqttField(topic)).concat([0]));
+}
+function mqttPublishPacket(topic,payloadText,retain){
+  return mqttPacket(retain?0x31:0x30,mqttField(topic).concat(mqttUtf8(payloadText)));
+}
+function mqttParsePackets(buffer){
+  var packets=[],offset=0;
+  while(offset+2<=buffer.length){
+    var type=buffer[offset],pos=offset+1,mult=1,remaining=0,digit;
+    do{
+      if(pos>=buffer.length)return{packets:packets,rest:buffer.slice(offset)};
+      digit=buffer[pos++];remaining+=(digit&127)*mult;mult*=128;
+    }while(digit&128);
+    if(pos+remaining>buffer.length)break;
+    packets.push({type:type,body:buffer.slice(pos,pos+remaining)});
+    offset=pos+remaining;
+  }
+  return{packets:packets,rest:buffer.slice(offset)};
+}
+function mqttDecodePublish(body){
+  if(body.length<2)return null;
+  var topicLen=(body[0]<<8)|body[1];
+  if(body.length<2+topicLen)return null;
+  function decode(bytes){
+    var s='';for(var i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);
+    try{return decodeURIComponent(escape(s));}catch(e){return s;}
+  }
+  return{topic:decode(body.slice(2,2+topicLen)),
+    payload:decode(body.slice(2+topicLen))};
+}
+var ws=null,mqttConectado=false,rxBuffer=null,reconectarTimer=null;
+function publicar(topic,payloadText,retain){
+  if(!ws||!mqttConectado)return false;
+  try{ws.send(mqttPublishPacket(topic,payloadText,!!retain));return true;}
+  catch(e){return false;}
+}
+function publicarAssistindo(online){
+  var id=aparelhoId();
+  if(online)assistindo[id]={ts:Date.now(),online:true};
+  else delete assistindo[id];
+  render();
+  return publicar(ROLETA_LIVE_ASSISTINDO_TOPIC+id,
+    JSON.stringify({id:id,ts:Date.now(),online:!!online}),true);
+}
+function conectar(){
+  if(ws&&(mqttConectado||ws.readyState===0))return;
+  if(typeof WebSocket==='undefined')return;
+  var id=aparelhoId();
+  try{ws=new WebSocket(CHAT_BROKER_URL,'mqtt');}catch(e){agendarReconectar();return;}
+  rxBuffer=new Uint8Array(0);
+  try{ws.binaryType='arraybuffer';}catch(e){}
+  ws.onopen=function(){
+    try{ws.send(mqttConnectPacket(chatClientId()+'-roleta-pagina',
+      ROLETA_LIVE_ASSISTINDO_TOPIC+id,
+      JSON.stringify({id:id,ts:Date.now(),online:false})));}catch(e){}
+  };
+  ws.onmessage=function(ev){
+    var chunk=new Uint8Array(ev.data);
+    var merged=new Uint8Array(rxBuffer.length+chunk.length);
+    merged.set(rxBuffer);merged.set(chunk,rxBuffer.length);
+    var parsed=mqttParsePackets(merged);
+    rxBuffer=parsed.rest;
+    parsed.packets.forEach(function(pkt){
+      var kind=pkt.type&0xf0;
+      if(kind===0x20){
+        mqttConectado=true;
+        try{
+          ws.send(mqttSubscribePacket(ROLETA_LIVE_STATE_TOPIC,1));
+          ws.send(mqttSubscribePacket(ROLETA_LIVE_AUDIO_TOPIC,2));
+          ws.send(mqttSubscribePacket(ROLETA_LIVE_ASSISTINDO_TOPIC+'+',3));
+          ws.send(mqttSubscribePacket(ROLETA_TOPIC+'+',4));
+          ws.send(mqttSubscribePacket(CHAT_ROLETA_TOPIC,5));
+        }catch(e){}
+        publicarAssistindo(true);
+        publicarPendente();
+        render();
+      }else if(kind===0x30){
+        var pub=mqttDecodePublish(pkt.body);
+        if(pub)handlePayload(pub.topic,pub.payload);
+      }
+    });
+  };
+  ws.onclose=function(){
+    mqttConectado=false;ws=null;render();agendarReconectar();
+  };
+  ws.onerror=function(){try{ws.close();}catch(e){}};
+}
+function agendarReconectar(){
+  if(reconectarTimer)return;
+  reconectarTimer=setTimeout(function(){reconectarTimer=null;conectar();},3000);
+}
+setInterval(function(){
+  try{if(ws&&mqttConectado)ws.send(mqttPacket(0xc0,[]));}catch(e){}
+  if(mqttConectado)publicarAssistindo(true);
+  render();
+},30000);
+/* --- chat da sala Roleta --- */
+var chatMensagens=[],chatVistos={},chatNome='',chatTelefone='';
+function chatPhoneDigits(raw){
+  var d=String(raw||'').replace(/\D/g,'');
+  if((d.length===12||d.length===13)&&d.indexOf('55')===0)d=d.slice(2);
+  return d;
+}
+function formatChatPhone(raw){
+  var d=chatPhoneDigits(raw).slice(0,11);
+  if(!d)return '';
+  if(d.length<=2)return '('+d;
+  var rest=d.slice(2),split=d.length>10?5:4;
+  if(rest.length>split)return '('+d.slice(0,2)+') '+rest.slice(0,split)+'-'+rest.slice(split);
+  return '('+d.slice(0,2)+') '+rest;
+}
+function validChatPhone(raw){
+  var d=chatPhoneDigits(raw);
+  if(!/^[1-9][1-9]/.test(d))return '';
+  if(d.length===11&&d.charAt(2)==='9')return formatChatPhone(d);
+  if(d.length===10&&/[2-5]/.test(d.charAt(2)))return formatChatPhone(d);
+  return '';
+}
+function chatCadastrado(){return !!(chatNome&&validChatPhone(chatTelefone));}
+function carregarChat(){
+  try{chatNome=String(localStorage.getItem(CHAT_NAME_KEY)||'').trim();}catch(e){}
+  try{chatTelefone=validChatPhone(localStorage.getItem(CHAT_PHONE_KEY)||'');}catch(e){}
+  $('form-chat-cadastro').classList.toggle('hidden',chatCadastrado());
+  $('form-chat').classList.toggle('hidden',!chatCadastrado());
+  if(chatNome)$('chat-nome').value=chatNome;
+  if(chatTelefone)$('chat-telefone').value=chatTelefone;
+}
+function renderChat(){
+  var box=$('chat-mensagens');
+  box.innerHTML=chatMensagens.length?chatMensagens.slice(-50).map(function(m){
+    return '<div class="chat-msg'+(m.mine?' mine':'')+'"><b>'+
+      esc(m.name)+':</b> '+esc(m.text)+'</div>';
+  }).join(''):'<div class="chat-sistema">Nenhuma mensagem ainda na sala 🎡 Roleta. Diga oi! 👋</div>';
+  try{box.scrollTop=box.scrollHeight;}catch(e){}
+}
+function handleChat(data){
+  if(!data||typeof data!=='object')return false;
+  if(data.type&&data.type!=='text'){
+    if(data.type==='audio'||data.type==='image'||data.type==='share'){
+      data={id:data.id,clientId:data.clientId,name:data.name,ts:data.ts,
+        text:data.type==='audio'?'🎤 Mensagem de voz'
+          :(data.type==='image'?'📷 Foto':'📺 Assistindo agora: '+(data.text||''))};
+    }else return false;
+  }
+  var text=String(data.text||'').slice(0,500);
+  var name=String(data.name||'Sem nome').slice(0,30);
+  if(!text||chatBlockedReason(text)||chatBlockedReason(name))return false;
+  var id=String(data.id||(data.clientId+'-'+data.ts));
+  if(chatVistos[id])return false;
+  chatVistos[id]=true;
+  chatMensagens.push({id:id,name:name,text:text,
+    mine:!!(data.clientId&&data.clientId===chatClientId()),
+    ts:Number(data.ts)||Date.now()});
+  chatMensagens.sort(function(a,b){return a.ts-b.ts;});
+  if(chatMensagens.length>100)chatMensagens=chatMensagens.slice(-100);
+  renderChat();
+  return true;
+}
+function handlePayload(topic,payloadText){
+  var data=null;
+  try{data=JSON.parse(payloadText);}catch(e){return false;}
+  if(!data||typeof data!=='object')return false;
+  if(topic===ROLETA_LIVE_STATE_TOPIC){
+    if(data.kind==='roleta-live-state')handleEstado(data);
+    return true; /* "live começou" não precisa nesta página */
+  }
+  if(topic===ROLETA_LIVE_AUDIO_TOPIC){handleAudio(data);return true;}
+  if(topic.indexOf(ROLETA_LIVE_ASSISTINDO_TOPIC)===0){
+    var id=topic.slice(ROLETA_LIVE_ASSISTINDO_TOPIC.length).split('/')[0];
+    if(!/^[A-Za-z0-9_-]{4,100}$/.test(id))return false;
+    if(data.online&&Number(data.ts))assistindo[id]={ts:Number(data.ts),online:true};
+    else delete assistindo[id];
+    render();
+    return true;
+  }
+  if(topic.indexOf(ROLETA_TOPIC)===0){
+    var copia={};for(var k in data)copia[k]=data[k];
+    if(!copia.aparelho)copia.aparelho=topic.slice(ROLETA_TOPIC.length).split('/')[0];
+    return registrarInscricao(copia);
+  }
+  if(topic===CHAT_ROLETA_TOPIC)return handleChat(data);
+  return false;
+}
+/* --- reserva HTTPS (assinatura conferida do mesmo jeito) --- */
+function historicoHttps(canal,count){
+  if(typeof fetch!=='function')return Promise.resolve([]);
+  return fetch('https://ps.pndsn.com/v2/history/sub-key/demo/channel/'+canal+
+      '?count='+count,{cache:'no-store',credentials:'omit'})
+    .then(function(r){return r&&r.ok?r.json():null;})
+    .then(function(dados){
+      var msgs=(dados&&dados[0])||[],out=[];
+      msgs.forEach(function(m){
+        if(typeof m==='string'){try{m=JSON.parse(m);}catch(e){m=null;}}
+        if(m&&typeof m==='object')out.push(m);
+      });
+      return out;
+    }).catch(function(){erroHttpsEm=Date.now();render();return[];});
+}
+function buscarEstadoHttps(){
+  return historicoHttps(ROLETA_LIVE_CANAL_HTTPS,5).then(function(msgs){
+    msgs.sort(function(a,b){return (Number(a.ts)||0)-(Number(b.ts)||0);});
+    var cadeia=Promise.resolve(false);
+    msgs.forEach(function(m){
+      cadeia=cadeia.then(function(){
+        return m&&m.kind==='roleta-live-state'?handleEstado(m):false;});
+    });
+    return cadeia;
+  });
+}
+function buscarInscricoesHttps(){
+  return historicoHttps(ROLETA_INSCRICOES_CANAL_HTTPS,100).then(function(msgs){
+    msgs.forEach(function(m){registrarInscricao(m);});
+    render();
+  });
+}
+function buscarAudioHttps(){
+  return historicoHttps(ROLETA_LIVE_AUDIO_CANAL_HTTPS,30).then(function(msgs){
+    msgs.sort(function(a,b){
+      return (Number(a.seq)||0)-(Number(b.seq)||0)||
+        (Number(a.ts)||0)-(Number(b.ts)||0);});
+    var cadeia=Promise.resolve(false);
+    msgs.forEach(function(m){
+      cadeia=cadeia.then(function(){return handleAudio(m);});
+    });
+    return cadeia;
+  });
+}
+function carregarPremio(){
+  var tenta=function(i){
+    if(i>=ROLETA_JSON_URLS.length||typeof fetch!=='function')return;
+    fetch(ROLETA_JSON_URLS[i]+'?t='+Date.now(),
+      {cache:'no-store',credentials:'omit'})
+      .then(function(r){if(!r.ok)throw new Error('sem');return r.json();})
+      .then(function(info){
+        var premio=String((info&&info.premio)||'').trim().slice(0,140);
+        if(premio){premioForaLive=premio;render();}
+      }).catch(function(){tenta(i+1);});
+  };
+  tenta(0);
+}
+/* --- cadastro de terça (mesmo caminho do app) --- */
+function enviarCadastroHttps(payload){
+  if(typeof fetch!=='function')return Promise.resolve(false);
+  return fetch(ROLETA_CANAL_HTTPS+encodeURIComponent(JSON.stringify(payload)),
+    {cache:'no-store',credentials:'omit',keepalive:true})
+    .then(function(r){return !!(r&&r.ok);}).catch(function(){return false;});
+}
+function publicarPendente(){
+  var payload=null;
+  try{payload=JSON.parse(localStorage.getItem(ROLETA_PENDENTE_KEY)||'null');}catch(e){}
+  if(!payload||!payload.nome||!payload.aparelho)return false;
+  if(roletaJanela(Number(payload.ts)||0).estado!=='aberto'){
+    try{localStorage.removeItem(ROLETA_PENDENTE_KEY);}catch(e){}
+    return false;
+  }
+  registrarInscricao(payload);
+  var mqttOk=publicar(ROLETA_TOPIC+payload.aparelho,JSON.stringify(payload),true);
+  enviarCadastroHttps(payload).then(function(ok){
+    if(ok)try{localStorage.removeItem(ROLETA_PENDENTE_KEY);}catch(e){}
+  });
+  return mqttOk;
+}
+$('form-cadastro').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var aviso=$('cadastro-aviso'),j=roletaJanela();
+  if(j.estado!=='aberto'){
+    aviso.textContent='Cadastro fechado agora: só terça das 16h às 19h, horário de Brasília.';
+    render();return;
+  }
+  var v=roletaNomeValido($('nome-cadastro').value);
+  if(!v.ok){aviso.textContent=v.motivo;return;}
+  var payload={v:1,nome:v.nome,aparelho:aparelhoId(),terca:j.terca,ts:Date.now()};
+  registrarInscricao(payload);
+  var enviado=publicar(ROLETA_TOPIC+payload.aparelho,JSON.stringify(payload),true);
+  try{localStorage.setItem(ROLETA_INSCRICAO_KEY,
+    JSON.stringify({nome:v.nome,terca:j.terca,ts:payload.ts}));}catch(e){}
+  try{localStorage.setItem(ROLETA_PENDENTE_KEY,JSON.stringify(payload));}catch(e){}
+  enviarCadastroHttps(payload).then(function(ok){
+    if(ok){
+      try{localStorage.removeItem(ROLETA_PENDENTE_KEY);}catch(e){}
+      aviso.textContent='🎉 Cadastro salvo, boa sorte, '+v.nome+'! Seu nome foi para a lista do Rei do sorteio.';
+    }
+  });
+  aviso.textContent=enviado
+    ?'🎉 Cadastro salvo, boa sorte, '+v.nome+'! Seu nome foi para a lista do Rei do sorteio.'
+    :'Cadastro guardado neste aparelho, enviando para a lista do Rei...';
+  render();
+});
+$('form-chat-cadastro').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var nome=String($('chat-nome').value||'').trim().slice(0,30);
+  var telefone=validChatPhone($('chat-telefone').value);
+  var aviso=$('chat-aviso');
+  if(nome.length<2){aviso.textContent='Coloque o seu nome para entrar no chat.';return;}
+  if(chatBlockedReason(nome)){aviso.textContent='Coloque só o seu nome, sem lista nem senha.';return;}
+  if(!telefone){aviso.textContent='Coloque um telefone válido com DDD, ex.: (21) 98888-7777.';return;}
+  chatNome=nome;chatTelefone=telefone;
+  try{localStorage.setItem(CHAT_NAME_KEY,nome);
+    localStorage.setItem(CHAT_PHONE_KEY,telefone);}catch(e){}
+  aviso.textContent='';
+  carregarChat();
+});
+var ultimoEnvioChat=0;
+$('form-chat').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var input=$('chat-input'),aviso=$('chat-aviso');
+  var texto=String(input.value||'').trim();
+  if(!chatCadastrado()){aviso.textContent='Coloque seu nome e telefone para conversar aqui.';return;}
+  if(!texto)return;
+  if(texto.length>500){aviso.textContent='Mensagem muito longa.';return;}
+  if(chatBlockedReason(texto)){
+    aviso.textContent='Não envie lista nem usuário/senha no chat.';return;}
+  if(Date.now()-ultimoEnvioChat<800){aviso.textContent='Calma! Espere um pouquinho.';return;}
+  var msg={id:chatClientId()+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),
+    clientId:chatClientId(),name:chatNome,phone:chatTelefone,text:texto,
+    type:'text',media:'',dur:0,admin:false,room:'roleta',ts:Date.now()};
+  if(!publicar(CHAT_ROLETA_TOPIC,JSON.stringify(msg),false)){
+    aviso.textContent='Chat indisponível no momento. Tentando reconectar...';
+    conectar();return;
+  }
+  ultimoEnvioChat=Date.now();
+  input.value='';aviso.textContent='';
+  handleChat(msg);
+});
+$('btn-ouvir').addEventListener('click',liberarSom);
+document.addEventListener('click',function(){if(!somLiberado)liberarSom();});
+window.addEventListener('beforeunload',function(){publicarAssistindo(false);});
+/* gancho de teste local (não publica nada nos canais reais) */
+window.__roletaPagina={
+  handleEstado:handleEstado,handleAudio:handleAudio,render:render,
+  liberarSom:liberarSom,
+  setPublicJwkForTest:function(jwk){chaveTeste=jwk||null;chavePublica=null;},
+  setAudioHooks:function(h){audioHooks=h;},
+  state:function(){return{estado:estado,participantes:participantes(),
+    ganhadores:(estado&&estado.ganhadores)||[],assistindo:assistindoCount(),
+    audio:{fila:audioFila.map(function(p){return p.seq;}),
+      atual:audioAtual?audioAtual.pedaco.seq:null,
+      bloqueado:audioBloqueado,somLiberado:somLiberado}};}
+};
+carregarChat();
+render();
+carregarPremio();
+conectar();
+buscarEstadoHttps();
+buscarInscricoesHttps();
+setInterval(buscarEstadoHttps,15000);
+setInterval(buscarAudioHttps,2000);
+setInterval(render,30000);
+</script>
+</body>
+</html>
