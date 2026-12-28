@@ -107,7 +107,8 @@ input{width:100%;min-height:54px;padding:12px 14px;border-radius:14px;
       <canvas id="roda" width="640" height="640" aria-label="Roleta com os nomes dos participantes"></canvas>
     </div>
     <p id="celebracao" class="hidden" role="status"></p>
-    <button type="button" id="btn-ouvir">🔊 Toque para ouvir a voz do Rei</button>
+    <!-- 9.3: só aparece se o navegador barrar o som; um toque libera -->
+    <button type="button" id="btn-ouvir" class="hidden">🔊 Toque para ouvir a voz do Rei</button>
     <p id="audio-status">🔊 A voz do Rei toca aqui durante a live</p>
   </section>
 
@@ -306,11 +307,15 @@ function rlPessoa(v){
   return{id:id,nome:nome};
 }
 function canonicoEstado(d){
-  return JSON.stringify([2,d.id,d.ts,d.exp,d.sessao,d.teste?1:0,d.aoVivo?1:0,
+  var base=[2,d.id,d.ts,d.exp,d.sessao,d.teste?1:0,d.aoVivo?1:0,
     d.premios,d.participantes.map(function(p){return[p.id,p.nome];}),
     d.ganhadores.map(function(g){return[g.id,g.nome,g.premio,g.ts,g.notificado?1:0];}),
     d.giro?[d.giro.id,d.giro.premio,d.giro.vencedorId,d.giro.inicio,
-      d.giro.duracaoMs,d.giro.ordem]:null]);
+      d.giro.duracaoMs,d.giro.ordem]:null];
+  /* 9.3: micAtivo como ÚLTIMO elemento (Aviso do Rei 1.5); estado
+     antigo sem o campo continua com a assinatura de antes. */
+  if(d.micAtivo!==undefined&&d.micAtivo!==null)base.push(d.micAtivo?1:0);
+  return JSON.stringify(base);
 }
 function canonicoAudio(d){
   return JSON.stringify([4,d.id,d.sessao,d.teste?1:0,d.seq,d.ts,d.mime,d.data]);
@@ -322,6 +327,8 @@ function normalizarEstado(d,now){
   var id=rlTexto(d.id,100),sessao=rlTexto(d.sessao,40);
   var ts=rlNumero(d.ts),exp=rlNumero(d.exp);
   var teste=rlBool(d.teste),aoVivo=rlBool(d.aoVivo);
+  var micAtivo=(d.micAtivo===undefined||d.micAtivo===null)?null:rlBool(d.micAtivo);
+  if(d.micAtivo!==undefined&&d.micAtivo!==null&&micAtivo===null)return null;
   if(!id||!sessao||ts===null||exp===null||teste===null||aoVivo===null)return null;
   if(exp<=now||ts-now>5*60*1000||exp-ts>31*24*60*60*1000)return null;
   if(!Array.isArray(d.premios)||d.premios.length>50)return null;
@@ -359,7 +366,7 @@ function normalizarEstado(d,now){
   if(!d.sig||String(d.sig).length<40)return null;
   return{v:1,kind:'roleta-live-state',id:id,ts:ts,exp:exp,sessao:sessao,
     teste:teste,aoVivo:aoVivo,premios:premios,participantes:participantes,
-    ganhadores:ganhadores,giro:giro,sig:String(d.sig)};
+    ganhadores:ganhadores,giro:giro,micAtivo:micAtivo,sig:String(d.sig)};
 }
 function normalizarAudio(d,now){
   now=now||Date.now();
@@ -566,7 +573,16 @@ function handleEstado(data,now){
     if(!ok)return false;
     if(estado&&novo.ts<estado.ts)return false;
     if(estado&&estado.sessao!==novo.sessao){giroConcluido={};celebracao=null;}
+    var micEstavaAtivo=micAtivoAgora(estado);
     estado=novo;
+    /* 9.3: mic desligado/live encerrada para a voz; mic ligando
+       começa do ponto atual, sem fila velha. */
+    if(!estado.aoVivo||micDesligado(estado))pararAudio();
+    else if(micAtivoAgora(estado)&&!micEstavaAtivo){
+      entradaEm=Date.now();
+      audioFila=audioFila.filter(function(p){return p.ts>=entradaEm-3000;});
+      buscarAudioHttps();
+    }
     if(estado.giro)animarGiro();
     else{
       if(giroAnim){cancelAnimationFrame(giroAnim);giroAnim=null;}
@@ -579,15 +595,47 @@ function handleEstado(data,now){
 /* --- voz do Rei: segmentos completos em fila (igual ao app) --- */
 var audioFila=[],audioVistos={},audioAtual=null,audioBloqueado=false;
 var audioSessao='',audioUltimoSeq=-1,audioUltimoEm=0,audioHooks=null;
-var somLiberado=false;
+/* 9.3: tenta ouvir sozinho do ponto atual (inclusive entrando no
+   meio da live); se o navegador barrar, aparece o botão grande de
+   um toque só e depois toca sozinho. */
+var somLiberado=true;
+var entradaEm=Date.now();
+function micAtivoAgora(e){
+  e=e||estado;
+  return !!(e&&e.aoVivo&&e.exp>Date.now()&&e.micAtivo===true);
+}
+function micDesligado(e,sessao){
+  e=e||estado;
+  if(!e||e.micAtivo===null||e.micAtivo===undefined)return false;
+  if(sessao&&e.sessao&&e.sessao!==sessao)return false;
+  return !micAtivoAgora(e);
+}
+function pararAudio(manterBloqueio){
+  if(audioAtual){
+    if(audioAtual.timer)clearTimeout(audioAtual.timer);
+    if(audioAtual.audio&&audioAtual.audio.pause)
+      try{audioAtual.audio.pause();}catch(err){}
+    if(audioAtual.audio&&audioAtual.audio.__blobUrl){
+      try{URL.revokeObjectURL(audioAtual.audio.__blobUrl);}catch(err){}
+    }
+  }
+  audioAtual=null;audioFila=[];
+  if(!manterBloqueio)audioBloqueado=false;
+  atualizarAudioStatus();
+  return true;
+}
 function atualizarAudioStatus(){
   var el=$('audio-status'),btn=$('btn-ouvir');
-  var falando=!!audioAtual||(audioUltimoEm&&Date.now()-audioUltimoEm<10000);
-  el.textContent=audioBloqueado||!somLiberado
-    ?'🔊 Toque no botão acima para ouvir a voz do Rei'
-    :(falando?'🎤 O Rei está falando ao vivo':'🔊 Voz do Rei ao vivo aqui');
-  btn.textContent=somLiberado?'🔊 Som ligado — voz do Rei ao vivo'
-    :'🔊 Toque para ouvir a voz do Rei';
+  var desligado=micDesligado(estado);
+  if(desligado&&(audioAtual||audioFila.length))pararAudio();
+  var falando=micAtivoAgora(estado)||!!audioAtual||
+    (audioUltimoEm&&Date.now()-audioUltimoEm<10000);
+  el.textContent=audioBloqueado
+    ?'🔊 Toque no botão para ouvir a voz do Rei'
+    :(falando?'🎤 Rei falando ao vivo':'🔊 Voz do Rei ao vivo aqui');
+  el.classList.toggle('hidden',desligado);
+  btn.textContent='🔊 Toque para ouvir a voz do Rei';
+  btn.classList.toggle('hidden',!(audioBloqueado&&!desligado));
 }
 function audioCriar(pedaco){
   if(audioHooks&&audioHooks.create)return audioHooks.create(pedaco);
@@ -604,7 +652,9 @@ function audioCriar(pedaco){
 }
 function audioPodarFila(){
   var agora=Date.now();
-  audioFila=audioFila.filter(function(p){return agora-p.ts<=20000;});
+  audioFila=audioFila.filter(function(p){
+    return agora-p.ts<=20000&&p.ts>=entradaEm-3000;
+  });
   audioFila.sort(function(a,b){return a.seq!==b.seq?a.seq-b.seq:a.ts-b.ts;});
   while(audioFila.length>6)audioFila.shift();
 }
@@ -646,11 +696,15 @@ function audioTocarProximo(){
     terminou();
   }
   if(erro)falhou(erro);
-  else if(pr&&pr.catch)pr.catch(falhou);
+  else if(pr&&pr.then)pr.then(function(){
+    somLiberado=true;audioBloqueado=false;atualizarAudioStatus();
+  },falhou);
   return true;
 }
 function liberarSom(){
   somLiberado=true;audioBloqueado=false;
+  /* um toque só, do ponto atual: segmento velho da espera sai */
+  audioFila=audioFila.filter(function(p){return p.ts>=Date.now()-3000;});
   atualizarAudioStatus();
   return audioTocarProximo();
 }
@@ -668,6 +722,9 @@ function handleAudio(data,now){
       audioAtual=null;audioFila=[];audioUltimoSeq=-1;
     }
     audioSessao=pedaco.sessao;
+    if(micDesligado(null,pedaco.sessao)||pedaco.ts<entradaEm-3000){
+      audioVistos[chave]=true;atualizarAudioStatus();return false;
+    }
     if(pedaco.seq<=audioUltimoSeq)return false;
     var jaNaFila=audioFila.some(function(p){return p.seq===pedaco.seq;})||
       (audioAtual&&audioAtual.pedaco.seq===pedaco.seq);
@@ -1036,6 +1093,16 @@ $('form-chat').addEventListener('submit',function(ev){
 $('btn-ouvir').addEventListener('click',liberarSom);
 document.addEventListener('click',function(){if(!somLiberado)liberarSom();});
 window.addEventListener('beforeunload',function(){publicarAssistindo(false);});
+/* sair da tela para o áudio; voltar retoma do ponto atual se o
+   microfone continuar ativado */
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)pararAudio(true);
+  else{
+    entradaEm=Date.now();
+    if(micAtivoAgora(estado))buscarAudioHttps();
+    atualizarAudioStatus();
+  }
+});
 /* gancho de teste local (não publica nada nos canais reais) */
 window.__roletaPagina={
   handleEstado:handleEstado,handleAudio:handleAudio,render:render,
@@ -1046,7 +1113,8 @@ window.__roletaPagina={
     ganhadores:(estado&&estado.ganhadores)||[],assistindo:assistindoCount(),
     audio:{fila:audioFila.map(function(p){return p.seq;}),
       atual:audioAtual?audioAtual.pedaco.seq:null,
-      bloqueado:audioBloqueado,somLiberado:somLiberado}};}
+      bloqueado:audioBloqueado,somLiberado:somLiberado,
+      micAtivo:micAtivoAgora(estado),entradaEm:entradaEm}};}
 };
 carregarChat();
 render();
@@ -1054,6 +1122,7 @@ carregarPremio();
 conectar();
 buscarEstadoHttps();
 buscarInscricoesHttps();
+buscarAudioHttps();
 setInterval(buscarEstadoHttps,15000);
 setInterval(buscarAudioHttps,2000);
 setInterval(render,30000);
