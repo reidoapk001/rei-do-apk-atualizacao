@@ -1,8 +1,8 @@
 {
-  "versionCode": 81,
-  "versionName": "9.0",
+  "versionCode": 82,
+  "versionName": "9.1",
   "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/REI-DO-APK.apk",
-  "message": "Nova versão do REI DO APK: o aviso do Rei agora aparece bem minimizado no canto da tela, do lado esquerdo ou direito, sem cobrir a tela inteira e sem atrapalhar o aplicativo nem o play, no celular e na Smart TV. A mensagem continua inteira, linha por linha, escrevendo letra por letra e rolando dentro do cartãozinho quando é longa; pode ficar na tela por até 1 hora e você pode copiar o texto tocando em Copiar. A categoria ⚡ Gerar continua gerando servidor, usuário e senha de teste gratuito de 1 dia e abrindo direto nos conteúdos. A 🎡 Roleta da Sorte, a propaganda de divulgação, o contador de quem entrou nas últimas 24 horas, o contador online certinho, o 📸 Print para o chat, o voltar exatamente para a página onde você parou, o fundo de Ano Novo, o futebol no descanso e o áudio do chat continuam como estavam. Seu servidor, sua lista e tudo salvo continuam do mesmo jeito. O aplicativo procura e baixa a versão nova sozinho, conferindo o download inteiro; quando estiver pronta, é só tocar em Instalar agora e confirmar. Instala por cima mantendo tudo salvo, sem desinstalar.",
-  "apkSize": 3048614,
-  "apkSha256": "ab61e0cfbac5951945db1579dfe59216cb22764bc9c20b1a92e7ccfe6945d75e"
+  "message": "Nova versão do REI DO APK: chegou o canal 🎡 Roleta da Sorte — Ao Vivo dentro do aplicativo! Na terça, o cadastro continua das 16h às 19h e, às 19h, você assiste ao sorteio dentro do próprio aplicativo, com a roleta girando com o nome de quem se cadastrou, os prêmios na tela, a lista de ganhadores, a voz do Rei ao vivo e o chat aberto do lado. Quem ganhar recebe um aviso só no aparelho dele dizendo o prêmio. O aviso do Rei minimizado no canto, a mensagem rápida, o contador de quem entrou nas últimas 24 horas e todo o resto continuam como estavam. A categoria ⚡ Gerar continua gerando servidor, usuário e senha de teste gratuito de 1 dia e abrindo direto nos conteúdos. A 🎡 Roleta da Sorte, a propaganda de divulgação, o contador de quem entrou nas últimas 24 horas, o contador online certinho, o 📸 Print para o chat, o voltar exatamente para a página onde você parou, o fundo de Ano Novo, o futebol no descanso e o áudio do chat continuam como estavam. Seu servidor, sua lista e tudo salvo continuam do mesmo jeito. O aplicativo procura e baixa a versão nova sozinho, conferindo o download inteiro; quando estiver pronta, é só tocar em Instalar agora e confirmar. Instala por cima mantendo tudo salvo, sem desinstalar.",
+  "apkSize": 3060902,
+  "apkSha256": "b0866482d8e706e38f720833f7fe49ff816681a57102b31cb2ae4e72e4e70ea2"
 }
