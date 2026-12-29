@@ -4926,7 +4926,7 @@ var PLAYBACK_START_TIMEOUT_MS=30000; /* espera 30s para o caminho abrir */
 var PLAYBACK_STALL_TIMEOUT_MS=20000; /* 20s sem avançar = travado */
 var PLAYBACK_AUDIO_ONLY_LIMIT=10; /* 10s só com áudio antes de trocar */
 var playbackDebug={step:'',steps:[],stepIdx:0,token:0};
-var APP_VERSION_CODE=91,APP_VERSION_NAME='10.0';
+var APP_VERSION_CODE=92,APP_VERSION_NAME='10.1';
 /* 7.9: categoria ⚡ Gerar — teste de 1 dia no servidor do próprio
    Rei. O endereço atual do servidor dele vem do servidor.json no
    mesmo endereço fixo do GitHub (trocou o túnel, troca-se esse
@@ -10063,6 +10063,7 @@ function submitRoleta(ev,nowMs){
     if(aviso)aviso.textContent='Cadastro guardado neste aparelho, enviando para a lista do Rei...';
   }
   renderRoletaCard(now);
+  try{syncChatNotificationService(true);}catch(e){}
   return true;
 }
 function publishRoletaPendente(){
@@ -10322,12 +10323,17 @@ function roletaLiveNormalizarComecou(d,now,permitirVelho){
   if(d.v!==undefined&&Number(d.v)!==1)return null;
   var sessao=rlTexto(d.sessao,40),ts=rlNumero(d.ts),teste=rlBool(d.teste);
   if(!sessao||ts===null||teste===null)return null;
+  /* 10.1: cada entrada na live é um início próprio (id/ts
+     novos). A deduplicação é por ESTE início, não pela terça:
+     sair e entrar de novo avisa de novo; o mesmo início
+     chegando por MQTT e HTTPS não duplica. */
+  var id=rlTexto(d.id,100)||(sessao+'-'+ts);
   if(ts-now>5*60*1000)return null; /* relógio adiantado demais */
   /* velho não avisa no cartão; permitirVelho é só p/ caixa 24h */
   if(now-ts>ROLETA_LIVE_COMECOU_VELHO_MS&&!permitirVelho)return null;
   if(permitirVelho&&now-ts>=CAIXA_MENSAGENS_TTL_MS)return null;
   if(!d.sig||String(d.sig).length<40)return null;
-  return{v:1,kind:'roleta-live-comecou',sessao:sessao,ts:ts,
+  return{v:1,kind:'roleta-live-comecou',id:id,sessao:sessao,ts:ts,
     teste:teste,sig:String(d.sig)};
 }
 /* --- inscrições reais (nome só) mescladas com o estado assinado --- */
@@ -10675,6 +10681,18 @@ function roletaLiveComecouUltimaSessao(){
     return v&&v.sessao?String(v.sessao):'';
   }catch(e){return '';}
 }
+function roletaLiveComecouUltimoInicio(){
+  try{
+    var v=JSON.parse(localStorage.getItem(ROLETA_LIVE_COMECOU_KEY)||'null');
+    if(!v)return '';
+    if(v.id)return String(v.id);
+    /* guardado antigo (só sessão+ts): vale como aquele início */
+    return v.sessao&&v.ts?String(v.sessao)+'-'+v.ts:'';
+  }catch(e){return '';}
+}
+function roletaLiveComecouId(comecou){
+  return String(comecou.id||(comecou.sessao+'-'+comecou.ts));
+}
 function roletaLiveComecouVisivel(){
   var el=$('roleta-live-comecou');
   return !!(el&&el.classList&&!el.classList.contains('hidden'));
@@ -10700,8 +10718,9 @@ function abrirRoletaLiveDoComecou(ev){
   if(ev&&ev.stopPropagation)ev.stopPropagation();
   fecharRoletaLiveComecou();
   /* tocou para assistir: a mensagem da caixa fica como vista */
-  var sessao=roletaLiveComecouUltimaSessao();
-  if(sessao)caixaGuardarLiveComecou({sessao:sessao,ts:Date.now()},true);
+  var inicio=roletaLiveComecouUltimoInicio();
+  if(inicio)caixaGuardarLiveComecou(
+    {id:inicio,sessao:roletaLiveComecouUltimaSessao(),ts:Date.now()},true);
   return abrirRoletaLive();
 }
 function mostrarRoletaLiveComecou(){
@@ -10719,7 +10738,10 @@ function mostrarRoletaLiveComecou(){
 }
 function notificarRoletaLiveComecou(comecou){
   loadChatIdentity();
-  if(!chatRegistered())return false; /* só quem tem cadastro salvo */
+  /* 10.1: avisa quem tem cadastro do chat salvo E quem se
+     cadastrou na Roleta naquela terça. */
+  if(!chatRegistered()&&!roletaJaCadastrado(comecou.sessao))
+    return false;
   var mensagem='🔴 A live da Roleta da Sorte começou! Toque para assistir';
   if(roletaLiveComecouHooks&&roletaLiveComecouHooks.notify)
     return !!roletaLiveComecouHooks.notify(
@@ -10734,7 +10756,7 @@ function notificarRoletaLiveComecou(comecou){
     if(typeof Notification==='undefined'||
        Notification.permission!=='granted')return false;
     var nota=new Notification('🎡 Roleta da Sorte — Ao Vivo',
-      {body:mensagem,tag:'rei-roleta-live-'+comecou.sessao});
+      {body:mensagem,tag:'rei-roleta-live-'+roletaLiveComecouId(comecou)});
     nota.onclick=function(){
       try{if(typeof window!=='undefined'&&window.focus)window.focus();}catch(e){}
       abrirRoletaLive();
@@ -10744,7 +10766,7 @@ function notificarRoletaLiveComecou(comecou){
   }catch(e){return false;}
 }
 function caixaGuardarLiveComecou(comecou,vista){
-  return caixaGuardar({id:'live:'+comecou.sessao,tipo:'live',
+  return caixaGuardar({id:'live:'+roletaLiveComecouId(comecou),tipo:'live',
     titulo:'🔴 A live da Roleta da Sorte começou',
     texto:'🔴 A live da Roleta da Sorte começou! Toque para assistir',
     acao:'live',ts:comecou.ts,vista:!!vista});
@@ -10754,9 +10776,10 @@ function handleRoletaLiveComecou(data,now){
   if(!comecou)return Promise.resolve(false);
   if(comecou.teste)return Promise.resolve(false); /* teste não avisa */
   var velho=(now||Date.now())-comecou.ts>ROLETA_LIVE_COMECOU_VELHO_MS;
-  var jaAvisou=roletaLiveComecouUltimaSessao()===comecou.sessao;
-  if((velho||jaAvisou)&&caixaTem('live:'+comecou.sessao,now))
-    return Promise.resolve(false); /* já guardada: não reconfere */
+  var jaAvisou=roletaLiveComecouUltimoInicio()===
+    roletaLiveComecouId(comecou);
+  if((velho||jaAvisou)&&caixaTem('live:'+roletaLiveComecouId(comecou),now))
+    return Promise.resolve(false); /* mesmo início já guardado */
   return verificarAssinaturaCanon(comecou.sig,
       roletaLiveCanonicoComecou(comecou))
     .then(function(ok){
@@ -10764,10 +10787,11 @@ function handleRoletaLiveComecou(data,now){
       /* 9.3: velho para o cartão ou sessão já avisada antes da
          caixa existir: só guarda na caixa de 24 horas. */
       if(velho||jaAvisou||
-         roletaLiveComecouUltimaSessao()===comecou.sessao)
+         roletaLiveComecouUltimoInicio()===roletaLiveComecouId(comecou))
         return caixaGuardarLiveComecou(comecou,false);
       try{localStorage.setItem(ROLETA_LIVE_COMECOU_KEY,
-        JSON.stringify({sessao:comecou.sessao,ts:comecou.ts}));}catch(e){}
+        JSON.stringify({id:roletaLiveComecouId(comecou),
+          sessao:comecou.sessao,ts:comecou.ts}));}catch(e){}
       caixaGuardarLiveComecou(comecou,roletaLiveIsOpen());
       if(roletaLiveIsOpen())return true; /* já na live: nada aparece */
       mostrarRoletaLiveComecou();
@@ -14933,8 +14957,14 @@ function chatNotificationPayload(msg,room,peer){
 function syncChatNotificationService(askPermission){
   try{
     if(typeof window!=='undefined'&&window.ReiPip&&window.ReiPip.configureChatNotifications){
+      var tercaAtual='';
+      try{tercaAtual=roletaJanela(Date.now()).terca;}catch(e){}
       return window.ReiPip.configureChatNotifications(JSON.stringify({
         registered:chatRegistered(),clientId:chatClientId||'',name:chatName||'',
+        /* 10.1: quem se cadastrou na Roleta desta terça também
+           recebe a notificação de live fora do app. */
+        roletaRegistered:!!(tercaAtual&&roletaJaCadastrado(tercaAtual)),
+        roletaTerca:tercaAtual,aparelhoId:roletaAparelhoId(),
         askPermission:!!askPermission,panelOpen:!!chatPanelOpen,view:chatView,room:chatRoom,
         privatePeerId:(chatPrivatePeer&&chatPrivatePeer.clientId)||''}));
     }
@@ -14986,7 +15016,8 @@ function openChatNotification(data){
        nela (ou abrir o app por ela), entra na caixa de 24 horas,
        sem duplicar a que já estiver lá. */
     if(payload.sessao)caixaGuardarLiveComecou(
-      {sessao:String(payload.sessao),ts:Number(payload.ts)||Date.now()},true);
+      {id:String(payload.id||''),sessao:String(payload.sessao),
+       ts:Number(payload.ts)||Date.now()},true);
     return abrirRoletaLive(); /* 9.2: aviso da live */
   }
   loadChatIdentity();
