@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>🎡 Cadastro — Roleta da Sorte | REI DO APK</title>
+<meta name="description" content="Cadastre-se na Roleta da Sorte do REI DO APK: toda terça, cadastro das 16h às 19h e live do sorteio às 19h. Só nome e telefone, sem baixar aplicativo.">
+<meta name="theme-color" content="#0b0b0f">
+<meta property="og:title" content="🎡 Roleta da Sorte — REI DO APK">
+<meta property="og:description" content="Cadastro toda terça das 16h às 19h, só 50 vagas. Live do sorteio às 19h. Toque e cadastre-se com nome e telefone, sem baixar aplicativo.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b0b0f'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle'%3E%F0%9F%91%91%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:Arial,Helvetica,sans-serif;color:#fff;
+  background:
+    radial-gradient(900px 500px at 50% -10%,rgba(220,38,38,.5),transparent 60%),
+    radial-gradient(700px 420px at 85% 110%,rgba(245,197,66,.25),transparent 60%),
+    linear-gradient(180deg,#16060a 0%,#0b0b0f 55%,#12060a 100%);
+  padding:26px 16px calc(30px + env(safe-area-inset-bottom));
+}
+main{width:100%;max-width:640px;margin:0 auto;text-align:center}
+.crown{font-size:64px;line-height:1;filter:drop-shadow(0 8px 22px rgba(245,197,66,.45))}
+h1{
+  font-size:clamp(38px,10vw,62px);letter-spacing:1px;line-height:1.05;margin:8px 0 2px;
+  background:linear-gradient(180deg,#fff3c4,#f5c542 45%,#b45309 80%,#fde68a);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+h1 .apk{background:linear-gradient(180deg,#fecaca,#ef4444 50%,#991b1b);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitulo{font-size:clamp(24px,6vw,34px);font-weight:900;color:#fff;margin-top:10px}
+.subtitulo .vermelho{color:#ef4444}
+.quando{color:#fde68a;font-weight:bold;font-size:18px;margin-top:8px;line-height:1.4}
+.roda{
+  width:190px;height:190px;margin:22px auto 6px;border-radius:50%;position:relative;
+  background:conic-gradient(#dc2626 0 30deg,#111827 30deg 60deg,#f5c542 60deg 90deg,
+    #111827 90deg 120deg,#dc2626 120deg 150deg,#111827 150deg 180deg,
+    #f5c542 180deg 210deg,#111827 210deg 240deg,#dc2626 240deg 270deg,
+    #111827 270deg 300deg,#f5c542 300deg 330deg,#111827 330deg 360deg);
+  border:8px solid #f5c542;
+  box-shadow:0 16px 42px rgba(245,197,66,.35),inset 0 0 0 6px rgba(0,0,0,.55);
+  animation:girar 14s linear infinite;
+}
+@keyframes girar{to{transform:rotate(360deg)}}
+.roda-centro{
+  position:absolute;inset:52px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:52px;background:#0b0b0f;
+  border:4px solid #f5c542;box-shadow:inset 0 0 18px rgba(220,38,38,.6);
+}
+.ponteiro{font-size:30px;line-height:1;color:#f5c542;margin-top:14px}
+.cartao{
+  background:rgba(255,255,255,.055);border:1px solid rgba(245,197,66,.45);
+  border-radius:22px;padding:22px 20px;margin:20px auto 0;text-align:left;
+  box-shadow:0 14px 38px rgba(0,0,0,.5);
+}
+.cartao h2{font-size:23px;color:#fde68a;margin-bottom:10px;text-align:center}
+.mensagem{white-space:pre-line;line-height:1.55;font-size:17px;color:#f3f4f6}
+.premios{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.premios span{
+  padding:8px 14px;border-radius:999px;font-size:15px;font-weight:bold;color:#fff7d6;
+  background:rgba(220,38,38,.22);border:1px solid rgba(245,197,66,.5);
+}
+.premio-linha{text-align:center;color:#fde68a;font-weight:bold;font-size:18px;margin-top:14px}
+.vagas{
+  text-align:center;font-size:21px;font-weight:900;color:#fff;margin:4px 0 14px;
+  padding:14px;border-radius:16px;background:rgba(22,163,74,.18);
+  border:1px solid rgba(74,222,128,.65);
+}
+.vagas.esgotado{background:rgba(220,38,38,.25);border-color:rgba(248,113,113,.8)}
+.status{text-align:center;font-size:18px;line-height:1.5;color:#f3f4f6;margin-bottom:6px}
+label{display:block;font-weight:bold;color:#fde68a;font-size:17px;margin:16px 0 7px}
+input{
+  width:100%;font-size:21px;padding:16px;border-radius:16px;color:#fff;
+  background:rgba(0,0,0,.55);border:2px solid rgba(245,197,66,.55);outline:none;
+}
+input:focus{border-color:#f5c542;box-shadow:0 0 0 4px rgba(245,197,66,.25)}
+input::placeholder{color:#9ca3af}
+.btn{
+  display:block;width:100%;text-align:center;text-decoration:none;cursor:pointer;
+  font-weight:900;font-size:24px;line-height:1.15;margin-top:22px;
+  padding:20px 24px;border-radius:20px;color:#2a1503;
+  background:linear-gradient(180deg,#fde68a,#f5c542 48%,#d97706);
+  border:3px solid #fff3c4;box-shadow:0 14px 38px rgba(245,197,66,.35),0 4px 0 #92400e;
+}
+.btn:active{transform:translateY(2px)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.btn.vermelho{color:#fff;background:linear-gradient(180deg,#f87171,#dc2626 50%,#991b1b);
+  border-color:#fecaca;box-shadow:0 14px 38px rgba(220,38,38,.4),0 4px 0 #7f1d1d}
+.btn.escuro{color:#fff;background:linear-gradient(180deg,#3f3f46,#18181b 55%,#000);
+  border-color:rgba(245,197,66,.8);box-shadow:0 14px 38px rgba(0,0,0,.55),0 4px 0 rgba(146,64,14,.8)}
+.aviso{text-align:center;font-size:17px;line-height:1.5;margin-top:16px;color:#fde68a;min-height:1px}
+.aviso.erro{color:#fca5a5;font-weight:bold}
+.privacidade{font-size:15px;line-height:1.5;color:#d1d5db;margin-top:16px;text-align:center}
+.confirmacao{text-align:center}
+.confirmacao .grande{font-size:56px;line-height:1}
+.confirmacao h2{color:#4ade80;font-size:26px;line-height:1.35}
+.hidden{display:none!important}
+.rodape{margin-top:26px;color:#f5c542;font-weight:bold;letter-spacing:1px;font-size:15px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <div class="crown" aria-hidden="true">👑</div>
+  <h1>REI DO <span class="apk">APK</span></h1>
+  <p class="subtitulo">🎡 Roleta da <span class="vermelho">Sorte</span></p>
+  <p class="quando">Toda terça-feira · cadastro das 16h às 19h<br>🔴 Live do sorteio às 19h · só 50 vagas</p>
+
+  <div class="ponteiro" aria-hidden="true">▼</div>
+  <div class="roda" aria-hidden="true"><div class="roda-centro">👑</div></div>
+
+  <section class="cartao" aria-label="Apresentação da Roleta da Sorte">
+    <h2>✨ A sorte gira ao vivo para você ✨</h2>
+    <p class="mensagem" id="mensagem-roleta"></p>
+    <div class="premios" aria-label="Prêmios de streaming">
+      <span>Netflix</span><span>Prime Video</span><span>HBO Max</span>
+      <span>Paramount+</span><span>Sky+</span><span>RecordPlus</span>
+      <span>Looke</span><span>Viki</span><span>Spotify</span>
+      <span>Crunchyroll</span><span>NBA</span><span>F1 TV</span>
+      <span>Brasil Paralelo</span><span>Surfshark</span>
+      <span>🏆 GRÁTIS e VIP</span>
+    </div>
+    <p class="premio-linha" id="premio-roleta">🏆 Prêmio de streaming toda terça na live</p>
+  </section>
+
+  <section class="cartao" id="cartao-cadastro" aria-label="Cadastro na Roleta da Sorte">
+    <h2>📝 Cadastro da Roleta</h2>
+    <p class="vagas" id="vagas">🎟️ Conferindo as vagas de hoje…</p>
+    <p class="status" id="status">Conferindo o horário do cadastro…</p>
+
+    <form id="form-cadastro" autocomplete="on">
+      <label for="nome">Seu nome</label>
+      <input id="nome" name="name" type="text" maxlength="40" autocomplete="name"
+             placeholder="Ex.: Maria Silva" enterkeyhint="next">
+      <label for="telefone">Seu telefone com DDD</label>
+      <input id="telefone" name="tel" type="tel" maxlength="16" autocomplete="tel"
+             inputmode="tel" placeholder="(11) 99999-8888" enterkeyhint="go">
+      <button class="btn" id="btn-participar" type="submit">🎡 Quero participar</button>
+    </form>
+
+    <p class="aviso" id="aviso" role="status"></p>
+    <button class="btn vermelho hidden" id="btn-tentar-de-novo" type="button">🔁 Tentar de novo</button>
+    <a class="btn vermelho hidden" id="btn-live"
+       href="https://reidoapk001.github.io/rei-do-apk-atualizacao/roleta.html">🔴 Assistir à live da Roleta</a>
+    <p class="privacidade">🔒 Seu <strong>nome aparece na roleta</strong> para todo mundo ver.
+      Seu <strong>telefone fica só com o Rei</strong>, guardado de forma cifrada,
+      só para ele chamar você se ganhar. Ninguém mais vê seu número.</p>
+  </section>
+
+  <section class="cartao confirmacao hidden" id="confirmacao" aria-label="Cadastro confirmado">
+    <div class="grande" aria-hidden="true">🎉</div>
+    <h2 id="confirmacao-texto">✅ Cadastro feito!</h2>
+    <p class="status">Seu nome já está na Roleta da Sorte. Boa sorte! 🍀</p>
+    <a class="btn vermelho"
+       href="https://reidoapk001.github.io/rei-do-apk-atualizacao/roleta.html">🔴 Assistir à transmissão às 19h</a>
+    <a class="btn escuro"
+       href="https://reidoapk001.github.io/rei-do-apk-atualizacao/">📲 Baixar o aplicativo REI DO APK</a>
+  </section>
+
+  <section class="cartao" aria-label="Baixar o aplicativo">
+    <h2>📲 Quer o aplicativo completo?</h2>
+    <p class="privacidade" style="font-size:16px">TV, filmes, séries, rádio, chat e a Roleta da Sorte ao vivo no celular, TV Box e Smart TV.</p>
+    <a class="btn escuro" href="https://reidoapk001.github.io/rei-do-apk-atualizacao/">📲 Baixar o aplicativo REI DO APK</a>
+  </section>
+
+  <p class="rodape">REI DO APK — O REI DO STREAMING</p>
+</main>
+
+<script>
+'use strict';
+/* 10.8: página de cadastro da 🎡 Roleta da Sorte pelo link.
+   Nome + telefone, sem baixar aplicativo. A inscrição vai pelo
+   MESMO caminho do app: MQTT retido por aparelho
+   (rei-do-apk/roleta/v1/inscricao/{aparelho}) + canal HTTPS do
+   coletor, payload {v:1,nome,aparelho,terca,ts} acrescido de
+   origem:'link', telefoneHash (SHA-256, só para não duplicar a
+   vaga — nunca exibido) e telefoneCifrado (ECDH P-256 efêmero
+   com a chave pública do Rei -> HKDF -> AES-GCM; só o Rei, com a
+   chave privada dele no Aviso do Rei, consegue abrir). Telefone
+   em claro NUNCA sai desta página nem aparece em tela pública. */
+var ROLETA_TOPIC='rei-do-apk/roleta/v1/inscricao/';
+var ROLETA_CANAL_HTTPS='https://ps.pndsn.com/publish/demo/demo/0/rei-do-apk-roleta-v1-e6013d544a81/0/';
+var ROLETA_INSCRICOES_CANAL_HTTPS='rei-do-apk-roleta-v1-e6013d544a81';
+var CHAT_BROKER_URL='wss://broker.hivemq.com:8884/mqtt';
+var ROLETA_JSON_URLS=['roleta.json',
+  'https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/roleta.json'];
+/* mesmas chaves do aplicativo: quem já usou o app/roleta.html
+   neste navegador mantém o mesmo aparelho e a mesma vaga */
+var ROLETA_APARELHO_KEY='rei_do_apk_roleta_aparelho_v1';
+var ROLETA_INSCRICAO_KEY='rei_do_apk_roleta_inscricao_v1';
+var ROLETA_PENDENTE_KEY='rei_do_apk_roleta_pendente_v1';
+var ROLETA_LIMITE_CADASTROS=50;
+var ROLETA_ESGOTADO_TEXTO='🎡 Cadastro esgotado — as 50 vagas de hoje acabaram. Live às 19h!';
+var LINK_LIVE='https://reidoapk001.github.io/rei-do-apk-atualizacao/roleta.html';
+var LINK_BAIXAR='https://reidoapk001.github.io/rei-do-apk-atualizacao/';
+/* chave PÚBLICA atual do Rei (a mesma que confere as assinaturas
+   do Aviso do Rei); a privada nunca sai do aparelho dele */
+var CHAVE_PUBLICA_REI={kty:'EC',crv:'P-256',
+  x:'rXRRqX5NDj03Lq7sxaO-JC8qFZxXvdB0LwBniCyi6WY',
+  y:'Jkx2_6fK55tQTtgmaZHIKAT_ju8k2EXE943ZQTafd1g'};
+var MENSAGEM_PADRAO='👑🎡 ROLETA DA SORTE — REI DO APK 🎡👑\n'+
+  'Toda terça-feira, a sorte gira ao vivo para você.\n'+
+  'Na roleta, prêmios de streaming para todos os gostos: Netflix, Prime Video, HBO Max, Paramount+, Sky+, RecordPlus, Looke, Viki, Spotify, Crunchyroll, NBA, F1 TV, Brasil Paralelo e Surfshark — com prêmios GRÁTIS e VIP esperando o próximo ganhador.\n'+
+  '📝 Cadastro das 16h às 19h com nome e telefone pelo link de cadastro, ou só com o nome dentro do aplicativo. Apenas 50 vagas: encheu, esgotou.\n'+
+  '🔴 Live do sorteio às 19h, com a roleta girando ao vivo, a voz do Rei e o ganhador revelado na hora, diante de todo mundo.\n'+
+  '🍀 Boa sorte — o próximo ganhador pode ser você!';
+
+function $(id){return document.getElementById(id);}
+
+/* --- horário de Brasília (igual ao aplicativo) --- */
+function brasiliaParts(nowMs){
+  var now=(typeof nowMs==='number'&&isFinite(nowMs))?nowMs:Date.now();
+  try{
+    if(typeof Intl!=='undefined'&&Intl.DateTimeFormat){
+      var parts=new Intl.DateTimeFormat('en-US',{
+        timeZone:'America/Sao_Paulo',weekday:'short',year:'numeric',
+        month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',
+        second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(now));
+      var map={},dias={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+      parts.forEach(function(p){map[p.type]=p.value;});
+      var ano=Number(map.year),mes=Number(map.month),dia=Number(map.day);
+      if(ano&&mes&&dia&&dias[map.weekday]!==undefined){
+        return{ano:ano,mes:mes,dia:dia,diaSemana:dias[map.weekday],
+          hora:Number(map.hour)%24,minuto:Number(map.minute),
+          segundo:Number(map.second),
+          data:ano+'-'+('0'+mes).slice(-2)+'-'+('0'+dia).slice(-2)};
+      }
+    }
+  }catch(e){}
+  var d=new Date(now-3*60*60*1000); /* reserva: Brasília = UTC-3 */
+  var a=d.getUTCFullYear(),m=d.getUTCMonth()+1,dd=d.getUTCDate();
+  return{ano:a,mes:m,dia:dd,diaSemana:d.getUTCDay(),
+    hora:d.getUTCHours(),minuto:d.getUTCMinutes(),segundo:d.getUTCSeconds(),
+    data:a+'-'+('0'+m).slice(-2)+'-'+('0'+dd).slice(-2)};
+}
+function dataTexto(dataIso){
+  var m=String(dataIso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m?(m[3]+'/'+m[2]):String(dataIso||'');
+}
+/* janela do cadastro: terça 16:00–19:00 de Brasília */
+function janela(nowMs){
+  var p=brasiliaParts(nowMs);
+  var minutos=p.hora*60+p.minuto;
+  var estado='fechado';
+  if(p.diaSemana===2&&minutos>=16*60&&minutos<19*60)estado='aberto';
+  else if(p.diaSemana===2&&minutos>=19*60)estado='live';
+  var delta=(2-p.diaSemana+7)%7;
+  if(p.diaSemana===2&&minutos>=19*60)delta=7;
+  var base=Date.UTC(p.ano,p.mes-1,p.dia+delta);
+  var t=new Date(base);
+  var terca=t.getUTCFullYear()+'-'+('0'+(t.getUTCMonth()+1)).slice(-2)+
+    '-'+('0'+t.getUTCDate()).slice(-2);
+  return{estado:estado,hojeTerca:p.diaSemana===2,terca:terca,
+    tercaTexto:'terça-feira, '+dataTexto(terca),brasilia:p};
+}
+
+/* --- nome (mesma regra do aplicativo) --- */
+function nomeValido(raw){
+  var nome=String(raw||'').trim().replace(/\s+/g,' ');
+  if(nome.length<2)return{ok:false,nome:nome,motivo:'Coloque o seu nome para participar.'};
+  if(nome.length>40)return{ok:false,nome:nome,motivo:'Nome muito comprido. Coloque só o seu nome.'};
+  if((nome.match(/[A-Za-zÀ-ÖØ-öø-ÿ]/g)||[]).length<2)
+    return{ok:false,nome:nome,motivo:'Coloque o seu nome com letras.'};
+  if(/https?:|www\.|\.(com|net|org|br|io|dev|live|tv)\b|@/i.test(nome))
+    return{ok:false,nome:nome,motivo:'Coloque só o seu nome, sem link.'};
+  if((nome.match(/\d/g)||[]).length>=7)
+    return{ok:false,nome:nome,motivo:'Coloque só o seu nome aqui; o telefone vai no campo de baixo.'};
+  return{ok:true,nome:nome,motivo:''};
+}
+
+/* --- telefone brasileiro --- */
+function telefoneDigitos(raw){
+  var d=String(raw||'').replace(/\D/g,'');
+  if((d.length===12||d.length===13)&&d.indexOf('55')===0)d=d.slice(2);
+  return d;
+}
+function mascaraTelefone(raw){
+  var d=telefoneDigitos(raw).slice(0,11);
+  if(!d)return '';
+  if(d.length<=2)return '('+d;
+  var resto=d.slice(2),corte=d.length>10?5:4;
+  if(resto.length>corte)
+    return '('+d.slice(0,2)+') '+resto.slice(0,corte)+'-'+resto.slice(corte);
+  return '('+d.slice(0,2)+') '+resto;
+}
+function validarTelefone(raw){
+  var d=telefoneDigitos(raw);
+  if(!d)return{ok:false,digitos:'',formatado:'',tipo:'',
+    motivo:'Coloque o seu telefone com DDD, ex.: (11) 99999-8888.'};
+  var ddd=Number(d.slice(0,2));
+  if(d.length<10||ddd<11||ddd>99)
+    return{ok:false,digitos:d,formatado:mascaraTelefone(d),tipo:'',
+      motivo:'Confira o DDD e o número: ex.: (11) 99999-8888.'};
+  if(d.length===11){
+    if(d.charAt(2)!=='9')
+      return{ok:false,digitos:d,formatado:mascaraTelefone(d),tipo:'',
+        motivo:'Celular com DDD tem 11 dígitos e começa com 9 depois do DDD.'};
+    return{ok:true,digitos:d,formatado:mascaraTelefone(d),tipo:'celular',motivo:''};
+  }
+  if(d.length===10){
+    if(!/[2-5]/.test(d.charAt(2)))
+      return{ok:false,digitos:d,formatado:mascaraTelefone(d),tipo:'',
+        motivo:'Confira o telefone: celular (11) 99999-8888 ou fixo (11) 3333-4444.'};
+    return{ok:true,digitos:d,formatado:mascaraTelefone(d),tipo:'fixo',motivo:''};
+  }
+  return{ok:false,digitos:d,formatado:mascaraTelefone(d),tipo:'',
+    motivo:'Telefone muito comprido. Coloque DDD + número, ex.: (11) 99999-8888.'};
+}
+
+/* --- aparelho (mesmo id do aplicativo, quando possível) --- */
+function aparelhoId(){
+  var id='';
+  try{id=String(localStorage.getItem(ROLETA_APARELHO_KEY)||'');}catch(e){}
+  if(/^[A-Za-z0-9_-]{8,80}$/.test(id))return id;
+  id='roleta-'+Date.now().toString(36)+'-'+
+    Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);
+  try{localStorage.setItem(ROLETA_APARELHO_KEY,id);}catch(e){}
+  return id;
+}
+function inscricaoLocal(){
+  try{
+    var v=JSON.parse(localStorage.getItem(ROLETA_INSCRICAO_KEY)||'null');
+    if(v&&v.nome&&v.terca)return v;
+  }catch(e){}
+  return null;
+}
+
+/* --- inscrições conhecidas, vagas e dedupe ---
+   Uma vaga por pessoa: mesmo telefoneHash na mesma terça é a
+   mesma vaga (vale o cadastro mais recente para o nome); sem
+   telefoneHash (cadastro do aplicativo), vale o aparelho. */
+var inscricoes={}; /* aparelho -> {id,nome,terca,ts,telefoneHash} */
+function hashValido(h){return typeof h==='string'&&/^[0-9a-f]{64}$/.test(h);}
+function registrarInscricao(d){
+  if(!d||typeof d!=='object')return false;
+  var id=String(d.aparelho||d.id||''),terca=String(d.terca||'');
+  var ts=Number(d.ts)||0;
+  if(!/^[A-Za-z0-9_-]{4,100}$/.test(id)||!ts)return false;
+  var v=nomeValido(d.nome);if(!v.ok)return false;
+  var j=janela(ts);
+  if(j.estado!=='aberto'||j.terca!==terca)return false;
+  var hash=hashValido(d.telefoneHash)?d.telefoneHash:'';
+  /* mesmo telefone em outro aparelho: fica só o mais recente */
+  if(hash){
+    var ids=Object.keys(inscricoes);
+    for(var i=0;i<ids.length;i++){
+      var outro=inscricoes[ids[i]];
+      if(ids[i]!==id&&outro.terca===terca&&outro.telefoneHash===hash){
+        if(outro.ts>ts)return true; /* o mais novo já está aqui */
+        delete inscricoes[ids[i]];
+      }
+    }
+  }
+  var atual=inscricoes[id];
+  if(atual&&atual.ts>ts)return true; /* correção de nome: vale a mais nova */
+  /* guarda só nome + telefoneHash; telefone/cifrado nunca aqui */
+  inscricoes[id]={id:id,nome:v.nome,terca:terca,ts:ts,telefoneHash:hash};
+  render();
+  return true;
+}
+function dedupeInscricoes(lista,terca){
+  var porChave={},ordem=[],hashPorAparelho={};
+  /* aparelho que depois cadastrou pelo link: o cadastro antigo
+     sem telefone é a mesma vaga do cadastro com telefoneHash */
+  (lista||[]).forEach(function(d){
+    if(!d||typeof d!=='object'||String(d.terca||'')!==terca)return;
+    var id0=String(d.aparelho||d.id||'');
+    if(/^[A-Za-z0-9_-]{4,100}$/.test(id0)&&hashValido(d.telefoneHash))
+      hashPorAparelho[id0]=d.telefoneHash;
+  });
+  (lista||[]).forEach(function(d){
+    if(!d||typeof d!=='object')return;
+    var id=String(d.aparelho||d.id||''),ts=Number(d.ts)||0;
+    if(!/^[A-Za-z0-9_-]{4,100}$/.test(id)||!ts)return;
+    if(String(d.terca||'')!==terca)return;
+    var j=janela(ts);
+    if(j.estado!=='aberto'||j.terca!==terca)return;
+    var v=nomeValido(d.nome);if(!v.ok)return;
+    var hash=hashValido(d.telefoneHash)?d.telefoneHash:'';
+    var chaveEfetiva=hash||hashPorAparelho[id]||'';
+    var chave=chaveEfetiva?('tel:'+chaveEfetiva):('ap:'+id);
+    var item={id:id,nome:v.nome,terca:terca,ts:ts,telefoneHash:hash};
+    if(!porChave[chave]){porChave[chave]=item;ordem.push(chave);}
+    else if(ts>=porChave[chave].ts)porChave[chave]=item;
+  });
+  return ordem.map(function(c){return porChave[c];})
+    .sort(function(a,b){return a.ts-b.ts;});
+}
+function participantes(terca){
+  var t=terca||janela().terca;
+  var lista=Object.keys(inscricoes).map(function(id){return inscricoes[id];});
+  return dedupeInscricoes(lista,t).map(function(p){
+    return{id:p.id,nome:p.nome};});
+}
+function contarVagas(lista,terca){
+  if(Array.isArray(lista))return dedupeInscricoes(lista,terca).length;
+  return participantes(terca).length;
+}
+function cadastroInfo(nowMs,meuHash){
+  var j=janela(nowMs);
+  var lista=Object.keys(inscricoes).map(function(id){return inscricoes[id];});
+  var dedup=dedupeInscricoes(lista,j.terca);
+  var meu=aparelhoId(),ja=false;
+  dedup.forEach(function(p){
+    if(p.id===meu)ja=true;
+    if(meuHash&&p.telefoneHash===meuHash)ja=true;
+  });
+  var minha=inscricaoLocal();
+  if(minha&&minha.terca===j.terca)ja=true;
+  var vagas=dedup.length;
+  if(ja&&vagas===0)vagas=1; /* meu cadastro ainda não voltou do canal */
+  return{janela:j,vagas:vagas,limite:ROLETA_LIMITE_CADASTROS,
+    jaCadastrado:ja,
+    esgotado:j.estado==='aberto'&&!ja&&vagas>=ROLETA_LIMITE_CADASTROS,
+    textoVagas:vagas+' de '+ROLETA_LIMITE_CADASTROS+' vagas preenchidas'};
+}
+
+/* --- telefone protegido: hash para dedupe + cifrado p/ o Rei --- */
+function utf8(texto){
+  if(typeof TextEncoder!=='undefined')return new TextEncoder().encode(texto);
+  var s=unescape(encodeURIComponent(texto)),out=new Uint8Array(s.length);
+  for(var i=0;i<s.length;i++)out[i]=s.charCodeAt(i)&255;
+  return out;
+}
+function base64url(bytes){
+  var bin='',i;
+  for(i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function subtleCrypto(){
+  if(typeof crypto!=='undefined'&&crypto&&crypto.subtle)return crypto.subtle;
+  return null;
+}
+function telefoneHash(terca,telefone){
+  var sub=subtleCrypto();
+  if(!sub)return Promise.reject(new Error('sem crypto'));
+  var digitos=telefoneDigitos(telefone);
+  return sub.digest('SHA-256',
+    utf8('rei-do-apk-roleta-telefone-v1|'+terca+'|'+digitos))
+    .then(function(buf){
+      var b=new Uint8Array(buf),hex='';
+      for(var i=0;i<b.length;i++)hex+=('0'+b[i].toString(16)).slice(-2);
+      return hex;
+    });
+}
+/* ECDH P-256 efêmero + HKDF SHA-256 (salt fixo do protocolo,
+   info terca|aparelho) -> AES-GCM 256, iv aleatório de 12 bytes,
+   additionalData terca|aparelho, texto claro = dígitos com DDD.
+   chavePublica só é trocada nos testes (chave de teste). */
+function cifrarTelefone(terca,aparelho,telefone,chavePublica){
+  var sub=subtleCrypto();
+  if(!sub)return Promise.reject(new Error('sem crypto'));
+  var digitos=telefoneDigitos(telefone);
+  var pub=chavePublica||CHAVE_PUBLICA_REI;
+  var efemera=null,epk=null;
+  return sub.generateKey({name:'ECDH',namedCurve:'P-256'},true,
+      ['deriveBits'])
+    .then(function(par){
+      efemera=par;
+      return sub.exportKey('jwk',par.publicKey);
+    })
+    .then(function(jwk){
+      epk={x:jwk.x,y:jwk.y};
+      return sub.importKey('jwk',
+        {kty:'EC',crv:'P-256',x:pub.x,y:pub.y},
+        {name:'ECDH',namedCurve:'P-256'},false,[]);
+    })
+    .then(function(chaveRei){
+      return sub.deriveBits({name:'ECDH',public:chaveRei},
+        efemera.privateKey,256);
+    })
+    .then(function(segredo){
+      return sub.importKey('raw',segredo,'HKDF',false,['deriveKey']);
+    })
+    .then(function(hkdf){
+      return sub.deriveKey(
+        {name:'HKDF',hash:'SHA-256',
+         salt:utf8('rei-do-apk-roleta-telefone-v1'),
+         info:utf8(terca+'|'+aparelho)},
+        hkdf,{name:'AES-GCM',length:256},false,['encrypt']);
+    })
+    .then(function(chaveAes){
+      var iv=new Uint8Array(12);
+      crypto.getRandomValues(iv);
+      return sub.encrypt(
+        {name:'AES-GCM',iv:iv,additionalData:utf8(terca+'|'+aparelho)},
+        chaveAes,utf8(digitos))
+        .then(function(cifrado){
+          return{v:1,epk:epk,iv:base64url(iv),
+            data:base64url(new Uint8Array(cifrado))};
+        });
+    });
+}
+/* payload do protocolo: telefone em claro nunca entra */
+function montarPayload(opcoes){
+  var o=opcoes||{};
+  var nome=nomeValido(o.nome);
+  if(!nome.ok)return Promise.reject(new Error(nome.motivo));
+  var tel=validarTelefone(o.telefone);
+  if(!tel.ok)return Promise.reject(new Error(tel.motivo));
+  var aparelho=String(o.aparelho||aparelhoId());
+  var terca=String(o.terca||janela(o.ts).terca);
+  var ts=(typeof o.ts==='number'&&isFinite(o.ts))?o.ts:Date.now();
+  return Promise.all([
+    telefoneHash(terca,tel.digitos),
+    cifrarTelefone(terca,aparelho,tel.digitos,o.chavePublica)
+  ]).then(function(partes){
+    return{v:1,nome:nome.nome,aparelho:aparelho,terca:terca,ts:ts,
+      origem:'link',telefoneHash:partes[0],telefoneCifrado:partes[1]};
+  });
+}
+
+/* --- MQTT mínimo (mesmo cliente da roleta.html) --- */
+function mqttUtf8(str){
+  var bytes=[],encoded=unescape(encodeURIComponent(String(str)));
+  for(var i=0;i<encoded.length;i++)bytes.push(encoded.charCodeAt(i)&255);
+  return bytes;
+}
+function mqttField(str){
+  var b=mqttUtf8(str);
+  return [(b.length>>8)&255,b.length&255].concat(b);
+}
+function mqttPacket(type,body){
+  var out=[type],len=body.length;
+  do{var digit=len%128;len=Math.floor(len/128);if(len>0)digit|=128;
+    out.push(digit);}while(len>0);
+  return new Uint8Array(out.concat(body));
+}
+function mqttConnectPacket(clientId){
+  var body=mqttField('MQTT').concat([4,0x02,0,60]);
+  body=body.concat(mqttField(clientId));
+  return mqttPacket(0x10,body);
+}
+function mqttSubscribePacket(topic,packetId){
+  return mqttPacket(0x82,[(packetId>>8)&255,packetId&255]
+    .concat(mqttField(topic)).concat([0]));
+}
+function mqttPublishPacket(topic,payloadText,retain){
+  return mqttPacket(retain?0x31:0x30,
+    mqttField(topic).concat(mqttUtf8(payloadText)));
+}
+function mqttParsePackets(buffer){
+  var packets=[],offset=0;
+  while(offset+2<=buffer.length){
+    var type=buffer[offset],pos=offset+1,mult=1,remaining=0,digit;
+    do{
+      if(pos>=buffer.length)return{packets:packets,rest:buffer.slice(offset)};
+      digit=buffer[pos++];remaining+=(digit&127)*mult;mult*=128;
+    }while(digit&128);
+    if(pos+remaining>buffer.length)break;
+    packets.push({type:type,body:buffer.slice(pos,pos+remaining)});
+    offset=pos+remaining;
+  }
+  return{packets:packets,rest:buffer.slice(offset)};
+}
+function mqttDecodePublish(body,type){
+  if(body.length<2)return null;
+  var topicLen=(body[0]<<8)|body[1];
+  if(body.length<2+topicLen)return null;
+  var qos=(typeof type==='number')?((type>>1)&3):0;
+  var pos=2+topicLen;
+  if(qos>0)pos+=2;
+  if(body.length<pos)return null;
+  function decode(bytes){
+    var s='';for(var i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);
+    try{return decodeURIComponent(escape(s));}catch(e){return s;}
+  }
+  return{topic:decode(body.slice(2,2+topicLen)),
+    payload:decode(body.slice(pos))};
+}
+var ws=null,mqttConectado=false,rxBuffer=null,reconectarTimer=null;
+var esperasMqtt=[];
+function publicar(topic,payloadText,retain){
+  if(!ws||!mqttConectado)return false;
+  try{ws.send(mqttPublishPacket(topic,payloadText,!!retain));return true;}
+  catch(e){return false;}
+}
+function conectar(){
+  if(ws&&(mqttConectado||ws.readyState===0))return;
+  if(typeof WebSocket==='undefined')return;
+  try{ws=new WebSocket(CHAT_BROKER_URL,'mqtt');}
+  catch(e){agendarReconectar();return;}
+  rxBuffer=new Uint8Array(0);
+  try{ws.binaryType='arraybuffer';}catch(e){}
+  ws.onopen=function(){
+    try{ws.send(mqttConnectPacket(aparelhoId()+'-cadastro-pagina'));}
+    catch(e){}
+  };
+  ws.onmessage=function(ev){
+    var chunk=new Uint8Array(ev.data);
+    var merged=new Uint8Array(rxBuffer.length+chunk.length);
+    merged.set(rxBuffer);merged.set(chunk,rxBuffer.length);
+    var parsed=mqttParsePackets(merged);
+    rxBuffer=parsed.rest;
+    parsed.packets.forEach(function(pkt){
+      var kind=pkt.type&0xf0;
+      if(kind===0x20){
+        mqttConectado=true;
+        try{ws.send(mqttSubscribePacket(ROLETA_TOPIC+'+',1));}catch(e){}
+        publicarPendente();
+        esperasMqtt.splice(0).forEach(function(fn){fn(true);});
+        render();
+      }else if(kind===0x30){
+        var pub=mqttDecodePublish(pkt.body,pkt.type);
+        if(pub&&pub.topic.indexOf(ROLETA_TOPIC)===0){
+          try{
+            var data=JSON.parse(pub.payload);
+            if(data&&typeof data==='object'){
+              if(!data.aparelho)
+                data.aparelho=pub.topic.slice(ROLETA_TOPIC.length)
+                  .split('/')[0];
+              registrarInscricao(data);
+            }
+          }catch(e){}
+        }
+      }
+    });
+  };
+  ws.onclose=function(){
+    mqttConectado=false;ws=null;agendarReconectar();
+  };
+  ws.onerror=function(){try{ws.close();}catch(e){}};
+}
+function agendarReconectar(){
+  if(reconectarTimer)return;
+  reconectarTimer=setTimeout(function(){
+    reconectarTimer=null;conectar();},4000);
+}
+function esperarMqtt(ms){
+  if(mqttConectado)return Promise.resolve(true);
+  conectar();
+  return new Promise(function(resolve){
+    var pronto=false;
+    esperasMqtt.push(function(ok){
+      if(!pronto){pronto=true;resolve(ok);}});
+    setTimeout(function(){
+      if(!pronto){pronto=true;resolve(mqttConectado);}},ms||5000);
+  });
+}
+
+/* --- reserva HTTPS: histórico (vagas) + envio (coletor) --- */
+function historicoHttps(){
+  if(typeof fetch!=='function')return Promise.resolve([]);
+  return fetch('https://ps.pndsn.com/v2/history/sub-key/demo/channel/'+
+      ROLETA_INSCRICOES_CANAL_HTTPS+'?count=100',
+      {cache:'no-store',credentials:'omit'})
+    .then(function(r){return r&&r.ok?r.json():null;})
+    .then(function(dados){
+      var msgs=(dados&&dados[0])||[],out=[];
+      msgs.forEach(function(m){
+        if(typeof m==='string'){try{m=JSON.parse(m);}catch(e){m=null;}}
+        if(m&&typeof m==='object')out.push(m);
+      });
+      return out;
+    }).catch(function(){return[];});
+}
+function buscarInscricoesHttps(){
+  return historicoHttps().then(function(msgs){
+    msgs.forEach(function(m){registrarInscricao(m);});
+    render();
+    return msgs.length;
+  });
+}
+function enviarHttps(payload){
+  if(typeof fetch!=='function')return Promise.resolve(false);
+  return fetch(ROLETA_CANAL_HTTPS+
+      encodeURIComponent(JSON.stringify(payload)),
+      {cache:'no-store',credentials:'omit',keepalive:true})
+    .then(function(r){return !!(r&&r.ok);})
+    .catch(function(){return false;});
+}
+function payloadPendente(){
+  try{
+    var p=JSON.parse(localStorage.getItem(ROLETA_PENDENTE_KEY)||'null');
+    if(p&&p.nome&&p.aparelho)return p;
+  }catch(e){}
+  return null;
+}
+function publicarPendente(){
+  var payload=payloadPendente();
+  if(!payload)return false;
+  if(janela(Number(payload.ts)||0).estado!=='aberto'){
+    try{localStorage.removeItem(ROLETA_PENDENTE_KEY);}catch(e){}
+    return false;
+  }
+  registrarInscricao(payload);
+  var mqttOk=publicar(ROLETA_TOPIC+payload.aparelho,
+    JSON.stringify(payload),true);
+  enviarHttps(payload).then(function(ok){
+    if(ok)try{localStorage.removeItem(ROLETA_PENDENTE_KEY);}catch(e){}
+  });
+  return mqttOk;
+}
+
+/* --- mensagem/prêmio do roleta.json (padrão embutido) --- */
+var mensagemAtual=MENSAGEM_PADRAO,premioAtual='';
+function renderMensagem(){
+  var el=$('mensagem-roleta');
+  if(el)el.textContent=mensagemAtual;
+  var pr=$('premio-roleta');
+  if(pr&&premioAtual)pr.textContent=premioAtual;
+}
+function carregarRoletaJson(){
+  var tenta=function(i){
+    if(i>=ROLETA_JSON_URLS.length||typeof fetch!=='function')return;
+    fetch(ROLETA_JSON_URLS[i]+'?t='+Date.now(),
+      {cache:'no-store',credentials:'omit'})
+      .then(function(r){if(!r.ok)throw new Error('sem');return r.json();})
+      .then(function(info){
+        var mensagem=String((info&&(info.mensagem||
+          info.mensagemDivulgacao||info.divulgacao))||'')
+          .trim().slice(0,2000);
+        if(mensagem)mensagemAtual=mensagem;
+        var premio=String((info&&info.premio)||'').trim().slice(0,140);
+        if(premio)premioAtual=premio;
+        renderMensagem();
+      }).catch(function(){tenta(i+1);});
+  };
+  tenta(0);
+}
+
+/* --- tela --- */
+var enviando=false,ultimoPayload=null,cadastroConfirmado=false;
+function mostrarAviso(texto,erro){
+  var aviso=$('aviso');
+  if(!aviso)return;
+  aviso.textContent=texto||'';
+  aviso.classList.toggle('erro',!!erro);
+}
+function render(){
+  var info=cadastroInfo(),j=info.janela;
+  var vagasEl=$('vagas'),status=$('status'),form=$('form-cadastro');
+  var btnLive=$('btn-live'),btn=$('btn-participar');
+  if(vagasEl){
+    vagasEl.textContent='🎟️ '+info.textoVagas;
+    vagasEl.classList.toggle('esgotado',info.esgotado);
+    vagasEl.classList.toggle('hidden',j.estado!=='aberto');
+  }
+  if(btnLive)btnLive.classList.toggle('hidden',
+    !(j.estado==='live'||info.esgotado));
+  if(form)form.classList.toggle('hidden',
+    j.estado!=='aberto'||(info.esgotado&&!info.jaCadastrado)||
+    cadastroConfirmado);
+  var minha=inscricaoLocal();
+  var jaHoje=!!(minha&&minha.terca===j.terca&&j.estado!=='fechado');
+  if(status){
+    if(j.estado==='aberto'){
+      status.textContent=info.esgotado
+        ?ROLETA_ESGOTADO_TEXTO
+        :(jaHoje
+          ?('✅ Você já está na lista desta terça, '+minha.nome+
+            '. Pode corrigir o nome até às 19h, sem perder a vaga.')
+          :'🟢 Cadastro aberto agora! Coloque seu nome e telefone até às 19h. O sorteio é hoje às 19h na live.');
+    }else if(j.estado==='live'){
+      status.textContent=(jaHoje
+        ?('🍀 Boa sorte, '+minha.nome+'! '):'')+
+        'O cadastro de hoje fechou às 19h e o sorteio já começou na live. Toque abaixo para assistir.';
+    }else{
+      status.textContent=j.hojeTerca
+        ?'⏰ Hoje é terça! O cadastro abre às 16h (horário de Brasília) e o sorteio é às 19h na live. Volte aqui às 16h para garantir sua vaga.'
+        :('⏰ Cadastro fechado agora. Abre na '+j.tercaTexto+
+          ', às 16h (horário de Brasília), e o sorteio é às 19h na live.');
+    }
+  }
+  if(btn&&!enviando)
+    btn.textContent=jaHoje?'✏️ Corrigir meu cadastro':'🎡 Quero participar';
+  return info;
+}
+function mostrarConfirmacao(nome){
+  cadastroConfirmado=true;
+  var conf=$('confirmacao'),texto=$('confirmacao-texto');
+  if(texto)texto.textContent='✅ Cadastro feito, '+nome+
+    '! Você está na Roleta da Sorte. Live hoje às 19h';
+  if(conf)conf.classList.remove('hidden');
+  var tentar=$('btn-tentar-de-novo');
+  if(tentar)tentar.classList.add('hidden');
+  mostrarAviso('');
+  render();
+  try{conf.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
+}
+function enviarPayload(payload){
+  ultimoPayload=payload;
+  registrarInscricao(payload);
+  try{localStorage.setItem(ROLETA_PENDENTE_KEY,
+    JSON.stringify(payload));}catch(e){}
+  var mqttOk=publicar(ROLETA_TOPIC+payload.aparelho,
+    JSON.stringify(payload),true);
+  return enviarHttps(payload).then(function(httpsOk){
+    if(mqttOk||httpsOk){
+      if(httpsOk)
+        try{localStorage.removeItem(ROLETA_PENDENTE_KEY);}catch(e){}
+      return true;
+    }
+    /* sem MQTT conectado ainda: espera um pouco e tenta de novo */
+    return esperarMqtt(5000).then(function(){
+      var ok2=publicar(ROLETA_TOPIC+payload.aparelho,
+        JSON.stringify(payload),true);
+      if(ok2)return true;
+      return enviarHttps(payload).then(function(ok3){
+        if(ok3)
+          try{localStorage.removeItem(ROLETA_PENDENTE_KEY);}catch(e){}
+        return ok3;
+      });
+    });
+  });
+}
+function concluirEnvio(payload,ok){
+  enviando=false;
+  var btn=$('btn-participar');
+  if(btn)btn.removeAttribute('disabled');
+  if(ok){
+    try{localStorage.setItem(ROLETA_INSCRICAO_KEY,JSON.stringify(
+      {nome:payload.nome,terca:payload.terca,ts:payload.ts,
+       origem:'link',telefoneHash:payload.telefoneHash}));}catch(e){}
+    mostrarConfirmacao(payload.nome);
+    buscarInscricoesHttps();
+  }else{
+    mostrarAviso('😕 Não consegui enviar agora. Confira sua internet '+
+      'e toque em Tentar de novo — seu nome e telefone continuam '+
+      'preenchidos aqui.',true);
+    var tentar=$('btn-tentar-de-novo');
+    if(tentar)tentar.classList.remove('hidden');
+    render();
+  }
+}
+function enviarCadastro(ev){
+  if(ev&&ev.preventDefault)ev.preventDefault();
+  if(enviando)return false;
+  var j=janela();
+  if(j.estado!=='aberto'){
+    mostrarAviso('Cadastro fechado agora: só terça das 16h às 19h, '+
+      'horário de Brasília.',true);
+    render();
+    return false;
+  }
+  var v=nomeValido($('nome')?$('nome').value:'');
+  if(!v.ok){mostrarAviso(v.motivo,true);return false;}
+  var tel=validarTelefone($('telefone')?$('telefone').value:'');
+  if(!tel.ok){mostrarAviso(tel.motivo,true);return false;}
+  if(!subtleCrypto()){
+    mostrarAviso('Este navegador não conseguiu proteger seu '+
+      'telefone. Abra o link no navegador do celular e tente de novo.',true);
+    return false;
+  }
+  enviando=true;
+  var btn=$('btn-participar');
+  if(btn){btn.setAttribute('disabled','disabled');
+    btn.textContent='🎡 Enviando seu cadastro…';}
+  mostrarAviso('');
+  var aparelho=aparelhoId(),ts=Date.now();
+  /* o hash decide a vaga: mesmo telefone já conhecido corrige o
+     nome sem ocupar outra vaga, mesmo com as 50 cheias */
+  telefoneHash(j.terca,tel.digitos).then(function(hash){
+    var info=cadastroInfo(ts,hash);
+    if(info.esgotado){
+      enviando=false;
+      if(btn)btn.removeAttribute('disabled');
+      mostrarAviso(ROLETA_ESGOTADO_TEXTO,true);
+      render();
+      return null;
+    }
+    return montarPayload({nome:v.nome,telefone:tel.digitos,
+      aparelho:aparelho,terca:j.terca,ts:ts});
+  }).then(function(payload){
+    if(!payload)return;
+    return enviarPayload(payload).then(function(ok){
+      concluirEnvio(payload,ok);});
+  }).catch(function(){
+    enviando=false;
+    if(btn)btn.removeAttribute('disabled');
+    mostrarAviso('😕 Algo deu errado ao preparar seu cadastro. '+
+      'Toque em Quero participar de novo — está tudo preenchido.',true);
+    render();
+  });
+  return true;
+}
+
+/* --- início --- */
+function iniciar(){
+  renderMensagem();
+  var minha=inscricaoLocal(),j=janela();
+  if(minha&&minha.terca===j.terca&&$('nome')&&!$('nome').value)
+    $('nome').value=minha.nome;
+  render();
+  conectar();
+  buscarInscricoesHttps();
+  carregarRoletaJson();
+  publicarPendente();
+  setInterval(function(){
+    try{if(ws&&mqttConectado)ws.send(mqttPacket(0xc0,[]));}catch(e){}
+    if(janela().estado==='aberto')buscarInscricoesHttps();
+    render();
+  },30000);
+}
+var formEl=$('form-cadastro');
+if(formEl&&formEl.addEventListener)
+  formEl.addEventListener('submit',enviarCadastro);
+var telEl=$('telefone');
+if(telEl&&telEl.addEventListener)
+  telEl.addEventListener('input',function(){
+    telEl.value=mascaraTelefone(telEl.value);});
+var tentarEl=$('btn-tentar-de-novo');
+if(tentarEl&&tentarEl.addEventListener)
+  tentarEl.addEventListener('click',function(){
+    if(enviando||!ultimoPayload)return;
+    enviando=true;
+    tentarEl.classList.add('hidden');
+    mostrarAviso('🎡 Tentando de novo…');
+    enviarPayload(ultimoPayload).then(function(ok){
+      concluirEnvio(ultimoPayload,ok);});
+  });
+iniciar();
+
+/* funções puras expostas para teste (sem rede) */
+var apiTeste={
+  janela:janela,brasiliaParts:brasiliaParts,
+  validarTelefone:validarTelefone,mascara:mascaraTelefone,
+  mascaraTelefone:mascaraTelefone,telefoneDigitos:telefoneDigitos,
+  nomeValido:nomeValido,telefoneHash:telefoneHash,
+  cifrarTelefone:cifrarTelefone,montarPayload:montarPayload,
+  dedupe:dedupeInscricoes,dedupeInscricoes:dedupeInscricoes,
+  vagas:contarVagas,contarVagas:contarVagas,
+  cadastroInfo:cadastroInfo,registrarInscricao:registrarInscricao,
+  participantes:participantes,aparelhoId:aparelhoId,
+  CHAVE_PUBLICA_REI:CHAVE_PUBLICA_REI,
+  MENSAGEM_PADRAO:MENSAGEM_PADRAO,
+  ROLETA_LIMITE_CADASTROS:ROLETA_LIMITE_CADASTROS,
+  ROLETA_ESGOTADO_TEXTO:ROLETA_ESGOTADO_TEXTO,
+  _inscricoes:function(){return inscricoes;},
+  _reset:function(){inscricoes={};cadastroConfirmado=false;
+    ultimoPayload=null;render();}
+};
+if(typeof window!=='undefined')window.__cadastroTeste=apiTeste;
+if(typeof module!=='undefined'&&module.exports)module.exports=apiTeste;
+</script>
+</body>
+</html>
