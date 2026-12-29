@@ -136,7 +136,7 @@ input{width:100%;min-height:54px;padding:12px 14px;border-radius:14px;
     <!-- 9.3: só aparece se o navegador barrar o som; um toque libera -->
     <button type="button" id="btn-ouvir" class="hidden">🔊 Toque para ouvir a voz do Rei</button>
     <p id="audio-status">🔊 A voz do Rei toca aqui durante a live</p>
-    <p id="audio-diag" role="status">🎤 Voz do Rei chegando: 0 pedaço(s) recebido(s) · 0 tocado(s)</p>
+    <p id="audio-diag" role="status">🎤 Voz do Rei chegando: 0 pedaço(s) recebido(s) · 0 tocado(s) · 0 falhou(aram) ao tocar · 0 descartado(s)</p>
     <p class="teste-dica">🧪 Teste de voz: no Aviso do Rei, deixe no modo teste e ative o microfone — a voz toca aqui para ouvir de volta, sem misturar com a live de verdade.</p>
     <button type="button" id="btn-som-roleta" aria-pressed="true" aria-label="Som da roleta ligado. Toque para desligar">🔊 Som da roleta</button>
   </section>
@@ -362,7 +362,28 @@ function verificarAssinatura(sig,canon){
 }
 function rlTexto(v,max){return typeof v==='string'?v.slice(0,max||200):null;}
 function rlNumero(v){var n=Number(v);return isFinite(n)?n:null;}
-function rlBool(v){return v===true||v===1?true:(v===false||v===0?false:null);}
+function rlBool(v){
+  if(v===true||v===1||v==='true'||v==='1')return true;
+  if(v===false||v===0||v==='false'||v==='0')return false;
+  return null;
+}
+function rlTextoExato(v,max){
+  return (typeof v==='string'&&v.length>0&&v.length<=(max||200))?v:null;
+}
+function audioMimePlay(mime){
+  var m=String(mime||'').toLowerCase().replace(/\s+/g,'').replace(/"/g,'');
+  return m.replace('audio/x-wav','audio/wav')
+    .replace('audio/wave','audio/wav')
+    .replace('audio/x-m4a','audio/mp4').replace('audio/m4a','audio/mp4');
+}
+function audioDataPlay(data){
+  var d=String(data||'');
+  var prefixo=d.match(/^data:audio\/[A-Za-z0-9.+-]+(?:;[^,]*)?;base64,/i);
+  if(prefixo)d=d.slice(prefixo[0].length);
+  d=d.replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/');
+  while(d.length%4)d+='=';
+  return d;
+}
 function rlPessoa(v){
   if(!v||typeof v!=='object'||Array.isArray(v))return null;
   var id=rlTexto(v.id,100),nome=rlTexto(v.nome,60);
@@ -431,22 +452,37 @@ function normalizarEstado(d,now){
     teste:teste,aoVivo:aoVivo,premios:premios,participantes:participantes,
     ganhadores:ganhadores,giro:giro,micAtivo:micAtivo,sig:String(d.sig)};
 }
-function normalizarAudio(d,now){
+function normalizarAudioDetalhado(d,now){
   now=now||Date.now();
-  if(!d||typeof d!=='object'||Array.isArray(d))return null;
-  if(Number(d.v)!==1||d.kind!=='roleta-live-audio')return null;
-  var id=rlTexto(d.id,100),sessao=rlTexto(d.sessao,40),teste=rlBool(d.teste);
-  var seq=rlNumero(d.seq),ts=rlNumero(d.ts),mime=rlTexto(d.mime,60);
+  function fora(motivo){return{pedaco:null,motivo:motivo};}
+  if(!d||typeof d!=='object'||Array.isArray(d))
+    return fora('pedaço malformado');
+  if(Number(d.v)!==1||d.kind!=='roleta-live-audio')
+    return fora('pedaço de outro tipo/versão');
+  var id=rlTextoExato(d.id,200),sessao=rlTextoExato(d.sessao,100);
+  var teste=rlBool(d.teste);
+  var seq=rlNumero(d.seq),ts=rlNumero(d.ts),mime=rlTextoExato(d.mime,160);
   var data=typeof d.data==='string'?d.data:null;
   if(!id||!sessao||teste===null||seq===null||Math.floor(seq)!==seq||seq<0||
-     ts===null||!mime||
-     !/^audio\/[A-Za-z0-9.+-]+(;codecs=[A-Za-z0-9.,_-]+)?$/.test(mime)||
-     !data)return null;
-  if(data.length>600000||!/^[A-Za-z0-9+/=]+$/.test(data))return null;
-  if(now-ts>30000||ts-now>60000)return null;
-  if(!d.sig||String(d.sig).length<40)return null;
-  return{v:1,kind:'roleta-live-audio',id:id,sessao:sessao,teste:teste,
-    seq:seq,ts:ts,mime:mime,data:data,sig:String(d.sig)};
+     ts===null||!mime||!data)
+    return fora('pedaço com campo faltando');
+  if(!/^audio\/[A-Za-z0-9.+-]+(\s*;\s*[A-Za-z0-9_-]+\s*=\s*"?[A-Za-z0-9.,+_-]+"?)*$/i
+      .test(mime))
+    return fora('formato de áudio não aceito ('+mime.slice(0,40)+')');
+  if(data.length>900000)return fora('pedaço grande demais');
+  var dataPlay=audioDataPlay(data);
+  if(!dataPlay||!/^[A-Za-z0-9+/]+={0,2}$/.test(dataPlay))
+    return fora('áudio do pedaço ilegível');
+  if(now-ts>120000)return fora('pedaço velho demais para tocar ao vivo');
+  if(ts-now>5*60*1000)return fora('relógio do pedaço adiantado demais');
+  if(!d.sig||String(d.sig).length<40)return fora('pedaço sem assinatura');
+  return{pedaco:{v:1,kind:'roleta-live-audio',id:id,sessao:sessao,
+    teste:teste,seq:seq,ts:ts,mime:mime,data:data,
+    mimePlay:audioMimePlay(mime),dataPlay:dataPlay,
+    sig:String(d.sig)},motivo:''};
+}
+function normalizarAudio(d,now){
+  return normalizarAudioDetalhado(d,now).pedaco;
 }
 /* --- estado da página --- */
 var premioForaLive='🏆 Prêmio de streaming toda terça na live';
@@ -898,7 +934,7 @@ function handleEstado(data,now){
     estado=novo;
     if(micAtivoAgora(estado)&&!micEstavaAtivo){
       micAtivoDesde=Date.now();
-      audioUltimoSeq=-1;audioUltimoTs=0;
+      audioUltimoSeq=-1;audioUltimoTs=0;audioTocouEm=0;
     }
     if(!micAtivoAgora(estado))micAtivoDesde=0;
     /* 9.3: mic desligado/live encerrada para a voz; mic ligando
@@ -906,7 +942,8 @@ function handleEstado(data,now){
     if(!estado.aoVivo||micDesligado(estado))pararAudio();
     else if(micAtivoAgora(estado)&&!micEstavaAtivo){
       entradaEm=Date.now();
-      audioFila=audioFila.filter(function(p){return p.ts>=entradaEm-3000;});
+      audioDescartarAntesDe(entradaEm-10000,
+        'pedaço de antes de entrar na live');
       buscarAudioHttps();
     }
     if(estado.giro)animarGiro();
@@ -922,6 +959,56 @@ function handleEstado(data,now){
 var audioFila=[],audioVistos={},audioAtual=null,audioBloqueado=false;
 var audioSessao='',audioUltimoSeq=-1,audioUltimoEm=0,audioHooks=null;
 var audioRecebidos=0,audioTocados=0,audioUltimoTs=0,micAtivoDesde=0;
+/* 10.2: diagnóstico honesto igual ao aplicativo */
+var audioFalhas=0,audioDescartados=0,audioUltimoDescarte='';
+var audioUltimoErroEm=0,audioTocouEm=0,audioDescartesVistos={};
+function audioRegistrarDescarte(motivo,chave){
+  if(chave){
+    if(audioDescartesVistos[chave])return false;
+    audioDescartesVistos[chave]=true;
+    var chaves=Object.keys(audioDescartesVistos);
+    if(chaves.length>240)chaves.slice(0,chaves.length-200)
+      .forEach(function(k){delete audioDescartesVistos[k];});
+  }
+  audioDescartados++;
+  audioUltimoDescarte=String(motivo||'motivo não dito');
+  atualizarAudioStatus();
+  return true;
+}
+function audioRegistrarFalha(motivo){
+  audioFalhas++;audioUltimoErroEm=Date.now();
+  audioUltimoDescarte=String(motivo||'não conseguiu tocar');
+  atualizarAudioStatus();
+  return true;
+}
+function audioFalandoAgora(agora){
+  agora=(typeof agora==='number'&&isFinite(agora))?agora:Date.now();
+  return !!((audioAtual&&audioAtual.tocando)||
+    (audioTocouEm&&agora-audioTocouEm<10000));
+}
+function audioDiagTexto(){
+  var texto='🎤 Voz do Rei chegando: '+audioRecebidos+
+    ' pedaço(s) recebido(s) · '+audioTocados+' tocado(s)'+
+    ' · '+audioFalhas+' falhou(aram) ao tocar'+
+    ' · '+audioDescartados+' descartado(s)';
+  if(audioUltimoDescarte)texto+=' · último motivo: '+audioUltimoDescarte;
+  if(erroHttpsEm&&Date.now()-erroHttpsEm<60000)
+    texto+=' · reserva HTTPS sem resposta agora';
+  if(!mqttConectado)texto+=' · sem conexão ao vivo agora';
+  return texto;
+}
+function audioDescartarAntesDe(corte,motivo){
+  var fora=[];
+  audioFila=audioFila.filter(function(p){
+    if(p.chegouAoVivo||p.ts>=corte)return true;
+    fora.push(p);return false;
+  });
+  fora.forEach(function(p){
+    audioRegistrarDescarte(motivo||'pedaço de antes de entrar na live',
+      p.id+'/'+p.seq+'/'+p.ts);
+  });
+  return fora.length;
+}
 /* 9.3: tenta ouvir sozinho do ponto atual (inclusive entrando no
    meio da live); se o navegador barrar, aparece o botão grande de
    um toque só e depois toca sozinho. */
@@ -937,7 +1024,10 @@ function micDesligado(e,sessao){
   if(sessao&&e.sessao&&e.sessao!==sessao)return false;
   return !micAtivoAgora(e);
 }
-function pararAudio(manterBloqueio){
+function pararAudio(manterBloqueio,motivoDescarte){
+  if(motivoDescarte)audioFila.forEach(function(p){
+    audioRegistrarDescarte(motivoDescarte,p.id+'/'+p.seq+'/'+p.ts);
+  });
   if(audioAtual){
     if(audioAtual.timer)clearTimeout(audioAtual.timer);
     if(audioAtual.audio&&audioAtual.audio.pause)
@@ -951,40 +1041,50 @@ function pararAudio(manterBloqueio){
   atualizarAudioStatus();
   return true;
 }
-function atualizarAudioStatus(){
+function atualizarAudioStatus(agora){
+  agora=(typeof agora==='number'&&isFinite(agora))?agora:Date.now();
   var el=$('audio-status'),btn=$('btn-ouvir');
   var desligado=micDesligado(estado);
   if(desligado&&(audioAtual||audioFila.length))pararAudio();
-  var falando=micAtivoAgora(estado)||!!audioAtual||
-    (audioUltimoEm&&Date.now()-audioUltimoEm<10000);
+  /* 10.2: "falando" só tocando/tocado há ~10s */
+  var falando=audioFalandoAgora(agora);
   el.textContent=audioBloqueado
     ?'🔊 Toque no botão para ouvir a voz do Rei'
-    :(falando?'🎤 Rei falando ao vivo':'🔊 Voz do Rei ao vivo aqui');
+    :(falando?'🎤 Rei falando ao vivo'
+      :(micAtivoAgora(estado)
+        ?'🎤 Microfone ativado — aguardando a voz chegar'
+        :'🔊 Voz do Rei ao vivo aqui'));
   el.classList.toggle('hidden',desligado);
   var diag=$('audio-diag');
-  var semVoz=!!(micAtivoAgora(estado)&&!audioBloqueado&&
-    Date.now()-Math.max(micAtivoDesde||0,audioUltimoEm||0)>6000);
+  var semVoz=!!(micAtivoAgora(estado)&&!audioBloqueado&&!falando&&
+    agora-Math.max(micAtivoDesde||0,audioUltimoEm||0)>6000);
   if(diag){
     diag.textContent=semVoz
       ?'⚠️ Microfone ativado, mas a voz não está chegando aqui. '+
        'Confira no Aviso do Rei se o microfone continua ativado e '+
        'se os pedaços de voz estão sendo enviados; aqui chegaram '+
-       audioRecebidos+' pedaço(s) e tocaram '+audioTocados+'.'
-      :'🎤 Voz do Rei chegando: '+audioRecebidos+
-       ' pedaço(s) recebido(s) · '+audioTocados+' tocado(s)';
-    diag.classList.toggle('sem-voz',semVoz);
-    diag.classList.toggle('hidden',desligado);
+       audioRecebidos+' pedaço(s) recebido(s) e tocaram '+
+       audioTocados+' tocado(s) · '+audioFalhas+
+       ' falhou(aram) ao tocar · '+audioDescartados+' descartado(s)'+
+       (audioUltimoDescarte
+         ?' · último motivo: '+audioUltimoDescarte:'')+'.'
+      :audioDiagTexto();
+    diag.classList.toggle('sem-voz',semVoz||
+      (audioFalhas>0&&agora-audioUltimoErroEm<15000));
+    diag.classList.toggle('hidden',false); /* contador sempre visível */
   }
   btn.textContent='🔊 Toque para ouvir a voz do Rei';
   btn.classList.toggle('hidden',!(audioBloqueado&&!desligado));
 }
 function audioCriar(pedaco){
   if(audioHooks&&audioHooks.create)return audioHooks.create(pedaco);
-  var src='data:'+pedaco.mime+';base64,'+pedaco.data,blobUrl='';
+  var mimePlay=pedaco.mimePlay||audioMimePlay(pedaco.mime);
+  var dataPlay=pedaco.dataPlay||audioDataPlay(pedaco.data);
+  var src='data:'+mimePlay+';base64,'+dataPlay,blobUrl='';
   try{
-    var bin=atob(pedaco.data),bytes=new Uint8Array(bin.length);
+    var bin=atob(dataPlay),bytes=new Uint8Array(bin.length);
     for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    blobUrl=URL.createObjectURL(new Blob([bytes],{type:pedaco.mime}));
+    blobUrl=URL.createObjectURL(new Blob([bytes],{type:mimePlay}));
     src=blobUrl;
   }catch(e){}
   var audio=new Audio(src);
@@ -994,10 +1094,28 @@ function audioCriar(pedaco){
 function audioPodarFila(){
   var agora=Date.now();
   audioFila=audioFila.filter(function(p){
-    return agora-p.ts<=20000&&p.ts>=entradaEm-3000;
+    var espera=agora-(p.recebidoEm||p.ts);
+    if(espera>20000&&agora-p.ts>20000){
+      audioRegistrarDescarte('pedaço ficou velho esperando na fila',
+        p.id+'/'+p.seq+'/'+p.ts);
+      return false;
+    }
+    if(!p.chegouAoVivo&&p.ts<entradaEm-10000){
+      audioRegistrarDescarte('pedaço de antes de entrar na live',
+        p.id+'/'+p.seq+'/'+p.ts);
+      return false;
+    }
+    return true;
   });
-  audioFila.sort(function(a,b){return a.seq!==b.seq?a.seq-b.seq:a.ts-b.ts;});
-  while(audioFila.length>6)audioFila.shift();
+  audioFila.sort(function(a,b){
+    return a.seq!==b.seq?a.seq-b.seq:a.ts-b.ts;
+  });
+  while(audioFila.length>6){
+    var velho=audioFila.shift();
+    audioRegistrarDescarte(
+      'fila cheia: pedaço mais velho saiu para seguir ao vivo',
+      velho.id+'/'+velho.seq+'/'+velho.ts);
+  }
 }
 function audioTocarProximo(){
   if(audioAtual||audioBloqueado||!somLiberado)return false;
@@ -1006,23 +1124,47 @@ function audioTocarProximo(){
   if(!pedaco){atualizarAudioStatus();return false;}
   var audio;
   try{audio=audioCriar(pedaco);}
-  catch(e){return audioTocarProximo();}
-  audioAtual={pedaco:pedaco,audio:audio,timer:null};
+  catch(e){
+    audioRegistrarFalha('não conseguiu preparar o pedaço para tocar');
+    return audioTocarProximo();
+  }
+  audioAtual={pedaco:pedaco,audio:audio,timer:null,tocando:false,
+    contouTocado:false,contouFalha:false};
+  var atual=audioAtual;
   somRoletaAtualizarVolume(); /* 9.4: voz tocando, roleta abaixa */
   audioUltimoSeq=Math.max(audioUltimoSeq,pedaco.seq);
   try{audio.muted=false;audio.volume=1;}catch(e){}
-  var terminou=function(){
+  function contarTocou(){
+    if(atual.contouTocado)return;
+    atual.contouTocado=true;atual.tocando=true;
+    somLiberado=true;audioBloqueado=false;audioTocados++;
+    audioTocouEm=Date.now();
+    atualizarAudioStatus();
+  }
+  function contarFalha(motivo){
+    if(atual.contouFalha)return;
+    atual.contouFalha=true;
+    audioRegistrarFalha(motivo);
+  }
+  var terminou=function(motivoFalha){
     if(!audioAtual||audioAtual.audio!==audio)return;
+    if(motivoFalha)contarFalha(motivoFalha);
     if(audioAtual.timer)clearTimeout(audioAtual.timer);
     audioAtual=null;
-    if(audio.__blobUrl){try{URL.revokeObjectURL(audio.__blobUrl);}catch(e){}}
-    somRoletaAtualizarVolume(); /* 9.4: voz parou, volume volta */
+    try{if(audio.pause)audio.pause();}catch(err){}
+    if(audio.__blobUrl){try{URL.revokeObjectURL(audio.__blobUrl);}catch(err){}}
+    somRoletaAtualizarVolume();
     atualizarAudioStatus();
     audioTocarProximo();
   };
-  audio.onended=terminou;
-  audio.onerror=terminou;
-  audioAtual.timer=setTimeout(terminou,7000);
+  audio.onended=function(){terminou();};
+  audio.onerror=function(){
+    terminou('pedaço recebido, mas não tocou neste aparelho');
+  };
+  try{audio.onplaying=contarTocou;}catch(e){}
+  atual.timer=setTimeout(function(){
+    terminou('pedaço travou ao tocar e foi pulado');
+  },10000);
   atualizarAudioStatus();
   var pr=null,erro=null;
   try{pr=audio.play&&audio.play();}catch(e){erro=e;}
@@ -1030,69 +1172,119 @@ function audioTocarProximo(){
     if(!audioAtual||audioAtual.audio!==audio)return;
     var nome=String((e&&e.name)||'');
     if(nome==='NotAllowedError'||nome==='SecurityError'){
-      if(audioAtual.timer)clearTimeout(audioAtual.timer);
+      if(atual.timer)clearTimeout(atual.timer);
       audioBloqueado=true;somLiberado=false;
       audioFila.unshift(pedaco);audioAtual=null;
       atualizarAudioStatus();
       return;
     }
-    terminou();
+    terminou('pedaço recebido, mas não tocou neste aparelho');
   }
   if(erro)falhou(erro);
-  else if(pr&&pr.then)pr.then(function(){
-    somLiberado=true;audioBloqueado=false;audioTocados++;
-    atualizarAudioStatus();
-  },falhou);
-  else{audioTocados++;}
+  else if(pr&&pr.then)pr.then(contarTocou,falhou);
+  else contarTocou();
   return true;
 }
 function liberarSom(){
   somLiberado=true;audioBloqueado=false;
-  /* um toque só, do ponto atual: segmento velho da espera sai */
-  audioFila=audioFila.filter(function(p){return p.ts>=Date.now()-3000;});
+  /* 10.2: a espera do toque não joga o pedaço fora; ficam os
+     mais novos (até 3), o resto conta com motivo */
+  audioFila.sort(function(a,b){
+    return a.ts!==b.ts?a.ts-b.ts:a.seq-b.seq;
+  });
+  while(audioFila.length>3){
+    var velho=audioFila.shift();
+    audioRegistrarDescarte('espera do toque: pedaço mais velho saiu',
+      velho.id+'/'+velho.seq+'/'+velho.ts);
+  }
   atualizarAudioStatus();
   return audioTocarProximo();
 }
-function handleAudio(data,now){
-  var pedaco=normalizarAudio(data,now);
-  if(!pedaco)return Promise.resolve(false);
-  var chave=pedaco.id+'/'+pedaco.seq;
+function handleAudio(data,now,origem){
+  var detalhe=normalizarAudioDetalhado(data,now);
+  var pedaco=detalhe.pedaco;
+  if(!pedaco){
+    var chaveFora=data&&data.id?String(data.id)+'/'+String(data.seq)+
+      '/'+String(data.ts):'';
+    audioRegistrarDescarte(detalhe.motivo,chaveFora);
+    return Promise.resolve(false);
+  }
+  var chave=pedaco.id+'/'+pedaco.seq+'/'+pedaco.ts;
   if(audioVistos[chave])return Promise.resolve(false);
   return verificarAssinatura(pedaco.sig,canonicoAudio(pedaco)).then(function(ok){
-    if(!ok)return false;
+    if(!ok){
+      audioRegistrarDescarte(
+        (typeof crypto==='undefined'||!crypto.subtle)
+          ?'aparelho sem verificação de assinatura'
+          :'assinatura do pedaço não conferiu',chave);
+      return false;
+    }
     if(audioVistos[chave])return false;
     audioRecebidos++;
+    if(estado&&estado.sessao===pedaco.sessao&&
+       !!estado.teste!==!!pedaco.teste){
+      audioVistos[chave]=true;
+      audioRegistrarDescarte(
+        pedaco.teste?'pedaço de teste fora da live de verdade'
+          :'pedaço da live fora do modo teste',chave);
+      return false;
+    }
     if(audioSessao&&audioSessao!==pedaco.sessao){
-      if(audioAtual&&audioAtual.audio.pause)
-        try{audioAtual.audio.pause();}catch(e){}
-      audioAtual=null;audioFila=[];audioUltimoSeq=-1;
+      pararAudio(false,'sessão nova da live');
+      audioUltimoSeq=-1;audioUltimoTs=0;
     }
     audioSessao=pedaco.sessao;
-    if(micDesligado(null,pedaco.sessao)||pedaco.ts<entradaEm-3000){
-      audioVistos[chave]=true;atualizarAudioStatus();return false;
+    if(micDesligado(null,pedaco.sessao)){
+      audioVistos[chave]=true;
+      audioRegistrarDescarte(
+        'microfone desligado no estado da live',chave);
+      return false;
     }
-    /* 9.5: contagem recomeçada (Aviso reaberto, mesma sessão):
-       pedaço novo com seq menor toca, não cala a voz */
-    if(pedaco.seq<=audioUltimoSeq&&pedaco.ts>audioUltimoTs+4000){
-      pararAudio();audioUltimoSeq=-1;
+    if(origem!=='mqtt'&&pedaco.ts<entradaEm-10000){
+      audioVistos[chave]=true;
+      audioRegistrarDescarte('pedaço de antes de entrar na live',chave);
+      return false;
+    }
+    if(pedaco.seq<=audioUltimoSeq&&pedaco.ts>audioUltimoTs+1200){
+      pararAudio(false,'contagem da voz recomeçou');
+      audioUltimoSeq=-1;audioUltimoTs=0;
     }
     if(pedaco.seq<=audioUltimoSeq){
-      audioVistos[chave]=true;atualizarAudioStatus();return false;
+      audioVistos[chave]=true;
+      audioRegistrarDescarte(
+        'pedaço atrasado, já superado pelo que tocou',chave);
+      return false;
     }
-    var jaNaFila=audioFila.some(function(p){return p.seq===pedaco.seq;})||
-      (audioAtual&&audioAtual.pedaco.seq===pedaco.seq);
-    if(jaNaFila)return false;
+    var mesmoSeq=null;
+    audioFila.forEach(function(p){
+      if(p.seq===pedaco.seq)mesmoSeq=p;
+    });
+    if(!mesmoSeq&&audioAtual&&audioAtual.pedaco.seq===pedaco.seq)
+      mesmoSeq=audioAtual.pedaco;
+    if(mesmoSeq&&pedaco.ts>mesmoSeq.ts+4000){
+      pararAudio(false,'contagem da voz recomeçou');
+      audioUltimoSeq=-1;audioUltimoTs=0;mesmoSeq=null;
+    }
+    if(mesmoSeq){
+      audioVistos[chave]=true;
+      audioRegistrarDescarte(
+        'sequência repetida já na fila/tocando',chave);
+      return false;
+    }
     audioVistos[chave]=true;
     var chaves=Object.keys(audioVistos);
     if(chaves.length>240)chaves.slice(0,chaves.length-200)
       .forEach(function(k){delete audioVistos[k];});
+    pedaco.recebidoEm=Date.now();
+    pedaco.chegouAoVivo=(origem==='mqtt');
     audioUltimoEm=Date.now();
     audioUltimoTs=Math.max(audioUltimoTs,pedaco.ts);
     audioFila.push(pedaco);
     audioPodarFila();
+    var entrou=audioFila.indexOf(pedaco)>=0;
     audioTocarProximo();
     atualizarAudioStatus();
-    return true;
+    return entrou||!!(audioAtual&&audioAtual.pedaco===pedaco);
   });
 }
 /* --- MQTT mínimo (mesmo cliente do app) --- */
@@ -1118,9 +1310,13 @@ function mqttConnectPacket(clientId,willTopic,willPayload){
   body=body.concat(mqttField(willPayload));
   return mqttPacket(0x10,body);
 }
-function mqttSubscribePacket(topic,packetId){
+function mqttSubscribePacket(topic,packetId,qos){
   return mqttPacket(0x82,[(packetId>>8)&255,packetId&255]
-    .concat(mqttField(topic)).concat([0]));
+    .concat(mqttField(topic)).concat([qos===1?1:0]));
+}
+function mqttAckPacket(qos,packetId){
+  return mqttPacket(qos===2?0x50:0x40,
+    [(packetId>>8)&255,packetId&255]);
 }
 function mqttPublishPacket(topic,payloadText,retain){
   return mqttPacket(retain?0x31:0x30,mqttField(topic).concat(mqttUtf8(payloadText)));
@@ -1139,16 +1335,24 @@ function mqttParsePackets(buffer){
   }
   return{packets:packets,rest:buffer.slice(offset)};
 }
-function mqttDecodePublish(body){
+function mqttDecodePublish(body,type){
   if(body.length<2)return null;
   var topicLen=(body[0]<<8)|body[1];
   if(body.length<2+topicLen)return null;
+  /* 10.2: QoS 1/2 traz packetId depois do tópico; pular os 2
+     bytes para o JSON do pedaço não quebrar em silêncio */
+  var qos=(typeof type==='number')?((type>>1)&3):0;
+  var pos=2+topicLen,packetId=0;
+  if(qos>0){
+    if(body.length<pos+2)return null;
+    packetId=(body[pos]<<8)|body[pos+1];pos+=2;
+  }
   function decode(bytes){
     var s='';for(var i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);
     try{return decodeURIComponent(escape(s));}catch(e){return s;}
   }
   return{topic:decode(body.slice(2,2+topicLen)),
-    payload:decode(body.slice(2+topicLen))};
+    payload:decode(body.slice(pos)),qos:qos,packetId:packetId};
 }
 var ws=null,mqttConectado=false,rxBuffer=null,reconectarTimer=null;
 function publicar(topic,payloadText,retain){
@@ -1188,7 +1392,7 @@ function conectar(){
         mqttConectado=true;
         try{
           ws.send(mqttSubscribePacket(ROLETA_LIVE_STATE_TOPIC,1));
-          ws.send(mqttSubscribePacket(ROLETA_LIVE_AUDIO_TOPIC,2));
+          ws.send(mqttSubscribePacket(ROLETA_LIVE_AUDIO_TOPIC,2,1)); /* 10.2: voz QoS 1 */
           ws.send(mqttSubscribePacket(ROLETA_LIVE_ASSISTINDO_TOPIC+'+',3));
           ws.send(mqttSubscribePacket(ROLETA_TOPIC+'+',4));
           ws.send(mqttSubscribePacket(CHAT_ROLETA_TOPIC,5));
@@ -1197,7 +1401,10 @@ function conectar(){
         publicarPendente();
         render();
       }else if(kind===0x30){
-        var pub=mqttDecodePublish(pkt.body);
+        var pub=mqttDecodePublish(pkt.body,pkt.type);
+        if(pub&&pub.qos>0&&pub.packetId){
+          try{ws.send(mqttAckPacket(pub.qos,pub.packetId));}catch(e){}
+        }
         if(pub)handlePayload(pub.topic,pub.payload);
       }
     });
@@ -1286,7 +1493,7 @@ function handlePayload(topic,payloadText){
     if(data.kind==='roleta-live-state')handleEstado(data);
     return true; /* "live começou" não precisa nesta página */
   }
-  if(topic===ROLETA_LIVE_AUDIO_TOPIC){handleAudio(data);return true;}
+  if(topic===ROLETA_LIVE_AUDIO_TOPIC){handleAudio(data,null,'mqtt');return true;}
   if(topic.indexOf(ROLETA_LIVE_ASSISTINDO_TOPIC)===0){
     var id=topic.slice(ROLETA_LIVE_ASSISTINDO_TOPIC.length).split('/')[0];
     if(!/^[A-Za-z0-9_-]{4,100}$/.test(id))return false;
@@ -1338,11 +1545,11 @@ function buscarInscricoesHttps(){
 function buscarAudioHttps(){
   return historicoHttps(ROLETA_LIVE_AUDIO_CANAL_HTTPS,30).then(function(msgs){
     msgs.sort(function(a,b){
-      return (Number(a.seq)||0)-(Number(b.seq)||0)||
-        (Number(a.ts)||0)-(Number(b.ts)||0);});
+      return (Number(a.ts)||0)-(Number(b.ts)||0)||
+        (Number(a.seq)||0)-(Number(b.seq)||0);});
     var cadeia=Promise.resolve(false);
     msgs.forEach(function(m){
-      cadeia=cadeia.then(function(){return handleAudio(m);});
+      cadeia=cadeia.then(function(){return handleAudio(m,null,'https');});
     });
     return cadeia;
   });
@@ -1477,7 +1684,10 @@ window.__roletaPagina={
   handleEstado:handleEstado,handleAudio:handleAudio,render:render,
   registrarInscricao:registrarInscricao,cadastroInfo:cadastroInfo,
   vagasConhecidas:vagasConhecidas,ROLETA_LIMITE_CADASTROS:ROLETA_LIMITE_CADASTROS,
-  liberarSom:liberarSom,
+  liberarSom:liberarSom,normalizarAudio:normalizarAudio,
+  canonicoAudio:canonicoAudio,atualizarAudioStatus:atualizarAudioStatus,
+  mqttDecodePublish:mqttDecodePublish,mqttSubscribePacket:mqttSubscribePacket,
+  mqttAckPacket:mqttAckPacket,
   somRoletaTiqueTempos:somRoletaTiqueTempos,
   somRoletaFestaNotas:somRoletaFestaNotas,
   somRoletaVolume:somRoletaVolume,
@@ -1493,6 +1703,9 @@ window.__roletaPagina={
       atual:audioAtual?audioAtual.pedaco.seq:null,
       bloqueado:audioBloqueado,somLiberado:somLiberado,
       recebidos:audioRecebidos,tocados:audioTocados,
+      falhas:audioFalhas,descartados:audioDescartados,
+      ultimoDescarte:audioUltimoDescarte,tocouEm:audioTocouEm,
+      falando:audioFalandoAgora(),
       micAtivo:micAtivoAgora(estado),entradaEm:entradaEm}};}
 };
 carregarChat();
@@ -1532,6 +1745,7 @@ setInterval(function(){
   if(roletaJanela().estado==='aberto')buscarInscricoesHttps();
 },15000);
 setInterval(buscarAudioHttps,2000);
+setInterval(atualizarAudioStatus,2000); /* 10.2: indicador honesto expira */
 setInterval(render,30000);
 </script>
 </body>

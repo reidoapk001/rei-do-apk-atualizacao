@@ -4203,7 +4203,7 @@ nav.top{
       <!-- 9.3: só aparece se o navegador/WebView barrar o som da
            voz do Rei; um toque libera e depois toca sozinho. -->
       <button type="button" id="btn-roleta-live-ouvir" class="hidden" onclick="roletaLiveDesbloquearAudio()">🔊 Toque para ouvir a voz do Rei</button>
-      <p id="roleta-live-audio-diag" role="status">🎤 Voz do Rei chegando: 0 pedaço(s) recebido(s) · 0 tocado(s)</p>
+      <p id="roleta-live-audio-diag" role="status">🎤 Voz do Rei chegando: 0 pedaço(s) recebido(s) · 0 tocado(s) · 0 falhou(aram) ao tocar · 0 descartado(s)</p>
       <p class="roleta-live-teste-dica">🧪 Teste de voz: no Aviso do Rei, deixe no modo teste e ative o microfone — a sua voz toca aqui nesta tela para você ouvir de volta, sem misturar com a live de verdade.</p>
       <div class="roleta-live-cadastro">
         <!-- 9.7: contagem das 50 vagas de terça durante o cadastro -->
@@ -4926,7 +4926,7 @@ var PLAYBACK_START_TIMEOUT_MS=30000; /* espera 30s para o caminho abrir */
 var PLAYBACK_STALL_TIMEOUT_MS=20000; /* 20s sem avançar = travado */
 var PLAYBACK_AUDIO_ONLY_LIMIT=10; /* 10s só com áudio antes de trocar */
 var playbackDebug={step:'',steps:[],stepIdx:0,token:0};
-var APP_VERSION_CODE=92,APP_VERSION_NAME='10.1';
+var APP_VERSION_CODE=93,APP_VERSION_NAME='10.2';
 /* 7.9: categoria ⚡ Gerar — teste de 1 dia no servidor do próprio
    Rei. O endereço atual do servidor dele vem do servidor.json no
    mesmo endereço fixo do GitHub (trocou o túnel, troca-se esse
@@ -5038,7 +5038,9 @@ var ROLETA_INSCRICOES_CANAL_HTTPS='rei-do-apk-roleta-v1-e6013d544a81';
 var ROLETA_LIVE_CACHE_KEY='rei_do_apk_roleta_live_estado_v1';
 var ROLETA_LIVE_NOTIF_VISTA_KEY='rei_do_apk_roleta_live_notif_vista_v1';
 var ROLETA_LIVE_ASSISTINDO_TTL_MS=45000;
-var ROLETA_LIVE_AUDIO_VELHO_MS=30000;
+/* 10.2: janela larga p/ relógio diferente/atraso do canal; quem
+   manda no atraso da fila é a poda por chegada (abaixo). */
+var ROLETA_LIVE_AUDIO_VELHO_MS=120000;
 /* 9.2: aviso "a live começou" (kind roleta-live-comecou, assinado,
    nos mesmos canais do estado: tópico MQTT e canal HTTPS acima) e
    receptor de voz mais firme para segmentos completos de ~2s. */
@@ -5047,12 +5049,12 @@ var ROLETA_LIVE_COMECOU_CARTAO_MS=20000; /* cartãozinho some em ~20s */
 var ROLETA_LIVE_COMECOU_VELHO_MS=60*60*1000; /* comando velho não avisa */
 var ROLETA_LIVE_AUDIO_FILA_MAX=6; /* ~12s de voz: velho sai da fila */
 var ROLETA_LIVE_AUDIO_FILA_VELHO_MS=20000;
-var ROLETA_LIVE_AUDIO_TRAVADO_MS=7000; /* segmento travado não prende a fila */
+var ROLETA_LIVE_AUDIO_TRAVADO_MS=10000; /* segmento travado não prende a fila */
 /* 9.3: microfone da live ativado no Aviso do Rei (campo micAtivo no
    estado assinado, republicado a cada ~20s). Quem entra no meio da
    live ouve a voz do ponto atual: segmento de antes da entrada (com
    uma folga curta para relógio diferente) não entra na fila. */
-var ROLETA_LIVE_AUDIO_ENTRADA_FOLGA_MS=3000;
+var ROLETA_LIVE_AUDIO_ENTRADA_FOLGA_MS=10000; /* 10.2: folga p/ relógio/atraso */
 /* 9.3: caixa de mensagens de 24 horas — toda mensagem enviada para
    o REI DO APK (aviso do Rei, live começou, ganhador e a que virou
    notificação) fica guardada neste aparelho por 24 horas para ver
@@ -5195,6 +5197,11 @@ var roletaLiveAudioEntradaEm=0,roletaLiveAudioSomLiberado=false; /* 9.3 */
    quando o mic está ativado sem chegar pedaço (aviso na tela). */
 var roletaLiveAudioRecebidos=0,roletaLiveAudioTocados=0;
 var roletaLiveAudioUltimoTs=0,roletaLiveMicAtivoDesde=0;
+/* 10.2: diagnóstico honesto da voz — falha ao tocar e descarte de
+   pedaço válido contam e mostram o motivo, nunca silêncio. */
+var roletaLiveAudioFalhas=0,roletaLiveAudioDescartados=0;
+var roletaLiveAudioUltimoDescarte='',roletaLiveAudioUltimoErroEm=0;
+var roletaLiveAudioTocouEm=0,roletaLiveAudioDescartesVistos={};
 var gerarSmsAbertaFlag=false,gerarSmsUltimoFoco=null; /* 9.5 */
 var caixaMensagensTimer=null,caixaUltimoFoco=null,caixaDetalheId=''; /* 9.3 */
 var caixaAbertaFlag=false;
@@ -10184,7 +10191,33 @@ function roletaLiveSessaoAtual(){
 }
 function rlTexto(v,max){return typeof v==='string'?v.slice(0,max||200):null;}
 function rlNumero(v){var n=Number(v);return isFinite(n)?n:null;}
-function rlBool(v){return v===true||v===1?true:(v===false||v===0?false:null);}
+function rlBool(v){
+  if(v===true||v===1||v==='true'||v==='1')return true;
+  if(v===false||v===0||v==='false'||v==='0')return false;
+  return null;
+}
+function rlTextoExato(v,max){
+  /* sem cortar: cortar mudaria o texto assinado e a assinatura
+     válida passaria a falhar em silêncio (10.2) */
+  return (typeof v==='string'&&v.length>0&&v.length<=(max||200))?v:null;
+}
+/* 10.2: mime/data originais ficam p/ conferir a assinatura; p/
+   tocar, limpa espaços/aspas/caixa e apelidos conhecidos. */
+function roletaLiveAudioMimePlay(mime){
+  var m=String(mime||'').toLowerCase().replace(/\s+/g,'')
+    .replace(/"/g,'');
+  m=m.replace('audio/x-wav','audio/wav').replace('audio/wave','audio/wav')
+    .replace('audio/x-m4a','audio/mp4').replace('audio/m4a','audio/mp4');
+  return m;
+}
+function roletaLiveAudioDataPlay(data){
+  var d=String(data||'');
+  var prefixo=d.match(/^data:audio\/[A-Za-z0-9.+-]+(?:;[^,]*)?;base64,/i);
+  if(prefixo)d=d.slice(prefixo[0].length);
+  d=d.replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/');
+  while(d.length%4)d+='=';
+  return d;
+}
 function rlPessoa(v){
   if(!v||typeof v!=='object'||Array.isArray(v))return null;
   var id=rlTexto(v.id,100),nome=rlTexto(v.nome,60);
@@ -10299,22 +10332,81 @@ function roletaLiveNormalizarNotificacao(d,now,permitirVencido){
   return{v:1,kind:'roleta-live-notificacao',id:id,ts:ts,exp:exp,sessao:sessao,
     teste:teste,paraId:paraId,paraNome:paraNome,premio:premio,sig:String(d.sig)};
 }
-function roletaLiveNormalizarAudio(d,now){
+function roletaLiveNormalizarAudioDetalhado(d,now){
   now=now||Date.now();
-  if(!d||typeof d!=='object'||Array.isArray(d))return null;
-  if(Number(d.v)!==1||d.kind!=='roleta-live-audio')return null;
-  var id=rlTexto(d.id,100),sessao=rlTexto(d.sessao,40),teste=rlBool(d.teste);
-  var seq=rlNumero(d.seq),ts=rlNumero(d.ts),mime=rlTexto(d.mime,60);
+  function fora(motivo){return{pedaco:null,motivo:motivo};}
+  if(!d||typeof d!=='object'||Array.isArray(d))
+    return fora('pedaço malformado');
+  if(Number(d.v)!==1||d.kind!=='roleta-live-audio')
+    return fora('pedaço de outro tipo/versão');
+  var id=rlTextoExato(d.id,200),sessao=rlTextoExato(d.sessao,100);
+  var teste=rlBool(d.teste);
+  var seq=rlNumero(d.seq),ts=rlNumero(d.ts),mime=rlTextoExato(d.mime,160);
   var data=typeof d.data==='string'?d.data:null;
   if(!id||!sessao||teste===null||seq===null||Math.floor(seq)!==seq||seq<0||
-     ts===null||!mime||
-     !/^audio\/[A-Za-z0-9.+-]+(;codecs=[A-Za-z0-9.,_-]+)?$/.test(mime)||
-     !data)return null; /* 9.2: mime completo do gravador, com codecs */
-  if(data.length>600000||!/^[A-Za-z0-9+/=]+$/.test(data))return null;
-  if(now-ts>ROLETA_LIVE_AUDIO_VELHO_MS||ts-now>60000)return null; /* velho não toca */
-  if(!d.sig||String(d.sig).length<40)return null;
-  return{v:1,kind:'roleta-live-audio',id:id,sessao:sessao,teste:teste,
-    seq:seq,ts:ts,mime:mime,data:data,sig:String(d.sig)};
+     ts===null||!mime||!data)
+    return fora('pedaço com campo faltando');
+  /* 10.2: aceita audio/mp4, audio/wav, audio/webm;codecs=opus e
+     variantes do gravador (espaço, aspas, caixa alta, parâmetro
+     extra) sem mudar o mime assinado. */
+  if(!/^audio\/[A-Za-z0-9.+-]+(\s*;\s*[A-Za-z0-9_-]+\s*=\s*"?[A-Za-z0-9.,+_-]+"?)*$/i
+      .test(mime))
+    return fora('formato de áudio não aceito ('+mime.slice(0,40)+')');
+  if(data.length>900000)return fora('pedaço grande demais');
+  var dataPlay=roletaLiveAudioDataPlay(data);
+  if(!dataPlay||!/^[A-Za-z0-9+/]+={0,2}$/.test(dataPlay))
+    return fora('áudio do pedaço ilegível');
+  if(now-ts>ROLETA_LIVE_AUDIO_VELHO_MS)
+    return fora('pedaço velho demais para tocar ao vivo');
+  if(ts-now>5*60*1000)return fora('relógio do pedaço adiantado demais');
+  if(!d.sig||String(d.sig).length<40)return fora('pedaço sem assinatura');
+  return{pedaco:{v:1,kind:'roleta-live-audio',id:id,sessao:sessao,
+    teste:teste,seq:seq,ts:ts,mime:mime,data:data,
+    mimePlay:roletaLiveAudioMimePlay(mime),dataPlay:dataPlay,
+    sig:String(d.sig)},motivo:''};
+}
+function roletaLiveNormalizarAudio(d,now){
+  return roletaLiveNormalizarAudioDetalhado(d,now).pedaco;
+}
+/* 10.2: descarte/falha contam uma vez por pedaço e mostram o
+   motivo no diagnóstico da tela da live. */
+function roletaLiveAudioRegistrarDescarte(motivo,chave){
+  if(chave){
+    if(roletaLiveAudioDescartesVistos[chave])return false;
+    roletaLiveAudioDescartesVistos[chave]=true;
+    var chaves=Object.keys(roletaLiveAudioDescartesVistos);
+    if(chaves.length>240)chaves.slice(0,chaves.length-200)
+      .forEach(function(k){delete roletaLiveAudioDescartesVistos[k];});
+  }
+  roletaLiveAudioDescartados++;
+  roletaLiveAudioUltimoDescarte=String(motivo||'motivo não dito');
+  atualizarRoletaLiveTopo();
+  return true;
+}
+function roletaLiveAudioRegistrarFalha(motivo){
+  roletaLiveAudioFalhas++;
+  roletaLiveAudioUltimoErroEm=Date.now();
+  roletaLiveAudioUltimoDescarte=String(motivo||'não conseguiu tocar');
+  atualizarRoletaLiveTopo();
+  return true;
+}
+/* 10.2: "falando" só com pedaço tocando ou tocado há ~10s. */
+function roletaLiveAudioFalandoAgora(agora){
+  agora=(typeof agora==='number'&&isFinite(agora))?agora:Date.now();
+  return !!((roletaLiveAudioAtual&&roletaLiveAudioAtual.tocando)||
+    (roletaLiveAudioTocouEm&&agora-roletaLiveAudioTocouEm<10000));
+}
+function roletaLiveAudioDiagTexto(){
+  var texto='🎤 Voz do Rei chegando: '+roletaLiveAudioRecebidos+
+    ' pedaço(s) recebido(s) · '+roletaLiveAudioTocados+' tocado(s)'+
+    ' · '+roletaLiveAudioFalhas+' falhou(aram) ao tocar'+
+    ' · '+roletaLiveAudioDescartados+' descartado(s)';
+  if(roletaLiveAudioUltimoDescarte)
+    texto+=' · último motivo: '+roletaLiveAudioUltimoDescarte;
+  if(roletaLiveErroHttpsEm&&Date.now()-roletaLiveErroHttpsEm<60000)
+    texto+=' · reserva HTTPS sem resposta agora';
+  if(!chatConnected)texto+=' · sem conexão ao vivo agora';
+  return texto;
 }
 function roletaLiveNormalizarComecou(d,now,permitirVelho){
   now=now||Date.now();
@@ -10521,12 +10613,20 @@ function roletaLiveMicDesligado(estado,sessao){
   if(sessao&&estado.sessao&&estado.sessao!==sessao)return false;
   return !roletaLiveMicAtivo(estado);
 }
-function roletaLiveAudioDescartarAntesDe(corte){
-  var antes=roletaLiveAudioFila.length;
+function roletaLiveAudioDescartarAntesDe(corte,motivo){
+  var fora=[];
   roletaLiveAudioFila=roletaLiveAudioFila.filter(function(p){
-    return p.ts>=corte;
+    /* pedaço que chegou ao vivo (MQTT) depois da entrada toca,
+       mesmo com o relógio do emissor atrasado (10.2) */
+    if(p.chegouAoVivo||p.ts>=corte)return true;
+    fora.push(p);return false;
   });
-  return antes-roletaLiveAudioFila.length;
+  fora.forEach(function(p){
+    roletaLiveAudioRegistrarDescarte(
+      motivo||'pedaço de antes de entrar na live',
+      p.id+'/'+p.seq+'/'+p.ts);
+  });
+  return fora.length;
 }
 /* Entrar (ou voltar) para a live: ouve do ponto atual, sem fila
    velha de antes da entrada. */
@@ -10555,6 +10655,7 @@ function handleRoletaLiveState(data,now){
       if(roletaLiveMicAtivo(estado)&&!micEstavaAtivo){
         roletaLiveMicAtivoDesde=Date.now();
         roletaLiveAudioUltimoSeq=-1;roletaLiveAudioUltimoTs=0;
+        roletaLiveAudioTocouEm=0; /* 10.2: aguardando até tocar */
       }
       if(!roletaLiveMicAtivo(estado))roletaLiveMicAtivoDesde=0;
       /* 9.3: mic desligado ou live encerrada para a voz na hora;
@@ -10803,11 +10904,13 @@ function handleRoletaLiveComecou(data,now){
 function roletaLiveAudioCriar(pedaco){
   if(roletaLiveAudioHooks&&roletaLiveAudioHooks.create)
     return roletaLiveAudioHooks.create(pedaco);
-  var src='data:'+pedaco.mime+';base64,'+pedaco.data,blobUrl='';
+  var mimePlay=pedaco.mimePlay||roletaLiveAudioMimePlay(pedaco.mime);
+  var dataPlay=pedaco.dataPlay||roletaLiveAudioDataPlay(pedaco.data);
+  var src='data:'+mimePlay+';base64,'+dataPlay,blobUrl='';
   try{
-    var bin=atob(pedaco.data),bytes=new Uint8Array(bin.length);
+    var bin=atob(dataPlay),bytes=new Uint8Array(bin.length);
     for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    blobUrl=URL.createObjectURL(new Blob([bytes],{type:pedaco.mime}));
+    blobUrl=URL.createObjectURL(new Blob([bytes],{type:mimePlay}));
     src=blobUrl;
   }catch(e){}
   var audio=new Audio(src);
@@ -10827,18 +10930,36 @@ function roletaLiveAudioLiberar(audio){
 function roletaLiveAudioPodarFila(){
   var agora=Date.now();
   roletaLiveAudioFila=roletaLiveAudioFila.filter(function(p){
-    if(agora-p.ts>ROLETA_LIVE_AUDIO_FILA_VELHO_MS)return false;
-    /* 9.3: nada de antes da entrada na live (ponto atual) */
-    if(roletaLiveAudioEntradaEm&&
-       p.ts<roletaLiveAudioEntradaEm-ROLETA_LIVE_AUDIO_ENTRADA_FOLGA_MS)
+    /* 10.2: velho de verdade é o que espera demais NA FILA ou o
+       que já passou muito do relógio; pedaço que acabou de
+       chegar toca mesmo com relógio do emissor atrasado. */
+    var espera=agora-(p.recebidoEm||p.ts);
+    if(espera>ROLETA_LIVE_AUDIO_FILA_VELHO_MS&&
+       agora-p.ts>ROLETA_LIVE_AUDIO_FILA_VELHO_MS){
+      roletaLiveAudioRegistrarDescarte(
+        'pedaço ficou velho esperando na fila',p.id+'/'+p.seq+'/'+p.ts);
       return false;
+    }
+    /* 9.3/10.2: nada de antes da entrada (ponto atual), menos o
+       que chegou ao vivo depois de entrar */
+    if(!p.chegouAoVivo&&roletaLiveAudioEntradaEm&&
+       p.ts<roletaLiveAudioEntradaEm-ROLETA_LIVE_AUDIO_ENTRADA_FOLGA_MS){
+      roletaLiveAudioRegistrarDescarte(
+        'pedaço de antes de entrar na live',p.id+'/'+p.seq+'/'+p.ts);
+      return false;
+    }
     return true;
   });
+  /* dentro da mesma contagem, quem manda na ordem é a sequência */
   roletaLiveAudioFila.sort(function(a,b){
     return a.seq!==b.seq?a.seq-b.seq:a.ts-b.ts;
   });
-  while(roletaLiveAudioFila.length>ROLETA_LIVE_AUDIO_FILA_MAX)
-    roletaLiveAudioFila.shift(); /* descarta o mais velho, segue ao vivo */
+  while(roletaLiveAudioFila.length>ROLETA_LIVE_AUDIO_FILA_MAX){
+    var velho=roletaLiveAudioFila.shift();
+    roletaLiveAudioRegistrarDescarte(
+      'fila cheia: pedaço mais velho saiu para seguir ao vivo',
+      velho.id+'/'+velho.seq+'/'+velho.ts);
+  }
   return roletaLiveAudioFila.length;
 }
 function roletaLiveAudioTocarProximo(){
@@ -10849,28 +10970,52 @@ function roletaLiveAudioTocarProximo(){
   if(!pedaco){atualizarRoletaLiveTopo();return false;}
   var audio;
   try{audio=roletaLiveAudioCriar(pedaco);}
-  catch(e){return roletaLiveAudioTocarProximo();} /* um ruim não trava */
-  roletaLiveAudioAtual={pedaco:pedaco,audio:audio,timer:null};
+  catch(e){
+    roletaLiveAudioRegistrarFalha('não conseguiu preparar o pedaço para tocar');
+    return roletaLiveAudioTocarProximo();
+  }
+  roletaLiveAudioAtual={pedaco:pedaco,audio:audio,timer:null,
+    tocando:false,contouTocado:false,contouFalha:false};
+  var atual=roletaLiveAudioAtual;
   roletaSomAtualizarVolume(); /* 9.4: voz tocando, roleta abaixa */
   roletaLiveAudioUltimoSeq=Math.max(roletaLiveAudioUltimoSeq,pedaco.seq);
   try{audio.muted=false;audio.volume=1;}catch(e){} /* som sem botão */
-  var terminou=function(){
+  function contarTocou(){
+    if(atual.contouTocado)return;
+    atual.contouTocado=true;atual.tocando=true;
+    roletaLiveAudioSomLiberado=true;roletaLiveAudioBloqueado=false;
+    roletaLiveAudioTocados++; /* 9.5/10.2: diagnóstico da voz */
+    roletaLiveAudioTocouEm=Date.now();
+    atualizarRoletaLiveTopo();
+  }
+  function contarFalha(motivo){
+    if(atual.contouFalha)return;
+    atual.contouFalha=true;
+    roletaLiveAudioRegistrarFalha(motivo);
+  }
+  var terminou=function(motivoFalha){
     if(!roletaLiveAudioAtual||roletaLiveAudioAtual.audio!==audio)return;
+    if(motivoFalha)contarFalha(motivoFalha);
     if(roletaLiveAudioAtual.timer)clearTimeout(roletaLiveAudioAtual.timer);
     roletaLiveAudioAtual=null;
+    try{if(audio.pause)audio.pause();}catch(e){}
     roletaLiveAudioLiberar(audio);
     roletaSomAtualizarVolume(); /* 9.4: voz parou, volume volta */
     atualizarRoletaLiveTopo();
     roletaLiveAudioTocarProximo();
   };
-  audio.onended=terminou;
-  audio.onerror=terminou; /* segmento que falhar é pulado */
-  /* 9.2: vigia anti-travamento — segmento de ~2s que não termina
-     nem dá erro em 7s é pulado e a fila segue. */
-  roletaLiveAudioAtual.timer=setTimeout(terminou,
-    ROLETA_LIVE_AUDIO_TRAVADO_MS);
-  if(roletaLiveAudioAtual.timer&&roletaLiveAudioAtual.timer.unref)
-    roletaLiveAudioAtual.timer.unref();
+  audio.onended=function(){terminou();};
+  /* 10.2: erro de reprodução vira aviso contado, não silêncio */
+  audio.onerror=function(){
+    terminou('pedaço recebido, mas não tocou neste aparelho');
+  };
+  try{audio.onplaying=contarTocou;}catch(e){}
+  /* vigia anti-travamento: segmento que não termina nem dá erro
+     é pulado (pausado de verdade) e a fila segue. */
+  atual.timer=setTimeout(function(){
+    terminou('pedaço travou ao tocar e foi pulado');
+  },ROLETA_LIVE_AUDIO_TRAVADO_MS);
+  if(atual.timer&&atual.timer.unref)atual.timer.unref();
   atualizarRoletaLiveTopo();
   var pr=null,erroPlay=null;
   try{pr=audio.play&&audio.play();}catch(e){erroPlay=e;}
@@ -10879,7 +11024,7 @@ function roletaLiveAudioTocarProximo(){
     var nome=String((e&&e.name)||'');
     if(nome==='NotAllowedError'||nome==='SecurityError'){
       /* navegador barrou o som: guarda o segmento e espera o toque/OK */
-      if(roletaLiveAudioAtual.timer)clearTimeout(roletaLiveAudioAtual.timer);
+      if(atual.timer)clearTimeout(atual.timer);
       roletaLiveAudioBloqueado=true;
       roletaLiveAudioFila.unshift(pedaco);
       roletaLiveAudioAtual=null;
@@ -10887,30 +11032,37 @@ function roletaLiveAudioTocarProximo(){
       atualizarRoletaLiveTopo();
       return;
     }
-    terminou(); /* erro de verdade neste segmento: pula, fila segue */
+    terminou('pedaço recebido, mas não tocou neste aparelho');
   }
   if(erroPlay)playFalhou(erroPlay);
-  else if(pr&&pr.then)pr.then(function(){
-    /* tocou sozinho: som liberado, botão de toque não volta */
-    roletaLiveAudioSomLiberado=true;roletaLiveAudioBloqueado=false;
-    roletaLiveAudioTocados++; /* 9.5: diagnóstico da voz */
-    atualizarRoletaLiveTopo();
-  },playFalhou);
-  else{roletaLiveAudioTocados++;} /* play sem promessa: tocando */
+  else if(pr&&pr.then)pr.then(contarTocou,playFalhou);
+  else contarTocou(); /* play sem promessa: tocando */
   return true;
 }
 function roletaLiveDesbloquearAudio(){
-  /* 9.3: um toque só no botão grande libera a voz; depois toca
-     sozinho, do ponto atual (segmento velho da espera sai). */
+  /* 9.3/10.2: um toque só libera a voz. A espera do toque NÃO
+     joga o pedaço fora: ficam os mais novos da fila (até 3) e o
+     resto conta como descartado com motivo. */
   roletaLiveAudioSomLiberado=true;
   if(!roletaLiveAudioBloqueado){atualizarRoletaLiveTopo();return false;}
   roletaLiveAudioBloqueado=false;
-  roletaLiveAudioDescartarAntesDe(
-    Date.now()-ROLETA_LIVE_AUDIO_ENTRADA_FOLGA_MS);
+  roletaLiveAudioFila.sort(function(a,b){
+    return a.ts!==b.ts?a.ts-b.ts:a.seq-b.seq;
+  });
+  while(roletaLiveAudioFila.length>3){
+    var velho=roletaLiveAudioFila.shift();
+    roletaLiveAudioRegistrarDescarte(
+      'espera do toque: pedaço mais velho saiu',
+      velho.id+'/'+velho.seq+'/'+velho.ts);
+  }
   atualizarRoletaLiveTopo();
   return roletaLiveAudioTocarProximo();
 }
-function roletaLivePararAudio(manterBloqueio){
+function roletaLivePararAudio(manterBloqueio,motivoDescarte){
+  if(motivoDescarte)roletaLiveAudioFila.forEach(function(p){
+    roletaLiveAudioRegistrarDescarte(motivoDescarte,
+      p.id+'/'+p.seq+'/'+p.ts);
+  });
   if(roletaLiveAudioAtual){
     if(roletaLiveAudioAtual.timer)clearTimeout(roletaLiveAudioAtual.timer);
     var audio=roletaLiveAudioAtual.audio;
@@ -10922,58 +11074,107 @@ function roletaLivePararAudio(manterBloqueio){
   roletaSomAtualizarVolume(); /* 9.4 */
   return true;
 }
-function handleRoletaLiveAudio(data,now){
-  if(!roletaLiveIsOpen())return Promise.resolve(false);
-  var pedaco=roletaLiveNormalizarAudio(data,now);
-  if(!pedaco)return Promise.resolve(false);
-  var chave=pedaco.id+'/'+pedaco.seq;
+function handleRoletaLiveAudio(data,now,origem){
+  if(!roletaLiveIsOpen()){
+    /* fora da tela da live não conta como defeito: ao entrar, a
+       reserva HTTPS traz os pedaços recentes do ponto atual.
+       Aberta mas escondida é defeito e conta. */
+    if(roletaLiveAberta&&data&&data.id)
+      roletaLiveAudioRegistrarDescarte('tela da live não estava aberta',
+        String(data.id)+'/'+String(data.seq)+'/'+String(data.ts));
+    return Promise.resolve(false);
+  }
+  var detalhe=roletaLiveNormalizarAudioDetalhado(data,now);
+  var pedaco=detalhe.pedaco;
+  if(!pedaco){
+    var chaveFora=data&&data.id?String(data.id)+'/'+String(data.seq)+
+      '/'+String(data.ts):'';
+    roletaLiveAudioRegistrarDescarte(detalhe.motivo,chaveFora);
+    return Promise.resolve(false);
+  }
+  /* 10.2: chave com ts — contagem recomeçada reaproveitando id/seq
+     não fica barrada pelo pedaço antigo já visto */
+  var chave=pedaco.id+'/'+pedaco.seq+'/'+pedaco.ts;
   if(roletaLiveAudioVistos[chave])return Promise.resolve(false);
   return verificarAssinaturaCanon(pedaco.sig,roletaLiveCanonicoAudio(pedaco))
     .then(function(ok){
-      if(!ok||!roletaLiveIsOpen())return false;
+      if(!ok){
+        roletaLiveAudioRegistrarDescarte(
+          (typeof crypto==='undefined'||!crypto.subtle)
+            ?'aparelho sem verificação de assinatura'
+            :'assinatura do pedaço não conferiu',chave);
+        return false;
+      }
+      if(!roletaLiveIsOpen())return false;
       if(roletaLiveAudioVistos[chave])return false;
       roletaLiveAudioRecebidos++; /* 9.5: pedaço válido chegou */
+      /* 10.2: teste x real na MESMA sessão não mistura; sessão
+         diferente é live nova começando e o pedaço válido toca */
+      if(roletaLiveEstado&&roletaLiveEstado.sessao===pedaco.sessao&&
+         !!roletaLiveEstado.teste!==!!pedaco.teste){
+        roletaLiveAudioVistos[chave]=true;
+        roletaLiveAudioRegistrarDescarte(
+          pedaco.teste?'pedaço de teste fora da live de verdade'
+            :'pedaço da live fora do modo teste',chave);
+        return false;
+      }
       /* 9.2: sessão nova (Rei recomeçou) zera fila e sequência */
       if(roletaLiveAudioSessao&&roletaLiveAudioSessao!==pedaco.sessao){
-        roletaLivePararAudio();
-        roletaLiveAudioUltimoSeq=-1;
+        roletaLivePararAudio(false,'sessão nova da live');
+        roletaLiveAudioUltimoSeq=-1;roletaLiveAudioUltimoTs=0;
       }
       roletaLiveAudioSessao=pedaco.sessao;
-      /* 9.3: mic desligado/live encerrada não toca; segmento de
-         antes da entrada também não (quem entra no meio ouve do
-         ponto atual, sem fila velha). */
-      if(roletaLiveMicDesligado(null,pedaco.sessao)||
-         (roletaLiveAudioEntradaEm&&pedaco.ts<
-           roletaLiveAudioEntradaEm-ROLETA_LIVE_AUDIO_ENTRADA_FOLGA_MS)){
+      /* 9.3/10.2: mic desligado não toca; pedaço de antes da
+         entrada também não — menos o que chegou ao vivo (MQTT)
+         depois de entrar, que é o ponto atual de verdade. */
+      if(roletaLiveMicDesligado(null,pedaco.sessao)){
         roletaLiveAudioVistos[chave]=true;
-        atualizarRoletaLiveTopo();
+        roletaLiveAudioRegistrarDescarte(
+          'microfone desligado no estado da live',chave);
         return false;
       }
-      /* 9.5 (causa do "microfone ativado, mas não sai áudio"): a
-         contagem dos pedaços recomeça do 1 quando o Aviso do Rei é
-         reaberto, mas a sessão continua a mesma (data da terça ou
-         "teste"). Descartar tudo com seq menor ou igual ao último
-         tocado calava a voz por minutos. Pedaço novo de verdade
-         (relógio bem à frente do último tocado) com seq menor é
-         contagem recomeçada: zera a sequência e toca. Repetido ou
-         atrasado de verdade tem relógio velho e continua fora. */
-      if(pedaco.seq<=roletaLiveAudioUltimoSeq&&
-         pedaco.ts>roletaLiveAudioUltimoTs+4000){
-        roletaLivePararAudio();
-        roletaLiveAudioUltimoSeq=-1;
+      if(origem!=='mqtt'&&roletaLiveAudioEntradaEm&&pedaco.ts<
+           roletaLiveAudioEntradaEm-ROLETA_LIVE_AUDIO_ENTRADA_FOLGA_MS){
+        roletaLiveAudioVistos[chave]=true;
+        roletaLiveAudioRegistrarDescarte(
+          'pedaço de antes de entrar na live',chave);
+        return false;
       }
-      /* atrasado já superado pelo que está tocando não toca depois;
-         fora de ordem ainda a tempo entra ordenado na fila */
+      /* 9.5/10.2: contagem recomeçada (Aviso reaberto, mesma
+         sessão): pedaço novo de verdade com seq menor ou igual
+         toca; atrasado/repetido tem relógio velho e fica fora,
+         contado com motivo. */
+      if(pedaco.seq<=roletaLiveAudioUltimoSeq&&
+         pedaco.ts>roletaLiveAudioUltimoTs+1200){
+        roletaLivePararAudio(false,'contagem da voz recomeçou');
+        roletaLiveAudioUltimoSeq=-1;roletaLiveAudioUltimoTs=0;
+      }
       if(pedaco.seq<=roletaLiveAudioUltimoSeq){
         roletaLiveAudioVistos[chave]=true;
-        atualizarRoletaLiveTopo();
+        roletaLiveAudioRegistrarDescarte(
+          'pedaço atrasado, já superado pelo que tocou',chave);
         return false;
       }
-      var jaNaFila=roletaLiveAudioFila.some(function(p){
-        return p.seq===pedaco.seq;})||
-        (roletaLiveAudioAtual&&
-         roletaLiveAudioAtual.pedaco.seq===pedaco.seq);
-      if(jaNaFila)return false;
+      var mesmoSeq=null;
+      roletaLiveAudioFila.forEach(function(p){
+        if(p.seq===pedaco.seq)mesmoSeq=p;
+      });
+      if(!mesmoSeq&&roletaLiveAudioAtual&&
+         roletaLiveAudioAtual.pedaco.seq===pedaco.seq)
+        mesmoSeq=roletaLiveAudioAtual.pedaco;
+      if(mesmoSeq&&pedaco.ts>mesmoSeq.ts+4000){
+        /* seq repetido com relógio bem novo: contagem recomeçou
+           no meio da fila; a fila velha sai e o novo toca */
+        roletaLivePararAudio(false,'contagem da voz recomeçou');
+        roletaLiveAudioUltimoSeq=-1;roletaLiveAudioUltimoTs=0;
+        mesmoSeq=null;
+      }
+      if(mesmoSeq){
+        roletaLiveAudioVistos[chave]=true;
+        roletaLiveAudioRegistrarDescarte(
+          'sequência repetida já na fila/tocando',chave);
+        return false;
+      }
       roletaLiveAudioVistos[chave]=true;
       var chaves=Object.keys(roletaLiveAudioVistos);
       if(chaves.length>240){ /* memória de vistos não cresce sem fim */
@@ -10981,13 +11182,17 @@ function handleRoletaLiveAudio(data,now){
           delete roletaLiveAudioVistos[k];
         });
       }
+      pedaco.recebidoEm=Date.now();
+      pedaco.chegouAoVivo=(origem==='mqtt');
       roletaLiveAudioUltimoEm=Date.now();
       roletaLiveAudioUltimoTs=Math.max(roletaLiveAudioUltimoTs,pedaco.ts);
       roletaLiveAudioFila.push(pedaco);
       roletaLiveAudioPodarFila();
+      var entrou=roletaLiveAudioFila.indexOf(pedaco)>=0;
       roletaLiveAudioTocarProximo();
       atualizarRoletaLiveTopo();
-      return true;
+      return entrou||!!(roletaLiveAudioAtual&&
+        roletaLiveAudioAtual.pedaco===pedaco);
     });
 }
 /* --- presença: quem está assistindo --- */
@@ -11076,13 +11281,17 @@ function roletaLiveBuscarAudioHttps(){
   if(!roletaLiveIsOpen())return Promise.resolve(false);
   return roletaLiveHistoricoHttps(ROLETA_LIVE_AUDIO_CANAL_HTTPS,30)
     .then(function(msgs){
+      /* 10.2: ordem do relógio (contagem recomeçada não mistura
+         pedaço velho depois do novo) */
       msgs.sort(function(a,b){
-        return (Number(a.seq)||0)-(Number(b.seq)||0)||
-          (Number(a.ts)||0)-(Number(b.ts)||0);
+        return (Number(a.ts)||0)-(Number(b.ts)||0)||
+          (Number(a.seq)||0)-(Number(b.seq)||0);
       });
       var cadeia=Promise.resolve(false);
       msgs.forEach(function(m){
-        cadeia=cadeia.then(function(){return handleRoletaLiveAudio(m);});
+        cadeia=cadeia.then(function(){
+          return handleRoletaLiveAudio(m,null,'https');
+        });
       });
       return cadeia;
     });
@@ -11136,11 +11345,11 @@ function atualizarRoletaLiveTopo(agora){
   if(micDesligado&&(roletaLiveAudioAtual||roletaLiveAudioFila.length))
     roletaLivePararAudio();
   var audio=$('roleta-live-audio-status');
-  var falando=micAtivo||!!roletaLiveAudioAtual||
-    (roletaLiveAudioUltimoEm&&Date.now()-roletaLiveAudioUltimoEm<10000);
-  /* 9.5: diagnóstico simples da voz na tela da live */
+  /* 10.2: indicador honesto — "falando" só tocando/tocado há
+     ~10s; mic ativado sem pedaço tocando é "aguardando". */
+  var falando=roletaLiveAudioFalandoAgora(agora);
   var diag=$('roleta-live-audio-diag');
-  var semVoz=!!(micAtivo&&!roletaLiveAudioBloqueado&&
+  var semVoz=!!(micAtivo&&!roletaLiveAudioBloqueado&&!falando&&
     agora-Math.max(roletaLiveMicAtivoDesde||0,
       roletaLiveAudioUltimoEm||0)>6000);
   if(diag){
@@ -11148,19 +11357,26 @@ function atualizarRoletaLiveTopo(agora){
       ?'⚠️ Microfone ativado, mas a voz não está chegando aqui. '+
        'Confira no Aviso do Rei se o microfone continua ativado e '+
        'se os pedaços de voz estão sendo enviados; aqui chegaram '+
-       roletaLiveAudioRecebidos+' pedaço(s) e tocaram '+
-       roletaLiveAudioTocados+'.'
-      :'🎤 Voz do Rei chegando: '+roletaLiveAudioRecebidos+
-       ' pedaço(s) recebido(s) · '+roletaLiveAudioTocados+' tocado(s)';
+       roletaLiveAudioRecebidos+' pedaço(s) recebido(s) e tocaram '+
+       roletaLiveAudioTocados+' tocado(s) · '+
+       roletaLiveAudioFalhas+' falhou(aram) ao tocar · '+
+       roletaLiveAudioDescartados+' descartado(s)'+
+       (roletaLiveAudioUltimoDescarte
+         ?' · último motivo: '+roletaLiveAudioUltimoDescarte:'')+'.'
+      :roletaLiveAudioDiagTexto();
     if(diag.classList){
-      diag.classList.toggle('sem-voz',semVoz);
-      diag.classList.toggle('hidden',micDesligado);
+      diag.classList.toggle('sem-voz',semVoz||
+        (roletaLiveAudioFalhas>0&&
+         agora-roletaLiveAudioUltimoErroEm<15000));
+      diag.classList.toggle('hidden',false); /* contador sempre visível */
     }
   }
   if(audio){
     audio.textContent=roletaLiveAudioBloqueado
       ?'🔊 Toque no botão para ouvir a voz do Rei'
-      :(falando?'🎤 Rei falando ao vivo':'🔊 Voz do Rei ao vivo aqui');
+      :(falando?'🎤 Rei falando ao vivo'
+        :(micAtivo?'🎤 Microfone ativado — aguardando a voz chegar'
+          :'🔊 Voz do Rei ao vivo aqui'));
     if(audio.classList){
       audio.classList.toggle('falando',!!falando);
       audio.classList.toggle('hidden',micDesligado);
@@ -11311,7 +11527,7 @@ function abrirRoletaLive(){
   roletaLiveTimer('inscricoes',roletaLiveBuscarInscricoesSeAberto,15000);
   roletaLiveTimer('audio',roletaLiveBuscarAudioHttps,2000);
   roletaLiveTimer('assistindo',function(){publicarRoletaLiveAssistindo(true);},15000);
-  roletaLiveTimer('topo',atualizarRoletaLiveTopo,5000);
+  roletaLiveTimer('topo',atualizarRoletaLiveTopo,2000); /* 10.2: indicador expira certo */
   renderRoletaLive();
   if(roletaLiveEstado&&roletaLiveEstado.giro)roletaLiveAnimarGiro();
   if(autoFocusEnabled()){
@@ -11415,7 +11631,11 @@ function roletaLiveState(){
       micAtivo:roletaLiveMicAtivo(),entradaEm:roletaLiveAudioEntradaEm,
       somLiberado:roletaLiveAudioSomLiberado,
       recebidos:roletaLiveAudioRecebidos,tocados:roletaLiveAudioTocados,
-      micAtivoDesde:roletaLiveMicAtivoDesde}, /* 9.3/9.5 */
+      falhas:roletaLiveAudioFalhas,descartados:roletaLiveAudioDescartados,
+      ultimoDescarte:roletaLiveAudioUltimoDescarte,
+      tocouEm:roletaLiveAudioTocouEm,
+      falando:roletaLiveAudioFalandoAgora(),
+      micAtivoDesde:roletaLiveMicAtivoDesde}, /* 9.3/9.5/10.2 */
     comecou:{visivel:roletaLiveComecouVisivel(),
       ultimaSessao:roletaLiveComecouUltimaSessao()}}; /* 9.2 */
 }
@@ -11432,6 +11652,9 @@ function resetRoletaLive(){
   roletaLiveAudioEntradaEm=0;roletaLiveAudioSomLiberado=false; /* 9.3 */
   roletaLiveAudioRecebidos=0;roletaLiveAudioTocados=0;
   roletaLiveAudioUltimoTs=0;roletaLiveMicAtivoDesde=0; /* 9.5 */
+  roletaLiveAudioFalhas=0;roletaLiveAudioDescartados=0;
+  roletaLiveAudioUltimoDescarte='';roletaLiveAudioUltimoErroEm=0;
+  roletaLiveAudioTocouEm=0;roletaLiveAudioDescartesVistos={}; /* 10.2 */
   roletaLiveComecouHooks=null;fecharRoletaLiveComecou();
   roletaSomPararGiro();roletaSomFestaId='';roletaSomHooks=null; /* 9.4 */
   roletaLivePararAudio();roletaLivePararGiroAnim();fecharRoletaLiveGanhou();
@@ -16082,7 +16305,7 @@ function handleChatPayload(topic,payloadText){
     else handleRoletaLiveState(data);
     return true;
   }
-  if(topic===ROLETA_LIVE_AUDIO_TOPIC){handleRoletaLiveAudio(data);return true;}
+  if(topic===ROLETA_LIVE_AUDIO_TOPIC){handleRoletaLiveAudio(data,null,'mqtt');return true;}
   if(topic.indexOf(ROLETA_LIVE_NOTIF_TOPIC)===0){handleRoletaLiveNotificacao(data);return true;}
   if(topic.indexOf(ROLETA_LIVE_ASSISTINDO_TOPIC)===0)return handleRoletaLiveAssistindo(topic,data);
   if(topic.indexOf(CONTEUDO_ITEM_TOPIC)===0){ /* 9.8: conteúdo do Painel */
@@ -17863,8 +18086,14 @@ function mqttConnectPacket(clientId,willTopic,willPayload){
   body=body.concat(mqttField(willPayload));
   return mqttPacket(0x10,body);
 }
-function mqttSubscribePacket(topic,packetId){
-  return mqttPacket(0x82,[(packetId>>8)&255,packetId&255].concat(mqttField(topic)).concat([0]));
+function mqttSubscribePacket(topic,packetId,qos){
+  return mqttPacket(0x82,[(packetId>>8)&255,packetId&255]
+    .concat(mqttField(topic)).concat([qos===1?1:0]));
+}
+function mqttAckPacket(qos,packetId){
+  /* QoS 1 pede PUBACK (0x40); QoS 2 pede PUBREC (0x50) */
+  return mqttPacket(qos===2?0x50:0x40,
+    [(packetId>>8)&255,packetId&255]);
 }
 function mqttPublishPacket(topic,payloadText,retain){
   return mqttPacket(retain?0x31:0x30,mqttField(topic).concat(mqttUtf8(payloadText)));
@@ -17883,17 +18112,26 @@ function mqttParsePackets(buffer){
   }
   return{packets:packets,rest:buffer.slice(offset)};
 }
-function mqttDecodePublish(body){
+function mqttDecodePublish(body,type){
   if(body.length<2)return null;
   var topicLen=(body[0]<<8)|body[1];
   if(body.length<2+topicLen)return null;
+  /* 10.2: publish QoS 1/2 traz 2 bytes de packetId depois do
+     tópico; sem pular, o JSON quebrava e o pedaço sumia calado */
+  var qos=(typeof type==='number')?((type>>1)&3):0;
+  var pos=2+topicLen,packetId=0;
+  if(qos>0){
+    if(body.length<pos+2)return null;
+    packetId=(body[pos]<<8)|body[pos+1];pos+=2;
+  }
   var topicBytes=body.slice(2,2+topicLen);
-  var payloadBytes=body.slice(2+topicLen);
+  var payloadBytes=body.slice(pos);
   function decode(bytes){
     var s='';for(var i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);
     try{return decodeURIComponent(escape(s));}catch(e){return s;}
   }
-  return{topic:decode(topicBytes),payload:decode(payloadBytes)};
+  return{topic:decode(topicBytes),payload:decode(payloadBytes),
+    qos:qos,packetId:packetId};
 }
 function connectChat(){
   loadChatIdentity();
@@ -17940,7 +18178,7 @@ function connectChat(){
           ws.send(mqttSubscribePacket(AVISO_TOPIC,10)); /* 8.8: aviso do Rei */
           ws.send(mqttSubscribePacket(AVISO_VAGA_TOPIC+'+/+',11)); /* 8.8: vagas do relâmpago */
           ws.send(mqttSubscribePacket(ROLETA_LIVE_STATE_TOPIC,12)); /* 9.1: live da roleta */
-          ws.send(mqttSubscribePacket(ROLETA_LIVE_AUDIO_TOPIC,13));
+          ws.send(mqttSubscribePacket(ROLETA_LIVE_AUDIO_TOPIC,13,1)); /* 10.2: voz QoS 1 */
           ws.send(mqttSubscribePacket(ROLETA_LIVE_NOTIF_TOPIC+roletaAparelhoId(),14));
           ws.send(mqttSubscribePacket(ROLETA_TOPIC+'+',15)); /* inscrições da terça */
           ws.send(mqttSubscribePacket(ROLETA_LIVE_ASSISTINDO_TOPIC+'+',16));
@@ -17967,7 +18205,10 @@ function connectChat(){
           }
         },30000);
       }else if(kind===0x30){ /* PUBLISH */
-        var pub=mqttDecodePublish(pkt.body);
+        var pub=mqttDecodePublish(pkt.body,pkt.type);
+        if(pub&&pub.qos>0&&pub.packetId){
+          try{ws.send(mqttAckPacket(pub.qos,pub.packetId));}catch(e){}
+        }
         if(pub)handleChatPayload(pub.topic,pub.payload);
       }
     });
@@ -18739,7 +18980,7 @@ if(typeof module!=='undefined'&&module.exports){
   module.exports={norm:norm,esc:esc,normalizeServer:normalizeServer,parseServerInput:parseServerInput,normalizePlaylistUrl:normalizePlaylistUrl,_iptvFetchText:iptvFetchText,_fetchCatalogChecked:fetchCatalogChecked,_entryFailureMessage:entryFailureMessage,parsePlaylistText:parsePlaylistText,_addressVariants:addressVariants,_serverBaseCandidates:serverBaseCandidates,_playlistUrlCandidates:playlistUrlCandidates,_catalogFromServerM3u:catalogFromServerM3u,_parseJsonLoose:parseJsonLoose,IPTV_BROWSER_TIMEOUT_MS:IPTV_BROWSER_TIMEOUT_MS,_setIptvBrowserTimeoutMs:function(ms){IPTV_BROWSER_TIMEOUT_MS=ms;},
     buildStreamUrl:buildStreamUrl,playbackPlan:playbackPlan,playbackStepUrl:playbackStepUrl,_playbackState:function(){return{step:playbackDebug.step,steps:playbackDebug.steps.slice(),stepIdx:playbackDebug.stepIdx,token:playbackDebug.token};},PLAYBACK_START_TIMEOUT_MS:PLAYBACK_START_TIMEOUT_MS,PLAYBACK_STALL_TIMEOUT_MS:PLAYBACK_STALL_TIMEOUT_MS,PLAYBACK_AUDIO_ONLY_LIMIT:PLAYBACK_AUDIO_ONLY_LIMIT,_hasVideoImage:hasVideoImage,_isAudioOnlyPlayback:isAudioOnlyPlayback,_ensureVideoVisible:ensureVideoVisible,makeMyServer:makeMyServer,serverDisplayName:serverDisplayName,pickNextIndex:pickNextIndex,
     toggleFavoriteList:toggleFavoriteList,makeFavorite:makeFavorite,upsertContinueList:upsertContinueList,
-    trimCatalogForCache:trimCatalogForCache,pipAspectRatio:pipAspectRatio,pipStateFrom:pipStateFrom,recentHighlights:recentHighlights,GRID_BATCH:GRID_BATCH,CONTROLS_IDLE_MS:CONTROLS_IDLE_MS,BG_VIDEO_URL:BG_VIDEO_URL,BG_VIDEO_LOCAL_URL:BG_VIDEO_LOCAL_URL,BG_VIDEO_URLS:BG_VIDEO_URLS,BG_VIDEO_INTERVAL_MS:BG_VIDEO_INTERVAL_MS,BG_IMAGE_MS:BG_IMAGE_MS,BG_COVER_URL:BG_COVER_URL,_scheduleBgNext:scheduleBgNext,_bgVideoState:function(){return{index:bgVideoIndex,current:bgVideoCurrent,failed:bgVideoFailed.slice(),started:bgVideoStarted,cyclePos:bgCyclePos,weatherShown:(function(){try{var w=$('bg-weather-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),newsShown:(function(){try{var w=$('bg-news-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),cinemaShown:(function(){try{var w=$('bg-cinema-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),coverShown:(function(){try{var w=$('bg-cover-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),coverTurn:bgCoverTurn};},_resetBgVideo:function(){bgCoverTurn=0;bgImagePhase=false;bgVideoIndex=0;bgVideoCurrent=-1;bgVideoFailed=[false,false];bgVideoStarted=false;bgCyclePos=0;weatherData=null;weatherFetchedAt=0;weatherFetching=null;newsData=null;newsFetchedAt=0;newsFetching=null;footballData=null;footballFetchedAt=0;footballFetching=null;cinemaData=null;cinemaFetchedAt=0;cinemaFetching=null;clearTimeout(bgVideoTimer);bgVideoTimer=null;clearTimeout(bgVideoHideTimer);hideBgVideo();try{localStorage.removeItem(WEATHER_CACHE_KEY);localStorage.removeItem(NEWS_CACHE_KEY);localStorage.removeItem(FOOTBALL_CACHE_KEY);localStorage.removeItem(CINEMA_CACHE_KEY);}catch(e){}},WEATHER_CITIES:WEATHER_CITIES,WEATHER_SHOW_MS:WEATHER_SHOW_MS,WEATHER_CACHE_MS:WEATHER_CACHE_MS,_weatherCondition:weatherCondition,_parseWeather:parseWeather,_weatherUrl:weatherUrl,_loadWeather:loadWeather,_showBgCycle:showBgCycle,_showBgWeather:showBgWeather,NEWS_RSS_URL:NEWS_RSS_URL,NEWS_SHOW_MS:NEWS_SHOW_MS,NEWS_CACHE_MS:NEWS_CACHE_MS,_parseNewsRss:parseNewsRss,_loadNews:loadNews,_showBgNews:showBgNews,FOOTBALL_RSS_URLS:FOOTBALL_RSS_URLS,_loadFootball:loadFootball,_renderFootballInto:renderFootballInto,BG_FIXED_COVER_URL:BG_FIXED_COVER_URL,SS_COVER_URLS:SS_COVER_URLS,_showFixedBgCover:showFixedBgCover,_renderSsCover:renderSsCover,CINEMA_SHOW_MS:CINEMA_SHOW_MS,CINEMA_CACHE_MS:CINEMA_CACHE_MS,_cinemaUrl:cinemaUrl,_parseCinema:parseCinema,_loadCinema:loadCinema,_showBgCinema:showBgCinema,SCREENSAVER_IDLE_MS:SCREENSAVER_IDLE_MS,SCREENSAVER_SHOW_MS:SCREENSAVER_SHOW_MS,SCREENSAVER_RECHECK_MS:SCREENSAVER_RECHECK_MS,_enterScreensaver:enterScreensaver,_exitScreensaver:exitScreensaver,_tryEnterScreensaver:tryEnterScreensaver,_noteUserActivity:noteUserActivity,_showScreensaverSlot:showScreensaverSlot,_videoIsTransmitting:videoIsTransmitting,_screensaverBlocked:screensaverBlocked,_screensaverState:function(){return{active:ssActive,slot:ssSlot,shown:ssShown,lastActivity:ssLastActivity,cinemaIndex:ssCinemaIndex,cinemaTotal:ssCinemaItems.length,cinemaDone:ssCinemaDone,coverTurn:ssCoverTurn};},SS_CINEMA_ITEM_MS:SS_CINEMA_ITEM_MS,_ssCinemaList:ssCinemaList,_startSsCinema:startSsCinema,_finishSsCinema:finishSsCinema,_resetScreensaver:function(){if(ssActive)exitScreensaver();clearTimeout(ssTimer);ssTimer=null;clearTimeout(ssCycleTimer);ssCycleTimer=null;ssSlot=0;ssShown='';ssLastFocus=null;ssSwallowClickUntil=0;ssCinemaDone=false;ssCinemaItems=[];ssCinemaIndex=0;clearTimeout(ssCinemaTimer);ssCinemaTimer=null;ssLastSchedule=0;var w=$('screensaver');if(w)w.classList.add('hidden');},_ensurePlayerSound:ensurePlayerSound,_showLoadingAd:showLoadingAd,_hideLoadingAd:hideLoadingAd,_loadingAdVisible:loadingAdVisible,PROPAGANDA_JSON_URL:PROPAGANDA_JSON_URL,PROPAGANDA_SITE_URL:PROPAGANDA_SITE_URL,PROPAGANDA_IMAGE_DEFAULT:PROPAGANDA_IMAGE_DEFAULT,PROPAGANDA_DEFAULT:PROPAGANDA_DEFAULT,_normalizePropaganda:normalizePropaganda,_applyPropagandaConfig:applyPropagandaConfig,_loadPropaganda:loadPropaganda,_showPropaganda:showPropaganda,_hidePropaganda:hidePropaganda,_maybeShowPropaganda:maybeShowPropaganda,_closePropaganda:closePropaganda,_openPropaganda:openPropaganda,_propagandaState:propagandaState,_resetPropaganda:resetPropaganda,_schedulePropaganda:schedulePropaganda,_propagandaOnPlayStart:propagandaOnPlayStart,_refreshPropagandaEmbed:refreshPropagandaEmbed,_propagandaEmbedLoaded:propagandaEmbedLoaded,_propagandaEmbedFailed:propagandaEmbedFailed,_schedulePropagandaRefresh:schedulePropagandaRefresh,PROPAGANDA_EMBED_TIMEOUT_MS:PROPAGANDA_EMBED_TIMEOUT_MS,_enterMiniCatalog:enterMiniCatalog,INTRO_MS:INTRO_MS,_syncChatViewport:syncChatViewport,_bindChatViewport:bindChatViewport,_scrollChatMessagesToEnd:scrollChatMessagesToEnd,_isSiteBrowser:isSiteBrowser,_requestSiteFullscreen:requestSiteFullscreen,_bindSiteFullscreen:bindSiteFullscreen,_siteFullscreenState:function(){return{done:siteFullscreenDone,pending:siteFullscreenPending,bound:siteFullscreenBound};},_resetSiteFullscreen:function(){siteFullscreenDone=false;siteFullscreenPending=false;},_miniPlayerDragStart:miniPlayerDragStart,_miniPlayerDragMove:miniPlayerDragMove,_miniPlayerDragEnd:miniPlayerDragEnd,_miniPlayerOffset:function(){return Object.assign({},miniPlayerOffset);},_resetMiniPlayerDrag:function(){miniPlayerOffset={x:0,y:0};miniPlayerDrag=null;miniPlayerDragMovedUntil=0;applyMiniPlayerPosition();},_applyMiniPlayerPosition:applyMiniPlayerPosition,_exitMiniCatalog:exitMiniCatalog,_toggleMiniStrip:toggleMiniStrip,_renderMiniStrip:renderMiniStrip,_seekPlayer:seekPlayer,_togglePlayPause:togglePlayPause,_openMiniCatalogStrip:openMiniCatalogStrip,_isSeekableNow:isSeekableNow,_overlayCatalogPayload:overlayCatalogPayload,_selectOverlayCatalog:selectOverlayCatalog,_maybeAskOverlayPermission:maybeAskOverlayPermission,_answerOverlayPermission:answerOverlayPermission,_recheckOverlayPermission:recheckOverlayPermission,_overlayPermissionCardVisible:overlayPermissionCardVisible,_checkForUpdate:checkForUpdate,_updateInfoIfNewer:updateInfoIfNewer,_answerUpdate:answerUpdate,_onUpdateProgress:onUpdateProgress,_resetUpdateCheck:function(){updateChecked=false;pendingUpdate=null;updateDownloading=false;updateInstalling=false;updateReady=false;updateDeferredCode=0;updateLastCheckAt=0;updateHiddenAt=0;clearInterval(updatePeriodicTimer);updatePeriodicTimer=null;try{localStorage.removeItem(UPDATE_READY_KEY);}catch(e){}hideUpdateCard();setUpdatePill(null);},_restartAppFromLogo:restartAppFromLogo,_handleVisibilityForUpdate:handleVisibilityForUpdate,_updateCheckUrl:updateCheckUrl,_setUpdateRetryDelays:function(d){UPDATE_RETRY_DELAYS=d;},_updateState:function(){return{checked:updateChecked,lastCheckAt:updateLastCheckAt,hiddenAt:updateHiddenAt,pending:pendingUpdate,ready:updateReady,downloading:updateDownloading,installing:updateInstalling,deferredCode:updateDeferredCode,periodicMs:UPDATE_PERIODIC_MS};},_schedulePeriodicUpdateCheck:schedulePeriodicUpdateCheck,_startAutoUpdateDownload:startAutoUpdateDownload,_handleNewerUpdate:handleNewerUpdate,_showUpdateCard:showUpdateCard,UPDATE_PERIODIC_MS:UPDATE_PERIODIC_MS,UPDATE_READY_KEY:UPDATE_READY_KEY,APP_VERSION_CODE:APP_VERSION_CODE,UPDATE_JSON_URL:UPDATE_JSON_URL,SUPER_ANIME_URL:SUPER_ANIME_URL,CHAT_TOPIC:CHAT_TOPIC,CHAT_BROKER_URL:CHAT_BROKER_URL,CHAT_ROOMS:CHAT_ROOMS,_chatBlockedReason:chatBlockedReason,_validChatPhone:validChatPhone,_formatChatPhone:formatChatPhone,_maskChatPhoneInput:maskChatPhoneInput,_openChatPeople:openChatPeople,_openPrivateChat:openPrivateChat,_backToChatRooms:backToChatRooms,_chatPeopleList:chatPeopleList,_dictateChat:dictateChat,_dictateSearch:dictateSearch,_onSpeechResult:onSpeechResult,_onSpeechError:onSpeechError,_onSearchInput:onSearchInput,CHAT_PRIVATE_TOPIC:CHAT_PRIVATE_TOPIC,_openChat:openChat,_closeChat:closeChat,_minimizeChat:minimizeChat,_submitChatRegister:submitChatRegister,_submitChatMessage:submitChatMessage,_handleChatPayload:handleChatPayload,_changeChatName:changeChatName,_setChatRoom:setChatRoom,_chatRoomTopic:chatRoomTopic,_reactChatMessage:reactChatMessage,_toggleChatEmojis:toggleChatEmojis,_insertChatEmoji:insertChatEmoji,_sendChatPhotoData:sendChatPhotoData,_sendChatAudioData:sendChatAudioData,_sendChatAudioParts:sendChatAudioParts,_handleChatAudioPart:handleChatAudioPart,CHAT_AUDIO_PART_CHARS:CHAT_AUDIO_PART_CHARS,_toggleChatAudio:toggleChatAudio,_toggleChatRecording:toggleChatRecording,_chatMicPointerDown:chatMicPointerDown,_chatMicPointerMove:chatMicPointerMove,_chatMicPointerUp:chatMicPointerUp,_onChatAudioLevel:onChatAudioLevel,_cancelChatRecording:cancelChatRecording,_sendPendingChatAudio:sendPendingChatAudio,_playPendingChatAudio:playPendingChatAudio,_chatPendingAudio:function(){return chatPendingAudio;},_bindChatMicButton:bindChatMicButton,_stopChatRecording:stopChatRecording,_onChatAudioResult:onChatAudioResult,_onChatAudioError:onChatAudioError,_onChatAudioStarted:onChatAudioStarted,_chatAudioRecordingActive:chatAudioRecordingActive,_maybeNotifyChatMessage:maybeNotifyChatMessage,_chatNotificationPayload:chatNotificationPayload,_enableChatNotifications:enableChatNotifications,_syncChatNotificationService:syncChatNotificationService,_openChatNotification:openChatNotification,_setChatNotifyHooks:function(h){chatNotifyHooks=h;},_shareWatchingInChat:shareWatchingInChat,_currentWatchingTitle:currentWatchingTitle,_toggleChatAdminForm:toggleChatAdminForm,_submitChatAdmin:submitChatAdmin,_changeChatAdminCode:changeChatAdminCode,_exitChatAdmin:exitChatAdmin,_adminDeleteChatMessage:adminDeleteChatMessage,_adminPinChatMessage:adminPinChatMessage,_adminUnpinChat:adminUnpinChat,_adminMuteChatMessage:adminMuteChatMessage,_chatHashCode:chatHashCode,_resetChatRate:function(){chatLastSentAt=0;},_setChatTransport:function(fn){chatTransport=fn;chatConnected=!!fn;},_chatState:function(){return{name:chatName,phone:chatPhone,registered:chatRegistered(),view:chatView,privatePeer:chatPrivatePeer,privateByPeer:chatPrivateByPeer,privateUnread:Object.assign({},chatPrivateUnread),people:chatPeopleList(),wavePrivate:chatWavePrivate,clientId:chatClientId,panelOpen:chatPanelOpen,minimized:chatMinimized,connected:chatConnected,unread:chatTotalUnread(),room:chatRoom,waveVisible:chatWaveIsVisible(),waveRoom:chatWaveRoom,unreadByRoom:Object.assign({},chatUnreadByRoom),messages:(chatMessagesByRoom[chatRoom]||[]).slice(),messagesByRoom:chatMessagesByRoom,pinned:Object.assign({},chatPinned),admin:chatAdmin,mutedUntil:chatMutedUntil(),online:chatOnlineCount(),onlineTotal:chatOnlineTotal(),vote:appVoteCounts(),expiredIds:Object.assign({},chatExpiredIds),recording:chatAudioRecordingActive(),previewEnabled:chatPreviewEnabled,previewVisible:chatPreviewIsVisible(),focusOutside:chatFocusOutside};},_showChatWave:showChatWave,_hideChatWave:hideChatWave,_showChatPlayPreview:showChatPlayPreview,_hideChatPlayPreview:hideChatPlayPreview,_chatPreviewIsVisible:chatPreviewIsVisible,_setChatPreviewEnabled:setChatPreviewEnabled,_toggleChatPreview:toggleChatPreview,_syncChatPreviewToggle:syncChatPreviewToggle,_focusContentBehindChat:focusContentBehindChat,_focusChatFromContent:focusChatFromContent,_isInsideChat:isInsideChat,_contentFocusablesBehindChat:contentFocusablesBehindChat,_openChatFromWave:openChatFromWave,_connectChatInBackground:connectChatInBackground,CHAT_WAVE_MS:CHAT_WAVE_MS,CHAT_VOTE_TOPIC:CHAT_VOTE_TOPIC,CHAT_REI_MSG_TTL_MS:CHAT_REI_MSG_TTL_MS,APP_SHARE_URL:APP_SHARE_URL,APP_SHARE_TEXT:APP_SHARE_TEXT,_isReiDoApkChatName:isReiDoApkChatName,_chatMessageExpiredAt:chatMessageExpiredAt,_sweepExpiredChatMessages:sweepExpiredChatMessages,_chatOnlineTotal:chatOnlineTotal,_refreshOnlineCounters:refreshOnlineCounters,_voteApp:voteApp,_appVoteCounts:appVoteCounts,_renderAppVote:renderAppVote,_shareApp:shareApp,_communityHomeHtml:communityHomeHtml,_setShareHooks:function(h){shareHooks=h;},_loadChatIdentity:loadChatIdentity,_chatRegistered:chatRegistered,_resetChat:function(){hideChatWave();hideChatPlayPreview();chatPreviewEnabled=true;chatFocusOutside=false;chatLastContentFocus=null;chatExpiredIds={};appVotes={};myAppVote='';appVoteLoaded=false;shareHooks=null;clearTimeout(chatExpiryTimer);chatExpiryTimer=null;chatWaveRoom='geral';chatName='';chatPhone='';chatView='room';chatPrivatePeer=null;chatPrivateByPeer={};chatPrivateUnread={};chatPeople={};chatEditingRegister=false;chatPanelOpen=false;chatMinimized=false;chatDesired=false;chatConnected=false;chatRoom='geral';chatMessagesByRoom={geral:[],suporte:[],filmes:[],series:[],roleta:[]};chatMessages=chatMessagesByRoom.geral;chatUnreadByRoom={geral:0,suporte:0,filmes:0,series:0,roleta:0};chatPinned={};chatAdmin=false;chatAdminFormOpen=false;chatMutedMap={};chatSeenIds={};chatPresence={};chatUnread=0;chatLastSentAt=0;chatTransport=null;chatNotifyHooks=null;chatNativeRecording=false;chatRecorder=null;chatPendingAudio=null;chatRecordMode='';try{localStorage.removeItem(CHAT_NAME_KEY);localStorage.removeItem(CHAT_PHONE_KEY);localStorage.removeItem(CHAT_PEOPLE_KEY);localStorage.removeItem(CHAT_ADMIN_KEY);localStorage.removeItem(CHAT_ADMIN_HASH_KEY);localStorage.removeItem(CHAT_MUTED_KEY);localStorage.removeItem(CHAT_EXPIRED_KEY);localStorage.removeItem(APP_VOTE_KEY);localStorage.removeItem(CHAT_PREVIEW_KEY);}catch(e){}},ROLETA_JSON_URL:ROLETA_JSON_URL,ROLETA_TOPIC:ROLETA_TOPIC,ROLETA_DEFAULT:ROLETA_DEFAULT,_normalizeRoleta:normalizeRoleta,_brasiliaParts:brasiliaParts,_roletaJanela:roletaJanela,_roletaNomeValido:roletaNomeValido,ROLETA_LIMITE_CADASTROS:ROLETA_LIMITE_CADASTROS,ROLETA_ESGOTADO_TEXTO:ROLETA_ESGOTADO_TEXTO,_roletaCadastroInfo:roletaCadastroInfo,_roletaVagasConhecidas:roletaVagasConhecidas,_roletaJaCadastrado:roletaJaCadastrado,_roletaBannerHtml:roletaBannerHtml,ROLETA_MENSAGEM_PADRAO:ROLETA_MENSAGEM_PADRAO,_roletaMensagemResumo:roletaMensagemResumo,_copiarMensagemRoleta:copiarMensagemRoleta,_openRoleta:openRoleta,_fecharRoleta:fecharRoleta,_submitRoleta:submitRoleta,_publishRoletaPendente:publishRoletaPendente,_openRoletaLive:openRoletaLive,ROLETA_CANAL_HTTPS:ROLETA_CANAL_HTTPS,_roletaEnviarHttps:roletaEnviarHttps,_applyRoletaConfig:applyRoletaConfig,_loadRoleta:loadRoleta,_roletaState:roletaState,_resetRoleta:resetRoleta,_renderRoletaCard:renderRoletaCard,ROLETA_LIVE_STATE_TOPIC:ROLETA_LIVE_STATE_TOPIC,ROLETA_LIVE_AUDIO_TOPIC:ROLETA_LIVE_AUDIO_TOPIC,ROLETA_LIVE_NOTIF_TOPIC:ROLETA_LIVE_NOTIF_TOPIC,ROLETA_LIVE_ASSISTINDO_TOPIC:ROLETA_LIVE_ASSISTINDO_TOPIC,ROLETA_LIVE_CANAL_HTTPS:ROLETA_LIVE_CANAL_HTTPS,ROLETA_LIVE_AUDIO_CANAL_HTTPS:ROLETA_LIVE_AUDIO_CANAL_HTTPS,ROLETA_LIVE_NOTIF_CANAL_HTTPS:ROLETA_LIVE_NOTIF_CANAL_HTTPS,ROLETA_INSCRICOES_CANAL_HTTPS:ROLETA_INSCRICOES_CANAL_HTTPS,_roletaLiveState:roletaLiveState,_roletaLiveMicAtivo:roletaLiveMicAtivo,_roletaLiveDesbloquearAudio:roletaLiveDesbloquearAudio,_handleRoletaLiveState:handleRoletaLiveState,_handleRoletaLiveAudio:handleRoletaLiveAudio,_handleRoletaLiveNotificacao:handleRoletaLiveNotificacao,_handleRoletaLiveComecou:handleRoletaLiveComecou,_roletaLiveCanonicoComecou:roletaLiveCanonicoComecou,_roletaLiveNormalizarComecou:roletaLiveNormalizarComecou,_mostrarRoletaLiveComecou:mostrarRoletaLiveComecou,_fecharRoletaLiveComecou:fecharRoletaLiveComecou,_abrirRoletaLiveDoComecou:abrirRoletaLiveDoComecou,_roletaLiveComecouVisivel:roletaLiveComecouVisivel,_setRoletaLiveComecouHooks:function(h){roletaLiveComecouHooks=h;},_handleRoletaLiveInscricao:handleRoletaLiveInscricao,_handleRoletaLiveAssistindo:handleRoletaLiveAssistindo,_roletaLiveParticipantes:roletaLiveParticipantes,_roletaLiveCanonico:roletaLiveCanonico,_roletaLiveCanonicoEstado:roletaLiveCanonicoEstado,_roletaLiveCanonicoNotificacao:roletaLiveCanonicoNotificacao,_roletaLiveCanonicoAudio:roletaLiveCanonicoAudio,_roletaLiveNormalizarEstado:roletaLiveNormalizarEstado,_roletaLiveGiroAngulo:roletaLiveGiroAngulo,_roletaLiveOrdemAtual:roletaLiveOrdemAtual,_abrirRoletaLive:abrirRoletaLive,_fecharRoletaLive:fecharRoletaLive,_roletaLiveIsOpen:roletaLiveIsOpen,_renderRoletaLive:renderRoletaLive,_renderRoletaLiveChat:renderRoletaLiveChat,_submitRoletaLive:submitRoletaLive,_submitRoletaLiveChat:submitRoletaLiveChat,_copiarCodigoRoletaLive:copiarCodigoRoletaLive,_fecharRoletaLiveGanhou:fecharRoletaLiveGanhou,_roletaLiveAssistindoCount:roletaLiveAssistindoCount,_publicarRoletaLiveAssistindo:publicarRoletaLiveAssistindo,_roletaLiveBuscarEstadoHttps:roletaLiveBuscarEstadoHttps,_roletaLiveBuscarInscricoesHttps:roletaLiveBuscarInscricoesHttps,_roletaLiveBuscarNotificacaoHttps:roletaLiveBuscarNotificacaoHttps,_roletaLiveBuscarAudioHttps:roletaLiveBuscarAudioHttps,_iniciarRoletaLive:iniciarRoletaLive,_resetRoletaLive:resetRoletaLive,_roletaAparelhoId:roletaAparelhoId,_setRoletaLiveAudioHooks:function(h){roletaLiveAudioHooks=h;},_setAvisoPublicJwkForTest:function(jwk){avisoPublicJwkTeste=jwk||null;avisoChavePublica=null;},_setAvisoPublicJwksForTest:function(jwks){avisoPublicJwksTeste=(jwks&&jwks.length)?jwks.slice():null;avisoChavePublica=null;},_atualizarRoletaLiveTopo:atualizarRoletaLiveTopo,_gerarTeste:gerarTeste,GERAR_MANUTENCAO:false,GERAR_CONTA_KEY:GERAR_CONTA_KEY,_gerarContaSalva:gerarContaSalva,_copiarDadosGerar:copiarDadosGerar,_tentarGerarDeNovo:tentarGerarDeNovo,_fecharGerar:fecharGerar,_gerarAparelhoId:gerarAparelhoId,_fetchGerarServidorAtual:fetchGerarServidorAtual,_requestGerarTeste:requestGerarTeste,_normalizeGerarServidor:normalizeGerarServidor,_gerarValidadeTexto:gerarValidadeTexto,_gerarCardIsOpen:gerarCardIsOpen,_gerarState:gerarState,_resetGerar:resetGerar,GERAR_LISTA_URL:GERAR_LISTA_URL,GERAR_LISTA_KEY:GERAR_LISTA_KEY,GERAR_TESTE_KEY:GERAR_TESTE_KEY,_gerarTesteValidade:gerarTesteValidade,_aplicarListaLivreGerar:aplicarListaLivreGerar,CONTEUDO_ITEM_TOPIC:CONTEUDO_ITEM_TOPIC,CONTEUDO_CANAL_HTTPS:CONTEUDO_CANAL_HTTPS,CONTEUDO_HISTORICO_HTTPS:CONTEUDO_HISTORICO_HTTPS,CONTEUDO_KEY:CONTEUDO_KEY,_conteudoCanonico:conteudoCanonico,_conteudoNormalizar:conteudoNormalizar,_handleConteudoItem:handleConteudoItem,_conteudoItensVisiveis:conteudoItensVisiveis,_resetConteudoPainel:resetConteudoPainel,_conteudoBuscarHttps:conteudoBuscarHttps,_iniciarConteudoPainel:iniciarConteudoPainel,_conteudoCategoriaDe:conteudoCategoriaDe,_conteudoReaplicarGerar:conteudoReaplicarGerar,GERAR_SERVIDOR_JSON_URL:GERAR_SERVIDOR_JSON_URL,GERAR_SERVIDOR_RESERVA:GERAR_SERVIDOR_RESERVA,GERAR_APARELHO_KEY:GERAR_APARELHO_KEY,_syncFirstEntry:syncFirstEntry,_firstEntryActive:function(){return firstEntryActive;},_submitFirstPlaylist:submitFirstPlaylist,_submitFirstXtream:submitFirstXtream,_openRadio:openRadio,_closeRadioView:closeRadioView,_loadRadioStations:loadRadioStations,_playRadioStation:playRadioStation,_toggleRadioPlay:toggleRadioPlay,_radioPrevNext:radioPrevNext,_radioToggleFav:radioToggleFav,_setRadioChip:setRadioChip,_cycleRadioSort:cycleRadioSort,_shareRadioStation:shareRadioStation,_setRadioVolume:setRadioVolume,_stopRadioForVideo:stopRadioForVideo,_radioState:radioState,_resetRadio:resetRadio,_radioFilterStations:radioFilterStations,_radioGenreChips:radioGenreChips,_radioNormalizeRb:radioNormalizeRb,_radioNormalizeZeno:radioNormalizeZeno,RADIO_FAVS_KEY:RADIO_FAVS_KEY,_openSuperAnime:openSuperAnime,_closeSuperAnime:closeSuperAnime,_superAnimeEntriesFromText:superAnimeEntriesFromText,CAIXA_MENSAGENS_KEY:CAIXA_MENSAGENS_KEY,CAIXA_MENSAGENS_TTL_MS:CAIXA_MENSAGENS_TTL_MS,_caixaGuardar:caixaGuardar,_caixaLer:caixaLer,_caixaPurgar:caixaPurgar,_caixaNaoVistas:caixaNaoVistas,_caixaLimparTexto:caixaLimparTexto,_caixaLinkSeguro:caixaLinkSeguro,_abrirCaixaMensagens:abrirCaixaMensagens,_fecharCaixaMensagens:fecharCaixaMensagens,_abrirCaixaDetalhe:abrirCaixaDetalhe,_voltarCaixaLista:voltarCaixaLista,_caixaAcaoPrincipal:caixaAcaoPrincipal,_copiarCaixaMensagem:copiarCaixaMensagem,_caixaAberta:caixaAberta,_caixaState:caixaState,_resetCaixaMensagens:resetCaixaMensagens,_iniciarCaixaMensagens:iniciarCaixaMensagens,GALERIA_ITEM_TOPIC:GALERIA_ITEM_TOPIC,GALERIA_PEDACO_TOPIC:GALERIA_PEDACO_TOPIC,GALERIA_KEY:GALERIA_KEY,GALERIA_EXCLUIDOS_KEY:GALERIA_EXCLUIDOS_KEY,GALERIA_MAX_BYTES:GALERIA_MAX_BYTES,GALERIA_PEDACO_BYTES:GALERIA_PEDACO_BYTES,_galeriaCanonicoItem:galeriaCanonicoItem,_galeriaCanonicoPedaco:galeriaCanonicoPedaco,_galeriaNormalizarItem:galeriaNormalizarItem,_galeriaNormalizarPedaco:galeriaNormalizarPedaco,_handleGaleriaItem:handleGaleriaItem,_handleGaleriaPedaco:handleGaleriaPedaco,_abrirGaleria:abrirGaleria,_fecharGaleria:fecharGaleria,_galeriaAberta:galeriaAberta,_renderGaleria:renderGaleria,_galeriaHomeHtml:galeriaHomeHtml,_baixarGaleriaItem:baixarGaleriaItem,_excluirGaleriaItem:excluirGaleriaItem,_galeriaItensVisiveis:galeriaItensVisiveis,_galeriaMontarPedacos:galeriaMontarPedacos,_galeriaSha256Hex:galeriaSha256Hex,_galeriaNomeArquivoSeguro:galeriaNomeArquivoSeguro,_galeriaTamanhoTexto:galeriaTamanhoTexto,_galeriaState:galeriaState,_resetGaleria:resetGaleria,_setGaleriaHooks:function(h){galeriaHooks=h;},_fecharGaleriaNovo:fecharGaleriaNovo,GALERIA_TEMP_KEY:GALERIA_TEMP_KEY,_galeriaAgrupar:galeriaAgrupar,_galeriaTempVisiveis:galeriaTempVisiveis,_galeriaTempPurgar:galeriaTempPurgar,_abrirGaleriaDetalhe:abrirGaleriaDetalhe,_voltarGaleriaLista:voltarGaleriaLista,_galeriaBuscar:galeriaBuscar,_limparBuscaGaleria:limparBuscaGaleria,_galeriaFiltrar:galeriaFiltrar,_abrirGaleriaCategoria:abrirGaleriaCategoria,_voltarGaleriaCategorias:voltarGaleriaCategorias,_galeriaQuantoFaltaTexto:galeriaQuantoFaltaTexto,_abrirGerarSms:abrirGerarSms,_fecharGerarSms:fecharGerarSms,_gerarSmsAberta:gerarSmsAberta,_gerarSmsState:gerarSmsState,_resetGerarSms:resetGerarSms,_gerarSmsGerarEndereco:gerarSmsGerarEndereco,_gerarSmsAtualizar:gerarSmsAtualizar,_gerarSmsAbrirMensagem:gerarSmsAbrirMensagem,_gerarSmsAbrirServico:gerarSmsAbrirServico,_gerarSmsExtrairOtp:gerarSmsExtrairOtp,_setGerarSmsHooks:function(h){gerarSmsHooks=h;},_renderGerarSms:renderGerarSms,_homeAreasHtml:homeAreasHtml,_anoNovoBannerHtml:anoNovoBannerHtml,AVISO_PUBLIC_JWK:AVISO_PUBLIC_JWK,AVISO_PUBLIC_JWK_NOVA:AVISO_PUBLIC_JWK_NOVA,_verificarAssinaturaCanon:verificarAssinaturaCanon,_caixaPodeVer:caixaPodeVer,_abrirCadastroCaixa:abrirCadastroCaixa,ROLETA_SOM_KEY:ROLETA_SOM_KEY,_roletaSomLigado:roletaSomLigado,_alternarSomRoleta:alternarSomRoleta,_roletaSomTiqueTempos:roletaSomTiqueTempos,_roletaSomFestaNotas:roletaSomFestaNotas,_roletaSomVolume:roletaSomVolume,_roletaSomAgendarGiro:roletaSomAgendarGiro,_roletaSomFesta:roletaSomFesta,_roletaSomPararGiro:roletaSomPararGiro,_roletaSomDesbloquear:roletaSomDesbloquear,_roletaSomState:roletaSomState,_resetRoletaSom:resetRoletaSom,_setRoletaSomHooks:function(h){roletaSomHooks=h;},AVISO_TOPIC:AVISO_TOPIC,_handleAvisoPayload:handleAvisoPayload,_avisoGuardarNaCaixa:avisoGuardarNaCaixa,_avisoValidarCampos:avisoValidarCampos,_avisoCanonico:avisoCanonico,_avisoState:avisoState,_resetAviso:resetAviso,_fecharAvisoRei:fecharAvisoRei,AVISO_CANAL_HTTPS:AVISO_CANAL_HTTPS,_avisoBuscarHttps:avisoBuscarHttps,_avisoDecidirVaga:avisoDecidirVaga,_handleAvisoVaga:handleAvisoVaga,_avisoRegistrarVaga:avisoRegistrarVaga,_copiarAvisoRei:copiarAvisoRei,_mostrarAvisoRei:mostrarAvisoRei,_avisoCompletarTexto:avisoCompletarTexto,_avisoDigitandoState:function(){return avisoDigitando;},_avisoRolandoState:function(){return avisoRolando;},_avisoRolarTexto:avisoRolarTexto,PRESENCA24_TOPIC:PRESENCA24_TOPIC,PRESENCA24_JANELA_MS:PRESENCA24_JANELA_MS,_presenca24Count:presenca24Count,_presenca24Texto:presenca24Texto,_presenca24Html:presenca24Html,_registrarPresenca24:registrarPresenca24,_handlePresenca24:handlePresenca24,_renderPresenca24:renderPresenca24,_resetPresenca24:resetPresenca24,_presenca24AparelhoId:presenca24AparelhoId,CHAT_PRESENCE_TTL_MS:CHAT_PRESENCE_TTL_MS,_chatPresenceFresh:chatPresenceFresh,_chatOnlinePeople:chatOnlinePeople,_printParaChat:printParaChat,_capturarPrintDoPlay:capturarPrintDoPlay,_setPrintHooks:function(h){printHooks=h;},_capturarPaginaDoCatalogo:capturarPaginaDoCatalogo,_restaurarPaginaDoCatalogo:restaurarPaginaDoCatalogo,_aplicarPaginaNaGaveta:aplicarPaginaNaGaveta,_paginaDoPlayState:paginaDoPlayState,_agoraState:function(){return{tab:agoraTab,category:agoraCategory,drawerOpen:drawerIsOpen()};},
+    trimCatalogForCache:trimCatalogForCache,pipAspectRatio:pipAspectRatio,pipStateFrom:pipStateFrom,recentHighlights:recentHighlights,GRID_BATCH:GRID_BATCH,CONTROLS_IDLE_MS:CONTROLS_IDLE_MS,BG_VIDEO_URL:BG_VIDEO_URL,BG_VIDEO_LOCAL_URL:BG_VIDEO_LOCAL_URL,BG_VIDEO_URLS:BG_VIDEO_URLS,BG_VIDEO_INTERVAL_MS:BG_VIDEO_INTERVAL_MS,BG_IMAGE_MS:BG_IMAGE_MS,BG_COVER_URL:BG_COVER_URL,_scheduleBgNext:scheduleBgNext,_bgVideoState:function(){return{index:bgVideoIndex,current:bgVideoCurrent,failed:bgVideoFailed.slice(),started:bgVideoStarted,cyclePos:bgCyclePos,weatherShown:(function(){try{var w=$('bg-weather-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),newsShown:(function(){try{var w=$('bg-news-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),cinemaShown:(function(){try{var w=$('bg-cinema-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),coverShown:(function(){try{var w=$('bg-cover-wrap');return !!(w&&w.classList.contains('show'));}catch(e){return false;}})(),coverTurn:bgCoverTurn};},_resetBgVideo:function(){bgCoverTurn=0;bgImagePhase=false;bgVideoIndex=0;bgVideoCurrent=-1;bgVideoFailed=[false,false];bgVideoStarted=false;bgCyclePos=0;weatherData=null;weatherFetchedAt=0;weatherFetching=null;newsData=null;newsFetchedAt=0;newsFetching=null;footballData=null;footballFetchedAt=0;footballFetching=null;cinemaData=null;cinemaFetchedAt=0;cinemaFetching=null;clearTimeout(bgVideoTimer);bgVideoTimer=null;clearTimeout(bgVideoHideTimer);hideBgVideo();try{localStorage.removeItem(WEATHER_CACHE_KEY);localStorage.removeItem(NEWS_CACHE_KEY);localStorage.removeItem(FOOTBALL_CACHE_KEY);localStorage.removeItem(CINEMA_CACHE_KEY);}catch(e){}},WEATHER_CITIES:WEATHER_CITIES,WEATHER_SHOW_MS:WEATHER_SHOW_MS,WEATHER_CACHE_MS:WEATHER_CACHE_MS,_weatherCondition:weatherCondition,_parseWeather:parseWeather,_weatherUrl:weatherUrl,_loadWeather:loadWeather,_showBgCycle:showBgCycle,_showBgWeather:showBgWeather,NEWS_RSS_URL:NEWS_RSS_URL,NEWS_SHOW_MS:NEWS_SHOW_MS,NEWS_CACHE_MS:NEWS_CACHE_MS,_parseNewsRss:parseNewsRss,_loadNews:loadNews,_showBgNews:showBgNews,FOOTBALL_RSS_URLS:FOOTBALL_RSS_URLS,_loadFootball:loadFootball,_renderFootballInto:renderFootballInto,BG_FIXED_COVER_URL:BG_FIXED_COVER_URL,SS_COVER_URLS:SS_COVER_URLS,_showFixedBgCover:showFixedBgCover,_renderSsCover:renderSsCover,CINEMA_SHOW_MS:CINEMA_SHOW_MS,CINEMA_CACHE_MS:CINEMA_CACHE_MS,_cinemaUrl:cinemaUrl,_parseCinema:parseCinema,_loadCinema:loadCinema,_showBgCinema:showBgCinema,SCREENSAVER_IDLE_MS:SCREENSAVER_IDLE_MS,SCREENSAVER_SHOW_MS:SCREENSAVER_SHOW_MS,SCREENSAVER_RECHECK_MS:SCREENSAVER_RECHECK_MS,_enterScreensaver:enterScreensaver,_exitScreensaver:exitScreensaver,_tryEnterScreensaver:tryEnterScreensaver,_noteUserActivity:noteUserActivity,_showScreensaverSlot:showScreensaverSlot,_videoIsTransmitting:videoIsTransmitting,_screensaverBlocked:screensaverBlocked,_screensaverState:function(){return{active:ssActive,slot:ssSlot,shown:ssShown,lastActivity:ssLastActivity,cinemaIndex:ssCinemaIndex,cinemaTotal:ssCinemaItems.length,cinemaDone:ssCinemaDone,coverTurn:ssCoverTurn};},SS_CINEMA_ITEM_MS:SS_CINEMA_ITEM_MS,_ssCinemaList:ssCinemaList,_startSsCinema:startSsCinema,_finishSsCinema:finishSsCinema,_resetScreensaver:function(){if(ssActive)exitScreensaver();clearTimeout(ssTimer);ssTimer=null;clearTimeout(ssCycleTimer);ssCycleTimer=null;ssSlot=0;ssShown='';ssLastFocus=null;ssSwallowClickUntil=0;ssCinemaDone=false;ssCinemaItems=[];ssCinemaIndex=0;clearTimeout(ssCinemaTimer);ssCinemaTimer=null;ssLastSchedule=0;var w=$('screensaver');if(w)w.classList.add('hidden');},_ensurePlayerSound:ensurePlayerSound,_showLoadingAd:showLoadingAd,_hideLoadingAd:hideLoadingAd,_loadingAdVisible:loadingAdVisible,PROPAGANDA_JSON_URL:PROPAGANDA_JSON_URL,PROPAGANDA_SITE_URL:PROPAGANDA_SITE_URL,PROPAGANDA_IMAGE_DEFAULT:PROPAGANDA_IMAGE_DEFAULT,PROPAGANDA_DEFAULT:PROPAGANDA_DEFAULT,_normalizePropaganda:normalizePropaganda,_applyPropagandaConfig:applyPropagandaConfig,_loadPropaganda:loadPropaganda,_showPropaganda:showPropaganda,_hidePropaganda:hidePropaganda,_maybeShowPropaganda:maybeShowPropaganda,_closePropaganda:closePropaganda,_openPropaganda:openPropaganda,_propagandaState:propagandaState,_resetPropaganda:resetPropaganda,_schedulePropaganda:schedulePropaganda,_propagandaOnPlayStart:propagandaOnPlayStart,_refreshPropagandaEmbed:refreshPropagandaEmbed,_propagandaEmbedLoaded:propagandaEmbedLoaded,_propagandaEmbedFailed:propagandaEmbedFailed,_schedulePropagandaRefresh:schedulePropagandaRefresh,PROPAGANDA_EMBED_TIMEOUT_MS:PROPAGANDA_EMBED_TIMEOUT_MS,_enterMiniCatalog:enterMiniCatalog,INTRO_MS:INTRO_MS,_syncChatViewport:syncChatViewport,_bindChatViewport:bindChatViewport,_scrollChatMessagesToEnd:scrollChatMessagesToEnd,_isSiteBrowser:isSiteBrowser,_requestSiteFullscreen:requestSiteFullscreen,_bindSiteFullscreen:bindSiteFullscreen,_siteFullscreenState:function(){return{done:siteFullscreenDone,pending:siteFullscreenPending,bound:siteFullscreenBound};},_resetSiteFullscreen:function(){siteFullscreenDone=false;siteFullscreenPending=false;},_miniPlayerDragStart:miniPlayerDragStart,_miniPlayerDragMove:miniPlayerDragMove,_miniPlayerDragEnd:miniPlayerDragEnd,_miniPlayerOffset:function(){return Object.assign({},miniPlayerOffset);},_resetMiniPlayerDrag:function(){miniPlayerOffset={x:0,y:0};miniPlayerDrag=null;miniPlayerDragMovedUntil=0;applyMiniPlayerPosition();},_applyMiniPlayerPosition:applyMiniPlayerPosition,_exitMiniCatalog:exitMiniCatalog,_toggleMiniStrip:toggleMiniStrip,_renderMiniStrip:renderMiniStrip,_seekPlayer:seekPlayer,_togglePlayPause:togglePlayPause,_openMiniCatalogStrip:openMiniCatalogStrip,_isSeekableNow:isSeekableNow,_overlayCatalogPayload:overlayCatalogPayload,_selectOverlayCatalog:selectOverlayCatalog,_maybeAskOverlayPermission:maybeAskOverlayPermission,_answerOverlayPermission:answerOverlayPermission,_recheckOverlayPermission:recheckOverlayPermission,_overlayPermissionCardVisible:overlayPermissionCardVisible,_checkForUpdate:checkForUpdate,_updateInfoIfNewer:updateInfoIfNewer,_answerUpdate:answerUpdate,_onUpdateProgress:onUpdateProgress,_resetUpdateCheck:function(){updateChecked=false;pendingUpdate=null;updateDownloading=false;updateInstalling=false;updateReady=false;updateDeferredCode=0;updateLastCheckAt=0;updateHiddenAt=0;clearInterval(updatePeriodicTimer);updatePeriodicTimer=null;try{localStorage.removeItem(UPDATE_READY_KEY);}catch(e){}hideUpdateCard();setUpdatePill(null);},_restartAppFromLogo:restartAppFromLogo,_handleVisibilityForUpdate:handleVisibilityForUpdate,_updateCheckUrl:updateCheckUrl,_setUpdateRetryDelays:function(d){UPDATE_RETRY_DELAYS=d;},_updateState:function(){return{checked:updateChecked,lastCheckAt:updateLastCheckAt,hiddenAt:updateHiddenAt,pending:pendingUpdate,ready:updateReady,downloading:updateDownloading,installing:updateInstalling,deferredCode:updateDeferredCode,periodicMs:UPDATE_PERIODIC_MS};},_schedulePeriodicUpdateCheck:schedulePeriodicUpdateCheck,_startAutoUpdateDownload:startAutoUpdateDownload,_handleNewerUpdate:handleNewerUpdate,_showUpdateCard:showUpdateCard,UPDATE_PERIODIC_MS:UPDATE_PERIODIC_MS,UPDATE_READY_KEY:UPDATE_READY_KEY,APP_VERSION_CODE:APP_VERSION_CODE,UPDATE_JSON_URL:UPDATE_JSON_URL,SUPER_ANIME_URL:SUPER_ANIME_URL,CHAT_TOPIC:CHAT_TOPIC,CHAT_BROKER_URL:CHAT_BROKER_URL,CHAT_ROOMS:CHAT_ROOMS,_chatBlockedReason:chatBlockedReason,_validChatPhone:validChatPhone,_formatChatPhone:formatChatPhone,_maskChatPhoneInput:maskChatPhoneInput,_openChatPeople:openChatPeople,_openPrivateChat:openPrivateChat,_backToChatRooms:backToChatRooms,_chatPeopleList:chatPeopleList,_dictateChat:dictateChat,_dictateSearch:dictateSearch,_onSpeechResult:onSpeechResult,_onSpeechError:onSpeechError,_onSearchInput:onSearchInput,CHAT_PRIVATE_TOPIC:CHAT_PRIVATE_TOPIC,_openChat:openChat,_closeChat:closeChat,_minimizeChat:minimizeChat,_submitChatRegister:submitChatRegister,_submitChatMessage:submitChatMessage,_handleChatPayload:handleChatPayload,_changeChatName:changeChatName,_setChatRoom:setChatRoom,_chatRoomTopic:chatRoomTopic,_reactChatMessage:reactChatMessage,_toggleChatEmojis:toggleChatEmojis,_insertChatEmoji:insertChatEmoji,_sendChatPhotoData:sendChatPhotoData,_sendChatAudioData:sendChatAudioData,_sendChatAudioParts:sendChatAudioParts,_handleChatAudioPart:handleChatAudioPart,CHAT_AUDIO_PART_CHARS:CHAT_AUDIO_PART_CHARS,_toggleChatAudio:toggleChatAudio,_toggleChatRecording:toggleChatRecording,_chatMicPointerDown:chatMicPointerDown,_chatMicPointerMove:chatMicPointerMove,_chatMicPointerUp:chatMicPointerUp,_onChatAudioLevel:onChatAudioLevel,_cancelChatRecording:cancelChatRecording,_sendPendingChatAudio:sendPendingChatAudio,_playPendingChatAudio:playPendingChatAudio,_chatPendingAudio:function(){return chatPendingAudio;},_bindChatMicButton:bindChatMicButton,_stopChatRecording:stopChatRecording,_onChatAudioResult:onChatAudioResult,_onChatAudioError:onChatAudioError,_onChatAudioStarted:onChatAudioStarted,_chatAudioRecordingActive:chatAudioRecordingActive,_maybeNotifyChatMessage:maybeNotifyChatMessage,_chatNotificationPayload:chatNotificationPayload,_enableChatNotifications:enableChatNotifications,_syncChatNotificationService:syncChatNotificationService,_openChatNotification:openChatNotification,_setChatNotifyHooks:function(h){chatNotifyHooks=h;},_shareWatchingInChat:shareWatchingInChat,_currentWatchingTitle:currentWatchingTitle,_toggleChatAdminForm:toggleChatAdminForm,_submitChatAdmin:submitChatAdmin,_changeChatAdminCode:changeChatAdminCode,_exitChatAdmin:exitChatAdmin,_adminDeleteChatMessage:adminDeleteChatMessage,_adminPinChatMessage:adminPinChatMessage,_adminUnpinChat:adminUnpinChat,_adminMuteChatMessage:adminMuteChatMessage,_chatHashCode:chatHashCode,_resetChatRate:function(){chatLastSentAt=0;},_setChatTransport:function(fn){chatTransport=fn;chatConnected=!!fn;},_chatState:function(){return{name:chatName,phone:chatPhone,registered:chatRegistered(),view:chatView,privatePeer:chatPrivatePeer,privateByPeer:chatPrivateByPeer,privateUnread:Object.assign({},chatPrivateUnread),people:chatPeopleList(),wavePrivate:chatWavePrivate,clientId:chatClientId,panelOpen:chatPanelOpen,minimized:chatMinimized,connected:chatConnected,unread:chatTotalUnread(),room:chatRoom,waveVisible:chatWaveIsVisible(),waveRoom:chatWaveRoom,unreadByRoom:Object.assign({},chatUnreadByRoom),messages:(chatMessagesByRoom[chatRoom]||[]).slice(),messagesByRoom:chatMessagesByRoom,pinned:Object.assign({},chatPinned),admin:chatAdmin,mutedUntil:chatMutedUntil(),online:chatOnlineCount(),onlineTotal:chatOnlineTotal(),vote:appVoteCounts(),expiredIds:Object.assign({},chatExpiredIds),recording:chatAudioRecordingActive(),previewEnabled:chatPreviewEnabled,previewVisible:chatPreviewIsVisible(),focusOutside:chatFocusOutside};},_showChatWave:showChatWave,_hideChatWave:hideChatWave,_showChatPlayPreview:showChatPlayPreview,_hideChatPlayPreview:hideChatPlayPreview,_chatPreviewIsVisible:chatPreviewIsVisible,_setChatPreviewEnabled:setChatPreviewEnabled,_toggleChatPreview:toggleChatPreview,_syncChatPreviewToggle:syncChatPreviewToggle,_focusContentBehindChat:focusContentBehindChat,_focusChatFromContent:focusChatFromContent,_isInsideChat:isInsideChat,_contentFocusablesBehindChat:contentFocusablesBehindChat,_openChatFromWave:openChatFromWave,_connectChatInBackground:connectChatInBackground,CHAT_WAVE_MS:CHAT_WAVE_MS,CHAT_VOTE_TOPIC:CHAT_VOTE_TOPIC,CHAT_REI_MSG_TTL_MS:CHAT_REI_MSG_TTL_MS,APP_SHARE_URL:APP_SHARE_URL,APP_SHARE_TEXT:APP_SHARE_TEXT,_isReiDoApkChatName:isReiDoApkChatName,_chatMessageExpiredAt:chatMessageExpiredAt,_sweepExpiredChatMessages:sweepExpiredChatMessages,_chatOnlineTotal:chatOnlineTotal,_refreshOnlineCounters:refreshOnlineCounters,_voteApp:voteApp,_appVoteCounts:appVoteCounts,_renderAppVote:renderAppVote,_shareApp:shareApp,_communityHomeHtml:communityHomeHtml,_setShareHooks:function(h){shareHooks=h;},_loadChatIdentity:loadChatIdentity,_chatRegistered:chatRegistered,_resetChat:function(){hideChatWave();hideChatPlayPreview();chatPreviewEnabled=true;chatFocusOutside=false;chatLastContentFocus=null;chatExpiredIds={};appVotes={};myAppVote='';appVoteLoaded=false;shareHooks=null;clearTimeout(chatExpiryTimer);chatExpiryTimer=null;chatWaveRoom='geral';chatName='';chatPhone='';chatView='room';chatPrivatePeer=null;chatPrivateByPeer={};chatPrivateUnread={};chatPeople={};chatEditingRegister=false;chatPanelOpen=false;chatMinimized=false;chatDesired=false;chatConnected=false;chatRoom='geral';chatMessagesByRoom={geral:[],suporte:[],filmes:[],series:[],roleta:[]};chatMessages=chatMessagesByRoom.geral;chatUnreadByRoom={geral:0,suporte:0,filmes:0,series:0,roleta:0};chatPinned={};chatAdmin=false;chatAdminFormOpen=false;chatMutedMap={};chatSeenIds={};chatPresence={};chatUnread=0;chatLastSentAt=0;chatTransport=null;chatNotifyHooks=null;chatNativeRecording=false;chatRecorder=null;chatPendingAudio=null;chatRecordMode='';try{localStorage.removeItem(CHAT_NAME_KEY);localStorage.removeItem(CHAT_PHONE_KEY);localStorage.removeItem(CHAT_PEOPLE_KEY);localStorage.removeItem(CHAT_ADMIN_KEY);localStorage.removeItem(CHAT_ADMIN_HASH_KEY);localStorage.removeItem(CHAT_MUTED_KEY);localStorage.removeItem(CHAT_EXPIRED_KEY);localStorage.removeItem(APP_VOTE_KEY);localStorage.removeItem(CHAT_PREVIEW_KEY);}catch(e){}},ROLETA_JSON_URL:ROLETA_JSON_URL,ROLETA_TOPIC:ROLETA_TOPIC,ROLETA_DEFAULT:ROLETA_DEFAULT,_normalizeRoleta:normalizeRoleta,_brasiliaParts:brasiliaParts,_roletaJanela:roletaJanela,_roletaNomeValido:roletaNomeValido,ROLETA_LIMITE_CADASTROS:ROLETA_LIMITE_CADASTROS,ROLETA_ESGOTADO_TEXTO:ROLETA_ESGOTADO_TEXTO,_roletaCadastroInfo:roletaCadastroInfo,_roletaVagasConhecidas:roletaVagasConhecidas,_roletaJaCadastrado:roletaJaCadastrado,_roletaBannerHtml:roletaBannerHtml,ROLETA_MENSAGEM_PADRAO:ROLETA_MENSAGEM_PADRAO,_roletaMensagemResumo:roletaMensagemResumo,_copiarMensagemRoleta:copiarMensagemRoleta,_openRoleta:openRoleta,_fecharRoleta:fecharRoleta,_submitRoleta:submitRoleta,_publishRoletaPendente:publishRoletaPendente,_openRoletaLive:openRoletaLive,ROLETA_CANAL_HTTPS:ROLETA_CANAL_HTTPS,_roletaEnviarHttps:roletaEnviarHttps,_applyRoletaConfig:applyRoletaConfig,_loadRoleta:loadRoleta,_roletaState:roletaState,_resetRoleta:resetRoleta,_renderRoletaCard:renderRoletaCard,ROLETA_LIVE_STATE_TOPIC:ROLETA_LIVE_STATE_TOPIC,ROLETA_LIVE_AUDIO_TOPIC:ROLETA_LIVE_AUDIO_TOPIC,ROLETA_LIVE_NOTIF_TOPIC:ROLETA_LIVE_NOTIF_TOPIC,ROLETA_LIVE_ASSISTINDO_TOPIC:ROLETA_LIVE_ASSISTINDO_TOPIC,ROLETA_LIVE_CANAL_HTTPS:ROLETA_LIVE_CANAL_HTTPS,ROLETA_LIVE_AUDIO_CANAL_HTTPS:ROLETA_LIVE_AUDIO_CANAL_HTTPS,ROLETA_LIVE_NOTIF_CANAL_HTTPS:ROLETA_LIVE_NOTIF_CANAL_HTTPS,ROLETA_INSCRICOES_CANAL_HTTPS:ROLETA_INSCRICOES_CANAL_HTTPS,_roletaLiveState:roletaLiveState,_roletaLiveMicAtivo:roletaLiveMicAtivo,_roletaLiveDesbloquearAudio:roletaLiveDesbloquearAudio,_handleRoletaLiveState:handleRoletaLiveState,_handleRoletaLiveAudio:handleRoletaLiveAudio,_handleRoletaLiveNotificacao:handleRoletaLiveNotificacao,_handleRoletaLiveComecou:handleRoletaLiveComecou,_roletaLiveCanonicoComecou:roletaLiveCanonicoComecou,_roletaLiveNormalizarComecou:roletaLiveNormalizarComecou,_mostrarRoletaLiveComecou:mostrarRoletaLiveComecou,_fecharRoletaLiveComecou:fecharRoletaLiveComecou,_abrirRoletaLiveDoComecou:abrirRoletaLiveDoComecou,_roletaLiveComecouVisivel:roletaLiveComecouVisivel,_setRoletaLiveComecouHooks:function(h){roletaLiveComecouHooks=h;},_handleRoletaLiveInscricao:handleRoletaLiveInscricao,_handleRoletaLiveAssistindo:handleRoletaLiveAssistindo,_roletaLiveParticipantes:roletaLiveParticipantes,_roletaLiveCanonico:roletaLiveCanonico,_roletaLiveCanonicoEstado:roletaLiveCanonicoEstado,_roletaLiveCanonicoNotificacao:roletaLiveCanonicoNotificacao,_roletaLiveCanonicoAudio:roletaLiveCanonicoAudio,_roletaLiveNormalizarEstado:roletaLiveNormalizarEstado,_roletaLiveNormalizarAudio:roletaLiveNormalizarAudio,_roletaLiveAudioFalandoAgora:roletaLiveAudioFalandoAgora,_mqttDecodePublish:mqttDecodePublish,_mqttSubscribePacket:mqttSubscribePacket,_mqttAckPacket:mqttAckPacket,_roletaLiveGiroAngulo:roletaLiveGiroAngulo,_roletaLiveOrdemAtual:roletaLiveOrdemAtual,_abrirRoletaLive:abrirRoletaLive,_fecharRoletaLive:fecharRoletaLive,_roletaLiveIsOpen:roletaLiveIsOpen,_renderRoletaLive:renderRoletaLive,_renderRoletaLiveChat:renderRoletaLiveChat,_submitRoletaLive:submitRoletaLive,_submitRoletaLiveChat:submitRoletaLiveChat,_copiarCodigoRoletaLive:copiarCodigoRoletaLive,_fecharRoletaLiveGanhou:fecharRoletaLiveGanhou,_roletaLiveAssistindoCount:roletaLiveAssistindoCount,_publicarRoletaLiveAssistindo:publicarRoletaLiveAssistindo,_roletaLiveBuscarEstadoHttps:roletaLiveBuscarEstadoHttps,_roletaLiveBuscarInscricoesHttps:roletaLiveBuscarInscricoesHttps,_roletaLiveBuscarNotificacaoHttps:roletaLiveBuscarNotificacaoHttps,_roletaLiveBuscarAudioHttps:roletaLiveBuscarAudioHttps,_iniciarRoletaLive:iniciarRoletaLive,_resetRoletaLive:resetRoletaLive,_roletaAparelhoId:roletaAparelhoId,_setRoletaLiveAudioHooks:function(h){roletaLiveAudioHooks=h;},_setAvisoPublicJwkForTest:function(jwk){avisoPublicJwkTeste=jwk||null;avisoChavePublica=null;},_setAvisoPublicJwksForTest:function(jwks){avisoPublicJwksTeste=(jwks&&jwks.length)?jwks.slice():null;avisoChavePublica=null;},_atualizarRoletaLiveTopo:atualizarRoletaLiveTopo,_gerarTeste:gerarTeste,GERAR_MANUTENCAO:false,GERAR_CONTA_KEY:GERAR_CONTA_KEY,_gerarContaSalva:gerarContaSalva,_copiarDadosGerar:copiarDadosGerar,_tentarGerarDeNovo:tentarGerarDeNovo,_fecharGerar:fecharGerar,_gerarAparelhoId:gerarAparelhoId,_fetchGerarServidorAtual:fetchGerarServidorAtual,_requestGerarTeste:requestGerarTeste,_normalizeGerarServidor:normalizeGerarServidor,_gerarValidadeTexto:gerarValidadeTexto,_gerarCardIsOpen:gerarCardIsOpen,_gerarState:gerarState,_resetGerar:resetGerar,GERAR_LISTA_URL:GERAR_LISTA_URL,GERAR_LISTA_KEY:GERAR_LISTA_KEY,GERAR_TESTE_KEY:GERAR_TESTE_KEY,_gerarTesteValidade:gerarTesteValidade,_aplicarListaLivreGerar:aplicarListaLivreGerar,CONTEUDO_ITEM_TOPIC:CONTEUDO_ITEM_TOPIC,CONTEUDO_CANAL_HTTPS:CONTEUDO_CANAL_HTTPS,CONTEUDO_HISTORICO_HTTPS:CONTEUDO_HISTORICO_HTTPS,CONTEUDO_KEY:CONTEUDO_KEY,_conteudoCanonico:conteudoCanonico,_conteudoNormalizar:conteudoNormalizar,_handleConteudoItem:handleConteudoItem,_conteudoItensVisiveis:conteudoItensVisiveis,_resetConteudoPainel:resetConteudoPainel,_conteudoBuscarHttps:conteudoBuscarHttps,_iniciarConteudoPainel:iniciarConteudoPainel,_conteudoCategoriaDe:conteudoCategoriaDe,_conteudoReaplicarGerar:conteudoReaplicarGerar,GERAR_SERVIDOR_JSON_URL:GERAR_SERVIDOR_JSON_URL,GERAR_SERVIDOR_RESERVA:GERAR_SERVIDOR_RESERVA,GERAR_APARELHO_KEY:GERAR_APARELHO_KEY,_syncFirstEntry:syncFirstEntry,_firstEntryActive:function(){return firstEntryActive;},_submitFirstPlaylist:submitFirstPlaylist,_submitFirstXtream:submitFirstXtream,_openRadio:openRadio,_closeRadioView:closeRadioView,_loadRadioStations:loadRadioStations,_playRadioStation:playRadioStation,_toggleRadioPlay:toggleRadioPlay,_radioPrevNext:radioPrevNext,_radioToggleFav:radioToggleFav,_setRadioChip:setRadioChip,_cycleRadioSort:cycleRadioSort,_shareRadioStation:shareRadioStation,_setRadioVolume:setRadioVolume,_stopRadioForVideo:stopRadioForVideo,_radioState:radioState,_resetRadio:resetRadio,_radioFilterStations:radioFilterStations,_radioGenreChips:radioGenreChips,_radioNormalizeRb:radioNormalizeRb,_radioNormalizeZeno:radioNormalizeZeno,RADIO_FAVS_KEY:RADIO_FAVS_KEY,_openSuperAnime:openSuperAnime,_closeSuperAnime:closeSuperAnime,_superAnimeEntriesFromText:superAnimeEntriesFromText,CAIXA_MENSAGENS_KEY:CAIXA_MENSAGENS_KEY,CAIXA_MENSAGENS_TTL_MS:CAIXA_MENSAGENS_TTL_MS,_caixaGuardar:caixaGuardar,_caixaLer:caixaLer,_caixaPurgar:caixaPurgar,_caixaNaoVistas:caixaNaoVistas,_caixaLimparTexto:caixaLimparTexto,_caixaLinkSeguro:caixaLinkSeguro,_abrirCaixaMensagens:abrirCaixaMensagens,_fecharCaixaMensagens:fecharCaixaMensagens,_abrirCaixaDetalhe:abrirCaixaDetalhe,_voltarCaixaLista:voltarCaixaLista,_caixaAcaoPrincipal:caixaAcaoPrincipal,_copiarCaixaMensagem:copiarCaixaMensagem,_caixaAberta:caixaAberta,_caixaState:caixaState,_resetCaixaMensagens:resetCaixaMensagens,_iniciarCaixaMensagens:iniciarCaixaMensagens,GALERIA_ITEM_TOPIC:GALERIA_ITEM_TOPIC,GALERIA_PEDACO_TOPIC:GALERIA_PEDACO_TOPIC,GALERIA_KEY:GALERIA_KEY,GALERIA_EXCLUIDOS_KEY:GALERIA_EXCLUIDOS_KEY,GALERIA_MAX_BYTES:GALERIA_MAX_BYTES,GALERIA_PEDACO_BYTES:GALERIA_PEDACO_BYTES,_galeriaCanonicoItem:galeriaCanonicoItem,_galeriaCanonicoPedaco:galeriaCanonicoPedaco,_galeriaNormalizarItem:galeriaNormalizarItem,_galeriaNormalizarPedaco:galeriaNormalizarPedaco,_handleGaleriaItem:handleGaleriaItem,_handleGaleriaPedaco:handleGaleriaPedaco,_abrirGaleria:abrirGaleria,_fecharGaleria:fecharGaleria,_galeriaAberta:galeriaAberta,_renderGaleria:renderGaleria,_galeriaHomeHtml:galeriaHomeHtml,_baixarGaleriaItem:baixarGaleriaItem,_excluirGaleriaItem:excluirGaleriaItem,_galeriaItensVisiveis:galeriaItensVisiveis,_galeriaMontarPedacos:galeriaMontarPedacos,_galeriaSha256Hex:galeriaSha256Hex,_galeriaNomeArquivoSeguro:galeriaNomeArquivoSeguro,_galeriaTamanhoTexto:galeriaTamanhoTexto,_galeriaState:galeriaState,_resetGaleria:resetGaleria,_setGaleriaHooks:function(h){galeriaHooks=h;},_fecharGaleriaNovo:fecharGaleriaNovo,GALERIA_TEMP_KEY:GALERIA_TEMP_KEY,_galeriaAgrupar:galeriaAgrupar,_galeriaTempVisiveis:galeriaTempVisiveis,_galeriaTempPurgar:galeriaTempPurgar,_abrirGaleriaDetalhe:abrirGaleriaDetalhe,_voltarGaleriaLista:voltarGaleriaLista,_galeriaBuscar:galeriaBuscar,_limparBuscaGaleria:limparBuscaGaleria,_galeriaFiltrar:galeriaFiltrar,_abrirGaleriaCategoria:abrirGaleriaCategoria,_voltarGaleriaCategorias:voltarGaleriaCategorias,_galeriaQuantoFaltaTexto:galeriaQuantoFaltaTexto,_abrirGerarSms:abrirGerarSms,_fecharGerarSms:fecharGerarSms,_gerarSmsAberta:gerarSmsAberta,_gerarSmsState:gerarSmsState,_resetGerarSms:resetGerarSms,_gerarSmsGerarEndereco:gerarSmsGerarEndereco,_gerarSmsAtualizar:gerarSmsAtualizar,_gerarSmsAbrirMensagem:gerarSmsAbrirMensagem,_gerarSmsAbrirServico:gerarSmsAbrirServico,_gerarSmsExtrairOtp:gerarSmsExtrairOtp,_setGerarSmsHooks:function(h){gerarSmsHooks=h;},_renderGerarSms:renderGerarSms,_homeAreasHtml:homeAreasHtml,_anoNovoBannerHtml:anoNovoBannerHtml,AVISO_PUBLIC_JWK:AVISO_PUBLIC_JWK,AVISO_PUBLIC_JWK_NOVA:AVISO_PUBLIC_JWK_NOVA,_verificarAssinaturaCanon:verificarAssinaturaCanon,_caixaPodeVer:caixaPodeVer,_abrirCadastroCaixa:abrirCadastroCaixa,ROLETA_SOM_KEY:ROLETA_SOM_KEY,_roletaSomLigado:roletaSomLigado,_alternarSomRoleta:alternarSomRoleta,_roletaSomTiqueTempos:roletaSomTiqueTempos,_roletaSomFestaNotas:roletaSomFestaNotas,_roletaSomVolume:roletaSomVolume,_roletaSomAgendarGiro:roletaSomAgendarGiro,_roletaSomFesta:roletaSomFesta,_roletaSomPararGiro:roletaSomPararGiro,_roletaSomDesbloquear:roletaSomDesbloquear,_roletaSomState:roletaSomState,_resetRoletaSom:resetRoletaSom,_setRoletaSomHooks:function(h){roletaSomHooks=h;},AVISO_TOPIC:AVISO_TOPIC,_handleAvisoPayload:handleAvisoPayload,_avisoGuardarNaCaixa:avisoGuardarNaCaixa,_avisoValidarCampos:avisoValidarCampos,_avisoCanonico:avisoCanonico,_avisoState:avisoState,_resetAviso:resetAviso,_fecharAvisoRei:fecharAvisoRei,AVISO_CANAL_HTTPS:AVISO_CANAL_HTTPS,_avisoBuscarHttps:avisoBuscarHttps,_avisoDecidirVaga:avisoDecidirVaga,_handleAvisoVaga:handleAvisoVaga,_avisoRegistrarVaga:avisoRegistrarVaga,_copiarAvisoRei:copiarAvisoRei,_mostrarAvisoRei:mostrarAvisoRei,_avisoCompletarTexto:avisoCompletarTexto,_avisoDigitandoState:function(){return avisoDigitando;},_avisoRolandoState:function(){return avisoRolando;},_avisoRolarTexto:avisoRolarTexto,PRESENCA24_TOPIC:PRESENCA24_TOPIC,PRESENCA24_JANELA_MS:PRESENCA24_JANELA_MS,_presenca24Count:presenca24Count,_presenca24Texto:presenca24Texto,_presenca24Html:presenca24Html,_registrarPresenca24:registrarPresenca24,_handlePresenca24:handlePresenca24,_renderPresenca24:renderPresenca24,_resetPresenca24:resetPresenca24,_presenca24AparelhoId:presenca24AparelhoId,CHAT_PRESENCE_TTL_MS:CHAT_PRESENCE_TTL_MS,_chatPresenceFresh:chatPresenceFresh,_chatOnlinePeople:chatOnlinePeople,_printParaChat:printParaChat,_capturarPrintDoPlay:capturarPrintDoPlay,_setPrintHooks:function(h){printHooks=h;},_capturarPaginaDoCatalogo:capturarPaginaDoCatalogo,_restaurarPaginaDoCatalogo:restaurarPaginaDoCatalogo,_aplicarPaginaNaGaveta:aplicarPaginaNaGaveta,_paginaDoPlayState:paginaDoPlayState,_agoraState:function(){return{tab:agoraTab,category:agoraCategory,drawerOpen:drawerIsOpen()};},
     _animateSelect:animateSelect,_animateCategorySelect:animateCategorySelect,CAT_SELECT_ANIM_MS:CAT_SELECT_ANIM_MS,_selectAnimMs:selectAnimMs,SELECT_ANIM_TV_MS:SELECT_ANIM_TV_MS,SELECT_ANIM_TOUCH_MS:SELECT_ANIM_TOUCH_MS,_isIosDevice:isIosDevice,_isStandaloneWeb:isStandaloneWeb,_maybeShowIosHint:maybeShowIosHint,_dismissIosHint:dismissIosHint,_holoTiltFromPoint:holoTiltFromPoint,_holoApply:holoApply,_holoClear:holoClear,_holoSpin:holoSpin,_bindHologram:bindHologram,_bindHologramEl:bindHologramEl,HOLO_SPIN_MS:HOLO_SPIN_MS,_isMobileLayout:isMobileLayout,_setMobileLayout:function(v){mobileLayoutForced=(v===null||v===undefined)?null:!!v;},_toggleMobileMenu:toggleMobileMenu,_toggleMobileSearch:toggleMobileSearch,_renderHomeMobile:renderHomeMobile,_tvHeroHtml:tvHeroHtml,_tvRowHtml:tvRowHtml,_mobileListCardHtml:mobileListCardHtml,_renderTvCatalog:renderTvCatalog,_selectTvCategory:selectTvCategory,_tvCatalogCategories:tvCatalogCategories,_tvCatalogState:function(){return{active:tvCatalogActive,tab:tvCatalogTab,catId:tvCatalogCatId,cats:tvCatalogCats.slice()};},_handleRemoteKey:handleRemoteKey,_moveFocus:moveFocus,_moveFocusInHomeRow:moveFocusInHomeRow,_moveFocusInTvCatalog:moveFocusInTvCatalog,_renderHome:renderHome,_focusablesIn:focusablesIn,_topBarScrollTarget:topBarScrollTarget,_ensureTopBarItemVisible:ensureTopBarItemVisible,_focusEl:focusEl,
     _setState:function(s){if(s.dataStore)dataStore=s.dataStore;if(s.contentStore)contentStore=s.contentStore;if('activeXtream'in s)activeXtream=s.activeXtream;if(s.myServers)myServers=s.myServers;if(s.savedPlaylists)savedPlaylists=s.savedPlaylists;if('activePlaylistId'in s)activePlaylistId=s.activePlaylistId;if(s.favorites)favorites=s.favorites;if(s.continueList)continueList=s.continueList;if('nowPlayingMeta'in s)nowPlayingMeta=s.nowPlayingMeta;},
     _getState:function(){return{dataStore:dataStore,contentStore:contentStore,activeXtream:activeXtream,nowPlayingUrl:nowPlayingUrl,myServers:myServers,savedPlaylists:savedPlaylists,remoteMode:remoteMode,favorites:favorites,continueList:continueList,cacheShown:cacheShown,gridRendered:gridRendered,gridEntries:gridEntries,miniCatalogMode:miniCatalogMode,miniStripOpen:miniStripOpen,soundPending:soundPending,externalCatalogSelection:externalCatalogSelection,inPipMode:inPipMode,pipWasMiniCatalog:pipWasMiniCatalog,floatingMode:floatingMode,drillLevel:drillLevel,currentView:currentView,nowPlayingMeta:nowPlayingMeta,firstEntryActive:firstEntryActive};}};
