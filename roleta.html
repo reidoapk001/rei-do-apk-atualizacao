@@ -218,6 +218,7 @@ input{width:100%;min-height:54px;padding:12px 14px;border-radius:14px;
 #btn-publico-cancelar.hidden{display:none!important}
 #publico-status{margin:8px 0 0;font-size:15.5px;line-height:1.45;
   color:#f3f4f6;text-align:center}
+.lista li.ganhador.ultimo{background:linear-gradient(180deg,rgba(245,197,66,.35),rgba(245,197,66,.15));border:2px solid #f5c542;border-radius:10px;font-weight:800}
 </style>
 </head>
 <body>
@@ -336,7 +337,7 @@ input{width:100%;min-height:54px;padding:12px 14px;border-radius:14px;
       </ul>
     </section>
     <section class="cartao" aria-label="Ganhadores">
-      <h2>🏆 Ganhadores</h2>
+      <h2>🏆 Ganhadores <span id="ganhadores-conta">(0)</span></h2>
       <ul id="ganhadores" class="lista">
         <li class="vazio">Nenhum ganhador ainda nesta live.</li>
       </ul>
@@ -815,13 +816,63 @@ function sessaoInscricoes(){
   var p=brasiliaParts();
   return p.diaSemana===2?p.data:roletaJanela().terca;
 }
+var GANHADORES_KEY='rei_do_apk_roleta_ganhadores_v1';
+function ganhadoresGuardados(){
+  try{var v=JSON.parse(localStorage.getItem(GANHADORES_KEY)||'[]');
+    return Array.isArray(v)?v:[];}catch(e){return[];}
+}
+function guardarGanhador(sessao,g){
+  if(!g||!g.id)return false;
+  var lista=ganhadoresGuardados().filter(function(x){
+    return x&&x.sessao===sessao;});
+  var insc=inscricoes[g.id];
+  var hash=g.telefoneHash||(insc&&hashValidoTel(insc.telefoneHash)
+    ?insc.telefoneHash:'');
+  if(!lista.some(function(x){return x.id===g.id;}))
+    lista.push({sessao:sessao,id:g.id,nome:g.nome,premio:g.premio,
+      ts:g.ts||Date.now(),telefoneHash:hash});
+  try{localStorage.setItem(GANHADORES_KEY,
+    JSON.stringify(lista.slice(-100)));}catch(e){}
+  return true;
+}
+/* 11.5: estado assinado + ganhadores vistos parar aqui;
+   ganhador nunca volta para as fatias desta terça */
+function ganhadoresAtuais(){
+  var sessao=sessaoInscricoes(),out=[],vistos={};
+  function entra(g){
+    if(!g||!g.id)return;
+    if(vistos[g.id]){ /* completa o telefone da vaga guardado */
+      var ja=out.filter(function(x){return x.id===g.id;})[0];
+      if(ja&&!ja.telefoneHash&&g.telefoneHash)ja.telefoneHash=g.telefoneHash;
+      return;}
+    vistos[g.id]=true;
+    var insc=inscricoes[g.id];
+    out.push({id:g.id,nome:g.nome,premio:g.premio,ts:g.ts||0,
+      telefoneHash:g.telefoneHash||(insc&&hashValidoTel(insc.telefoneHash)
+        ?insc.telefoneHash:'')});
+  }
+  if(estado&&(estado.teste||estado.sessao===sessao))
+    estado.ganhadores.forEach(entra);
+  ganhadoresGuardados().forEach(function(g){
+    if(g.sessao===sessao)entra(g);});
+  return out;
+}
 function participantes(){
   /* 11.2: cadastros reais do canal sempre entram (mesmo antes
      da live, Aviso fechado ou estado de teste guardado), na
      terça de hoje — roleta nunca em branco havendo cadastrado */
   var sessao=sessaoInscricoes(),fora={},out=[],vistos={};
   var estadoVale=!!(estado&&(estado.teste||estado.sessao===sessao));
-  if(estadoVale)estado.ganhadores.forEach(function(g){fora[g.id]=true;});
+  /* 11.5: sai por id e pelo telefone da vaga; guardado fica fora */
+  ganhadoresAtuais().forEach(function(g){
+    fora[g.id]=true;
+    if(hashValidoTel(g.telefoneHash)){
+      Object.keys(inscricoes).forEach(function(id){
+        if(inscricoes[id].telefoneHash===g.telefoneHash)
+          fora[id]=true;
+      });
+    }
+  });
   Object.keys(giroConcluido).forEach(function(gid){fora[giroConcluido[gid]]=true;});
   function entra(p){
     if(!p||vistos[p.id]||fora[p.id]||out.length>=ROLETA_LIMITE_CADASTROS)return;
@@ -912,13 +963,20 @@ function cadastroInfo(nowMs,meuHash){
 }
 function ordemAtual(){
   if(estado&&estado.giro&&estado.giro.ordem.length){
+    /* 11.5: parou = ganhador sai das fatias na hora */
+    if(giroConcluido[estado.giro.id]||
+       Date.now()>=estado.giro.inicio+estado.giro.duracaoMs)
+      return participantes();
     var nomes={},out=[],vistos={};
     Object.keys(inscricoes).forEach(function(id){nomes[id]=inscricoes[id].nome;});
     estado.participantes.forEach(function(p){nomes[p.id]=p.nome;});
     estado.ganhadores.forEach(function(g){nomes[g.id]=g.nome;});
     nomes[estado.giro.vencedorId]=estado.giro.vencedorNome;
+    var fora={};
+    ganhadoresAtuais().forEach(function(g){
+      if(g.id!==estado.giro.vencedorId)fora[g.id]=true;});
     estado.giro.ordem.forEach(function(id){
-      if(vistos[id])return;vistos[id]=true;
+      if(vistos[id]||fora[id])return;vistos[id]=true;
       out.push({id:id,nome:nomes[id]||'Participante'});
     });
     if(!vistos[estado.giro.vencedorId])
@@ -1135,9 +1193,13 @@ function render(){
   $('participantes').innerHTML=parts.length?parts.map(function(p){
     return '<li>'+esc(p.nome)+'</li>';}).join('')
     :'<li class="vazio">Ninguém na lista ainda. O cadastro abre terça às 16h.</li>';
-  var ganhadores=(estado&&estado.ganhadores)||[];
-  $('ganhadores').innerHTML=ganhadores.length?ganhadores.map(function(g){
-    return '<li>🏆 <b>'+esc(g.nome)+'</b> — '+esc(g.premio)+'</li>';}).join('')
+  var ganhadores=ganhadoresAtuais();
+  var contaG=$('ganhadores-conta');
+  if(contaG)contaG.textContent='('+ganhadores.length+')';
+  $('ganhadores').innerHTML=ganhadores.length?ganhadores.map(function(g,i){
+    var ultimo=i===ganhadores.length-1;
+    return '<li class="ganhador'+(ultimo?' ultimo':'')+'">'+(i+1)+
+      '. 🏆 <b>'+esc(g.nome)+'</b> ganhou: '+esc(g.premio)+'</li>';}).join('')
     :'<li class="vazio">Nenhum ganhador ainda nesta live.</li>';
   var cel=$('celebracao');
   cel.classList.toggle('hidden',!celebracao);
@@ -1387,20 +1449,27 @@ function musicaAoVivo(){
   return !!(estado&&estado.aoVivo&&estado.exp>Date.now());
 }
 function musicaVozAgora(){
+  /* 11.5: microfone ativado/fase ouvindo não abaixam a música
+     a live inteira; só voz de verdade tocando abaixa */
   if(typeof liveRtc!=='undefined'&&liveRtc.publico&&
      liveRtc.publico.tocando)return true;
-  if(micAtivoAgora(estado))return true;
-  if(typeof liveRtc!=='undefined'&&liveRtc.fase==='ouvindo')return true;
-  try{return typeof liveRtcTocando==='function'&&liveRtcTocando();}
-  catch(e){return false;}
+  if(typeof liveRtc!=='undefined'&&liveRtc.vozMsg&&
+     liveRtc.vozMsg.tocando)return true;
+  try{
+    if(typeof livePublicoNivelWebrtc==='function'){
+      var nivel=livePublicoNivelWebrtc();
+      if(nivel.tem)return nivel.nivel>0.02;
+    }
+  }catch(e){}
+  return false;
 }
 function musicaGirando(){
   return !!(estado&&estado.giro&&!giroConcluido[estado.giro.id]);
 }
 function musicaVolumeAlvo(){
-  if(musicaVozAgora()||musicaGirando())return 0.012;
-  if(musicaAoVivo())return 0.028; /* na live, bem baixinho */
-  return 0.055; /* esperando a live, baixo de fundo */
+  if(musicaVozAgora()||musicaGirando())return 0.05;
+  if(musicaAoVivo())return 0.12; /* na live, fundo audível */
+  return 0.18; /* esperando a live, fundo perceptível */
 }
 function musicaVolume(){return musicaVolumeAlvo();}
 function musicaPodeTocar(){return true;} /* página da live aberta */
@@ -1591,6 +1660,7 @@ function musicaState(){
 function concluirGiro(giro){
   giroConcluido[giro.id]=giro.vencedorId;
   celebracao={id:giro.vencedorId,nome:giro.vencedorNome,premio:giro.premio};
+  guardarGanhador(sessaoInscricoes(),{id:giro.vencedorId,nome:giro.vencedorNome,premio:giro.premio,ts:giro.inicio+giro.duracaoMs});
   angulo=giroAngulo(giro,ordemAtual(),giro.inicio+giro.duracaoMs).angulo;
   if(giroAnim){cancelAnimationFrame(giroAnim);giroAnim=null;}
   somRoletaFesta(giro); /* 9.4: festa ao parar no ganhador */
