@@ -287,8 +287,9 @@ function conectar(){
       var kind=pkt.type&0xf0;
       if(kind===0x20){
         mqttConectado=true;
-        try{ws.send(mqttSubscribePacket(LIVE_SINAL_TOPIC,1,1));}
-        catch(e){}
+        try{ws.send(mqttSubscribePacket(LIVE_SINAL_TOPIC,1,1));
+          ws.send(mqttSubscribePacket(LIVE_AUDIO_TOPIC,2,1)); /* 10.6: reserva */
+        }catch(e){}
       }else if(kind===0x30){
         var pub=mqttDecodePublish(pkt.body,pkt.type);
         if(pub&&pub.qos>0&&pub.packetId){
@@ -298,6 +299,11 @@ function conectar(){
           var data=null;
           try{data=JSON.parse(pub.payload);}catch(e){data=null;}
           if(data)liveRtcHandleSinal(data,null,'mqtt');
+        }else if(pub&&pub.topic===LIVE_AUDIO_TOPIC){
+          /* 10.6: reserva de voz do Rei (participante ouve
+             mesmo se a live de verdade falhar) */
+          try{liveRtcHandleAudio(JSON.parse(pub.payload),null);}
+          catch(e){}
         }
       }
     });
@@ -421,7 +427,7 @@ function conviteValidar(hash,now){
       return true;
     });
 }
-/* adaptadores do módulo WebRTC (10.5) para esta página */
+/* adaptadores do módulo WebRTC (10.6) para esta página */
 var LIVE_RTC_IDS={status:'audio-status',diag:'audio-diag',
   ouvir:'btn-ouvir',tentar:'btn-tentar-live',videos:'live-videos',
   videoRemotoWrap:'live-video-remoto-wrap',
@@ -462,19 +468,35 @@ function liveRtcHistoricoSinal(){
 }
 function liveRtcSomVolume(){return false;}
 function liveRtcAvisoToast(texto){return true;}
-/* ===== 10.5: live de verdade (WebRTC), sem pedaços =====
+/* ===== 10.6: live de verdade (WebRTC) + reserva de voz =====
    O Rei (Aviso do Rei) é o anfitrião: cada espectador tem uma
    conexão WebRTC com ele e escuta a voz contínua em tempo real.
    Sinalização pelo MQTT do chat (tópico rei-do-apk/live/v1/sinal)
-   com reserva HTTPS; comandos do Rei (oferta/ice/convite/tirar)
-   só valem com a assinatura dele conferida. Participante puxado:
-   convite assinado só para este aparelho, câmera/microfone só
-   depois do aceite da pessoa, sair/tirar desliga as trilhas na
-   hora. Um participante por vez. Este bloco é o mesmo no
-   aplicativo, na roleta.html e na convite.html; cada página só
-   liga os adaptadores liveRtc*() definidos antes dele. */
+   com reserva HTTPS NO MESMO canal que o Aviso do Rei lê e
+   publica (rei-do-apk-roleta-live-v1-9a91 — na 10.5 o receptor
+   usava outro canal e, sem MQTT, o pedido nunca chegava lá).
+   Comandos do Rei (oferta/ice/convite/tirar) só valem com a
+   assinatura dele conferida. Participante puxado: convite
+   assinado só para este aparelho, câmera/microfone só depois
+   do aceite da pessoa, sair/tirar desliga as trilhas na hora.
+   Um participante por vez.
+   10.6: se a live de verdade ficar em espera/não conectar, a
+   RESERVA AUTOMÁTICA toca sozinha: segmentos AAC de ~1s
+   assinados (canon [4,id,sessao,teste,seq,ts,mime,data]) no
+   tópico rei-do-apk/roleta-live/v1/audio, fila emendada com
+   ~2s de reserva, sem apertar nada. WebRTC tocando tem
+   prioridade (reserva não toca junto, sem voz dupla).
+   Diagnóstico visível diz onde parou: etapa, caminho,
+   conectado, contador da reserva e último erro simples.
+   Este bloco é o mesmo no aplicativo, na roleta.html e na
+   convite.html; cada página só liga os adaptadores
+   liveRtc*() definidos antes dele. */
 var LIVE_SINAL_TOPIC='rei-do-apk/live/v1/sinal';
-var LIVE_SINAL_CANAL_HTTPS='rei-do-apk-live-sinal-v1-9a91';
+var LIVE_SINAL_CANAL_HTTPS='rei-do-apk-roleta-live-v1-9a91';
+var LIVE_AUDIO_TOPIC='rei-do-apk/roleta-live/v1/audio';
+var LIVE_AUDIO_VELHO_MS=60000; /* segmento velho não toca atrasado */
+var LIVE_RESERVA_ESPERA_MS=1200; /* junta ~2s antes de tocar */
+var LIVE_RESERVA_MAX_FILA=6;
 var LIVE_ICE_SERVERS=[
   {urls:'stun:stun.l.google.com:19302'},
   {urls:'stun:stun1.l.google.com:19302'},
@@ -491,7 +513,11 @@ var liveRtc={fase:'fora',participante:'nenhum',pc:null,
   aviso:'',erro:'',entrarEm:0,entrarChave:'',ultimoEntrarEm:0,
   videoRei:false,cameraReiLigada:false,cameraReiJaTeve:false,
   conviteEm:0,participanteNome:'',hooks:null,vistos:{},timer:null,
-  geracao:0,ofertaTs:0,conviteLink:null,aceiteEnviado:false};
+  geracao:0,ofertaTs:0,conviteLink:null,aceiteEnviado:false,
+  etapa:'fora',conectado:false,webrtcTocando:false,ultimoErro:'',
+  reserva:{fila:[],vistos:{},recebidos:0,tocados:0,descartados:0,
+    tocando:false,atual:null,elAtual:null,elProximo:null,
+    seqProximo:-1,timer:null,esperaTimer:null,motivoDescarte:''}};
 function liveRtcCanonico(d){
   return JSON.stringify([6,d.sessao,d.teste?1:0,d.para,d.tipo,d.ts,
     JSON.stringify(d.dados||null)]);
@@ -514,23 +540,37 @@ function liveRtcNormalizar(d,now){
 }
 function liveRtcEnviar(tipo,dados){
   var st=liveRtcSessaoTeste();
-  var msg={kind:'live-sinal',de:liveRtcMeuId(),para:'rei',
+  var msg={v:1,kind:'live-sinal',
+    id:'sinal-'+Date.now()+'-'+
+      Math.random().toString(36).slice(2,9),
+    de:liveRtcMeuId(),para:'rei',
     sessao:st.sessao,teste:!!st.teste,tipo:tipo,
     dados:(dados===undefined?null:dados),ts:Date.now()};
+  if(tipo==='entrar')liveRtc.etapa='pedido-enviado';
   if(liveRtc.hooks&&liveRtc.hooks.enviarSinal){
     liveRtc.hooks.enviarSinal(msg);return msg;
   }
   var ok=false;
   try{ok=liveRtcPublicarSinal(msg);}catch(e){ok=false;}
-  if(!ok)liveRtcEnviarHttps(msg); /* reserva HTTPS existente */
+  /* 10.6: pedido/aceite/resposta também vão pela reserva HTTPS
+     (mesmo canal que o Aviso lê; ele ignora repetido pelo id),
+     para a live não ficar em espera se o MQTT estiver morto
+     sem avisar. ICE vai só por MQTT (são muitos). */
+  if(!ok||['entrar','aceite','convite-aceito','resposta']
+      .indexOf(tipo)>=0)
+    liveRtcEnviarHttps(msg);
+  if(!ok&&tipo==='entrar')liveRtc.ultimoErro='mqtt-sem-conexao';
   return msg;
 }
 function liveRtcEnviarHttps(msg){
   if(typeof fetch!=='function')return Promise.resolve(false);
-  var url='https://ps.pndsn.com/publish/demo/demo/0/'+
-    LIVE_SINAL_CANAL_HTTPS+'/0/'+
-    encodeURIComponent(JSON.stringify(msg));
-  return fetch(url,{cache:'no-store',credentials:'omit',keepalive:true})
+  /* POST igual ao Aviso do Rei: resposta com SDP não cabe
+     com segurança na URL. */
+  return fetch('https://ps.pndsn.com/publish/demo/demo/0/'+
+      LIVE_SINAL_CANAL_HTTPS+'/0',
+      {method:'POST',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify(msg),cache:'no-store',
+       credentials:'omit',keepalive:true})
     .then(function(r){return !!(r&&r.ok);})
     .catch(function(){return false;});
 }
@@ -547,6 +587,26 @@ function liveRtcBuscarSinalHttps(){
     return cadeia;
   }).catch(function(){return false;});
 }
+function liveRtcTocando(){
+  return !!(liveRtc.webrtcTocando||liveRtc.reserva.tocando);
+}
+function liveRtcCaminho(){
+  if(liveRtc.webrtcTocando)return 'live real';
+  if(liveRtc.reserva.tocando)return 'reserva de voz';
+  if(liveRtc.reserva.recebidos>0)return 'reserva aguardando';
+  return 'live real (aguardando)';
+}
+function liveRtcEtapaTexto(){
+  var mapa={'fora':'fora da live','pedido-enviado':'pedido enviado',
+    'oferta-recebida':'oferta recebida',
+    'resposta-enviada':'resposta enviada, conectando',
+    'conectando':'conectando','conectado':'conectado',
+    'aguardando-voz':'conectado, aguardando voz',
+    'tocando':'conectado e tocando',
+    'reserva-tocando':'reserva tocando',
+    'sem-oferta':'esperando a oferta do Rei','falhou':'falhou'};
+  return mapa[liveRtc.etapa]||liveRtc.etapa||'aguardando';
+}
 function liveRtcStatusTexto(){
   if(liveRtc.conviteLink&&liveRtc.aviso&&
      liveRtc.participante==='nenhum')
@@ -555,34 +615,38 @@ function liveRtcStatusTexto(){
   if(liveRtc.somBloqueado&&(liveRtc.fase==='ouvindo'||
       liveRtc.fase==='conectando'))
     return '🔊 Toque em Ouvir a live para escutar o Rei';
-  if(liveRtc.fase==='ouvindo')
+  /* 10.6: "ouvindo" só com som tocando de verdade (live real
+     ou reserva); conectado sem som é aguardando voz. */
+  if(liveRtcTocando())
     return liveRtc.participante==='na-live'
       ?'🔴 Ao vivo — você está na live com o Rei'
       :'🔴 Ao vivo — ouvindo o Rei';
   if(liveRtc.fase==='falhou')
     return '⚠️ Não consegui conectar na live agora';
-  if(liveRtc.fase==='conectando')
-    return st.aoVivo?'🎤 Conectando na live…'
-      :'🔊 A voz do Rei toca aqui durante a live';
-  return st.aoVivo?'🎤 Conectando na live…'
-    :'🔊 Voz do Rei ao vivo aqui';
+  if(liveRtc.fase==='conectando'||st.aoVivo){
+    if(liveRtc.conectado||liveRtc.etapa==='aguardando-voz')
+      return '⏳ Aguardando a voz do Rei…';
+    return '🎤 Conectando na live…';
+  }
+  return '🔊 Voz do Rei ao vivo aqui';
 }
 function liveRtcDiagTexto(){
-  if(liveRtc.aviso)return liveRtc.aviso;
-  if(liveRtc.fase==='falhou')
-    return 'A conexão com a live falhou neste aparelho. '+
-      'Confira a internet e toque em Tentar de novo — '+
-      'o resto da Roleta continua normal.';
-  if(liveRtc.participante==='na-live')
-    return liveRtc.soVoz
-      ?'🎤 Você está na live só com voz (a câmera não liberou).'
-      :'📹 Câmera ligada — você está ao vivo com o Rei.';
-  if(liveRtc.fase==='ouvindo')
-    return 'Você está ouvindo o Rei em tempo real.';
+  var r=liveRtc.reserva;
+  var linha='Caminho: '+liveRtcCaminho()+
+    ' · Etapa: '+liveRtcEtapaTexto()+
+    ' · Conectado: '+(liveRtc.conectado?'sim':'não')+
+    ' · Reserva: '+r.recebidos+' recebidos, '+r.tocados+
+    ' tocados, '+r.descartados+' descartados'+
+    ' · Último erro: '+(liveRtc.ultimoErro||liveRtc.erro||'nenhum');
+  if(liveRtc.aviso)return liveRtc.aviso+' '+linha;
+  if(liveRtc.fase==='falhou'&&!liveRtcTocando())
+    return 'A conexão com a live falhou neste aparelho; '+
+      'a reserva de voz toca sozinha se chegar. '+linha;
   var st=liveRtcSessaoTeste();
-  if(st.aoVivo)return 'Conectando com o Rei em tempo real…';
-  return 'Quando o Rei entrar ao vivo, a voz dele toca aqui, '+
-    'em tempo real, sem você precisar fazer nada.';
+  if(!st.aoVivo&&liveRtc.fase==='fora')
+    return 'Quando o Rei entrar ao vivo, a voz dele toca aqui. '+
+      linha;
+  return linha;
 }
 function liveRtcAtualizarUI(){
   if(typeof document==='undefined')return false;
@@ -591,7 +655,7 @@ function liveRtcAtualizarUI(){
   if(status){
     status.textContent=liveRtcStatusTexto();
     if(status.classList){
-      status.classList.toggle('falando',liveRtc.fase==='ouvindo');
+      status.classList.toggle('falando',liveRtcTocando());
       status.classList.toggle('hidden',false);
     }
   }
@@ -599,7 +663,8 @@ function liveRtcAtualizarUI(){
   if(diag){
     diag.textContent=liveRtcDiagTexto();
     if(diag.classList){
-      diag.classList.toggle('sem-voz',liveRtc.fase==='falhou');
+      diag.classList.toggle('sem-voz',
+        liveRtc.fase==='falhou'&&!liveRtcTocando());
       diag.classList.toggle('hidden',false);
     }
   }
@@ -678,14 +743,25 @@ function liveRtcAgendarVigia(){
     if(liveRtc.fase==='conectando'&&st.aoVivo){
       if(Date.now()-liveRtc.entrarEm>LIVE_CONECTANDO_TIMEOUT_MS&&
          !liveRtc.pc){
-        /* sem oferta do Rei: aviso simples + tentar de novo,
-           sem travar o resto da tela */
-        liveRtc.fase='falhou';
+        /* 10.6: sem oferta do Rei a espera continua visível
+           (etapa/erro no diagnóstico) e a reserva de voz toca
+           sozinha quando os segmentos chegarem — sem virar
+           "falhou" e sem apertar nada. Pedido reenviado. */
+        liveRtc.etapa='sem-oferta';
         liveRtc.erro='sem-oferta';
+        liveRtc.ultimoErro='sem-oferta';
+        liveRtcEntrar(true);
         liveRtcAtualizarUI();
-        return;
-      }
-      if(Date.now()-liveRtc.ultimoEntrarEm>=LIVE_REENTRAR_MS)
+      }else if(liveRtc.pc&&!liveRtc.conectado&&
+          Date.now()-liveRtc.entrarEm>LIVE_CONECTANDO_TIMEOUT_MS){
+        /* oferta veio mas a conexão não fechou: recomeça limpo
+           e pede de novo (reserva continua tocando se houver) */
+        liveRtcFecharPc();
+        liveRtc.ultimoErro='conexao-nao-fechou';
+        liveRtc.entrarEm=Date.now();
+        liveRtcEntrar(true);
+      }else if(!liveRtc.pc&&
+          Date.now()-liveRtc.ultimoEntrarEm>=LIVE_REENTRAR_MS)
         liveRtcEntrar(true); /* o Rei pode ter entrado depois */
     }
     liveRtcAgendarVigia();
@@ -704,6 +780,7 @@ function liveRtcEntrar(forcar){
     liveRtc.fase='conectando';liveRtc.erro='';
     liveRtc.entrarEm=Date.now();
   }
+  if(!liveRtcTocando()&&!liveRtc.pc)liveRtc.etapa='pedido-enviado';
   if(forcar||chave!==liveRtc.entrarChave||
      Date.now()-liveRtc.ultimoEntrarEm>=LIVE_REENTRAR_MS){
     liveRtc.entrarChave=chave;
@@ -718,6 +795,7 @@ function liveRtcEntrar(forcar){
 function liveRtcTentarDeNovo(){
   liveRtcFecharPc();
   liveRtc.fase='conectando';liveRtc.erro='';liveRtc.aviso='';
+  liveRtc.etapa='pedido-enviado';liveRtc.ultimoErro='';
   liveRtc.entrarEm=Date.now();liveRtc.entrarChave='';
   if(liveRtc.conviteLink){
     /* convite.html: anuncia de novo com o convite assinado */
@@ -740,11 +818,13 @@ function liveRtcCriarPc(){
   }catch(e){pc=null;}
   if(!pc){
     liveRtc.fase='falhou';liveRtc.erro='sem-webrtc';
+    liveRtc.etapa='falhou';liveRtc.ultimoErro='sem-webrtc';
     liveRtc.aviso='Este aparelho não consegue abrir a live '+
-      'em tempo real. O resto da Roleta continua normal.';
+      'em tempo real; a reserva de voz toca se chegar.';
     liveRtcAtualizarUI();
     return null;
   }
+  liveRtc.etapa='conectando';
   liveRtc.pc=pc;
   pc.onicecandidate=function(ev){
     if(ev&&ev.candidate){
@@ -770,29 +850,43 @@ function liveRtcCriarPc(){
 function liveRtcEstadoConexao(estado){
   if(!liveRtcTelaAberta())return false;
   if(estado==='connected'||estado==='completed'){
-    if(liveRtc.fase!=='ouvindo'){
-      liveRtc.fase='ouvindo';liveRtc.erro='';
-      if(!liveRtc.aviso)liveRtc.aviso='';
-      liveRtcTocarRemotos();
-      liveRtcAtualizarUI();
+    liveRtc.conectado=true;liveRtc.erro='';
+    if(liveRtc.webrtcTocando){
+      liveRtc.fase='ouvindo';liveRtc.etapa='tocando';
+    }else{
+      /* conectado sem som ainda NÃO é "ouvindo" */
+      if(liveRtc.fase!=='falhou')liveRtc.fase='conectando';
+      liveRtc.etapa=liveRtc.reserva.tocando
+        ?'reserva-tocando':'aguardando-voz';
     }
+    liveRtcTocarRemotos();
+    liveRtcAtualizarUI();
     return true;
   }
   if(estado==='disconnected'){
-    if(liveRtc.fase==='ouvindo'){
-      liveRtc.fase='conectando';
+    liveRtc.conectado=false;liveRtc.webrtcTocando=false;
+    liveRtc.ultimoErro='conexao-oscilou';
+    if(!liveRtc.reserva.tocando){
+      liveRtc.fase='conectando';liveRtc.etapa='conectando';
       liveRtc.aviso='A conexão oscilou — reconectando…';
-      liveRtcAtualizarUI();
     }
+    liveRtcReservaAgendar(); /* reserva assume se houver fila */
+    liveRtcAtualizarUI();
     return true;
   }
   if(estado==='failed'||estado==='closed'){
-    if(liveRtc.fase==='ouvindo'||liveRtc.fase==='conectando'){
-      var st=liveRtcSessaoTeste();
+    liveRtc.conectado=false;liveRtc.webrtcTocando=false;
+    var st=liveRtcSessaoTeste();
+    liveRtc.erro='conexao-'+estado;
+    liveRtc.ultimoErro='conexao-'+estado;
+    if(liveRtc.reserva.tocando){
+      liveRtc.fase='ouvindo';liveRtc.etapa='reserva-tocando';
+    }else if(liveRtc.fase==='ouvindo'||liveRtc.fase==='conectando'){
       liveRtc.fase=st.aoVivo?'falhou':'fora';
-      liveRtc.erro='conexao-'+estado;
-      liveRtcAtualizarUI();
+      liveRtc.etapa=st.aoVivo?'falhou':'fora';
     }
+    liveRtcReservaAgendar();
+    liveRtcAtualizarUI();
     return true;
   }
   return false;
@@ -849,33 +943,48 @@ function liveRtcElementoRemoto(track,papel){
   }
   return principal;
 }
-function liveRtcTocarElemento(el){
+function liveRtcTocarElemento(el,kind){
   if(!el||!el.play)return false;
+  function tocou(){
+    if(kind==='audio'){
+      liveRtc.webrtcTocando=true;liveRtc.conectado=true;
+      liveRtc.fase='ouvindo';liveRtc.etapa='tocando';
+      liveRtc.erro='';
+      /* live real tocando: reserva para na hora (sem dupla) */
+      liveRtcReservaParar(false);
+    }
+    if(liveRtc.somBloqueado){
+      liveRtc.somBloqueado=false;}
+    liveRtcAtualizarUI();
+  }
+  function barrou(e){
+    var nome=String((e&&e.name)||'');
+    if(nome==='NotAllowedError'||nome==='SecurityError'){
+      liveRtc.somBloqueado=true;
+      liveRtc.ultimoErro='som-bloqueado';
+      liveRtcAtualizarUI();
+    }else if(kind==='audio'&&nome){
+      liveRtc.ultimoErro='som-'+nome;
+      liveRtcAtualizarUI();
+    }
+  }
   try{
     var pr=el.play();
-    if(pr&&pr.then)pr.then(function(){
-      if(liveRtc.somBloqueado){
-        liveRtc.somBloqueado=false;liveRtcAtualizarUI();}
-    }).catch(function(e){
-      var nome=String((e&&e.name)||'');
-      if(nome==='NotAllowedError'||nome==='SecurityError'){
-        liveRtc.somBloqueado=true;liveRtcAtualizarUI();}
-    });
-  }catch(e){
-    var nome2=String((e&&e.name)||'');
-    if(nome2==='NotAllowedError'||nome2==='SecurityError')
-      liveRtc.somBloqueado=true;
-  }
+    if(pr&&pr.then)pr.then(tocou).catch(barrou);
+    else tocou();
+  }catch(e){barrou(e);}
   return true;
 }
 function liveRtcTocarRemotos(){
   Object.keys(liveRtc.remotos).forEach(function(id){
-    liveRtcTocarElemento(liveRtc.remotos[id].elemento);});
+    var reg=liveRtc.remotos[id];
+    liveRtcTocarElemento(reg.elemento,reg.kind);});
   return true;
 }
 function liveRtcOuvir(){
   liveRtc.somBloqueado=false;
   liveRtcTocarRemotos();
+  liveRtcReservaAgendar(true); /* reserva barrada toca no toque */
   liveRtcAtualizarUI();
   return true;
 }
@@ -901,8 +1010,14 @@ function liveRtcTrilhaRemota(ev){
     if(track.kind==='video'){
       try{elemento.muted=true;elemento.playsInline=true;
         elemento.autoplay=true;}catch(e){}
+    }else{
+      /* voz com som, sempre: nunca herdando mudo de outro uso */
+      try{elemento.muted=false;elemento.volume=1;
+        elemento.autoplay=true;}catch(e){}
+      if(!liveRtc.webrtcTocando&&!liveRtc.reserva.tocando)
+        liveRtc.etapa='aguardando-voz';
     }
-    liveRtcTocarElemento(elemento);
+    liveRtcTocarElemento(elemento,track.kind);
   }
   if(track.kind==='video'&&papel==='rei'){
     liveRtc.videoRei=true;liveRtc.cameraReiLigada=true;
@@ -930,6 +1045,17 @@ function liveRtcTrilhaRemotaAcabou(track){
   var reg=liveRtc.remotos[track.id];
   if(!reg)return false;
   delete liveRtc.remotos[track.id];
+  if(track.kind==='audio'){
+    var aindaAudio=Object.keys(liveRtc.remotos).some(function(id){
+      return liveRtc.remotos[id].kind==='audio';});
+    if(!aindaAudio){
+      liveRtc.webrtcTocando=false;
+      if(!liveRtc.reserva.tocando&&liveRtc.fase==='ouvindo'){
+        liveRtc.fase='conectando';liveRtc.etapa='aguardando-voz';
+      }
+      liveRtcReservaAgendar();
+    }
+  }
   if(reg.elemento){
     try{reg.elemento.srcObject=null;}catch(e){}
     if(reg.elemento!==$(LIVE_RTC_IDS.audioRemoto)&&
@@ -959,6 +1085,7 @@ function liveRtcTrilhaRemotaAcabou(track){
 function liveRtcFecharPc(){
   var pc=liveRtc.pc;
   liveRtc.pc=null;liveRtc.icePendentes=[];
+  liveRtc.conectado=false;liveRtc.webrtcTocando=false;
   Object.keys(liveRtc.remotos).forEach(function(id){
     var reg=liveRtc.remotos[id];
     if(reg.elemento){try{reg.elemento.srcObject=null;}catch(e){}}
@@ -1124,7 +1251,9 @@ function liveRtcSairTela(){
   }
   liveRtcPararTimer();
   liveRtcFecharPc();
+  liveRtcReservaParar(true);
   liveRtc.fase='fora';liveRtc.erro='';liveRtc.somBloqueado=false;
+  liveRtc.etapa='fora';liveRtc.ultimoErro='';
   liveRtc.entrarChave='';liveRtc.entrarEm=0;
   if(estavaNaTela)liveRtcEnviar('saiu',{nome:liveRtcNomeAtual()});
   liveRtcAtualizarUI();
@@ -1139,7 +1268,9 @@ function liveRtcLiveEncerrada(){
     liveRtcSairParticipante(false);
   liveRtcPararTimer();
   liveRtcFecharPc();
+  liveRtcReservaParar(true);
   liveRtc.fase='fora';liveRtc.erro='';liveRtc.somBloqueado=false;
+  liveRtc.etapa='fora';liveRtc.ultimoErro='';
   liveRtc.entrarChave='';liveRtc.entrarEm=0;
   liveRtcAtualizarUI();
   return true;
@@ -1197,6 +1328,7 @@ function liveRtcReceberOferta(sinal){
     if(!liveRtc.entrarEm)liveRtc.entrarEm=Date.now();
   }
   liveRtc.ofertaTs=sinal.ts;
+  liveRtc.etapa='oferta-recebida';liveRtc.erro='';
   liveRtcAtualizarUI();
   return Promise.resolve()
     .then(function(){
@@ -1216,12 +1348,19 @@ function liveRtcReceberOferta(sinal){
       var local=pc.localDescription||resposta;
       liveRtcEnviar('resposta',
         {type:'answer',sdp:local.sdp||resposta.sdp||''});
+      liveRtc.etapa='resposta-enviada';
+      if(!liveRtc.entrarEm)liveRtc.entrarEm=Date.now();
       liveRtcAgendarVigia();
       liveRtcAtualizarUI();
       return true;
     })
-    .catch(function(){
-      liveRtc.fase='falhou';liveRtc.erro='oferta';
+    .catch(function(e){
+      liveRtc.fase=liveRtc.reserva.tocando?'ouvindo':'falhou';
+      liveRtc.erro='oferta';
+      liveRtc.etapa=liveRtc.reserva.tocando
+        ?'reserva-tocando':'falhou';
+      liveRtc.ultimoErro='oferta-'+
+        String((e&&e.name)||'erro');
       liveRtcAtualizarUI();
       return false;
     });
@@ -1241,12 +1380,17 @@ function liveRtcHandleSinal(data,now,origem){
     return Promise.resolve(false);
   if(!liveRtcTelaAberta())return Promise.resolve(false);
   var agora=now||Date.now();
-  if(agora-sinal.ts>LIVE_SINAL_VELHO_MS)
+  if(agora-sinal.ts>LIVE_SINAL_VELHO_MS){
+    if(sinal.tipo==='oferta')liveRtc.ultimoErro='oferta-velha';
     return Promise.resolve(false);
+  }
   var st=liveRtcSessaoTeste();
   if(st.aoVivo&&(sinal.sessao!==st.sessao||
-      !!sinal.teste!==!!st.teste))
+      !!sinal.teste!==!!st.teste)){
+    if(sinal.tipo==='oferta')
+      liveRtc.ultimoErro='oferta-sessao-diferente';
     return Promise.resolve(false);
+  }
   var chave=sinal.tipo+'/'+sinal.ts+'/'+sinal.de+'/'+
     JSON.stringify(sinal.dados||null).length+'/'+
     (sinal.sig?sinal.sig.slice(0,24):'');
@@ -1255,7 +1399,12 @@ function liveRtcHandleSinal(data,now,origem){
     return Promise.resolve(false);
   return liveRtcVerificar(sinal.sig,liveRtcCanonico(sinal))
     .then(function(ok){
-      if(!ok)return false;
+      if(!ok){
+        if(sinal.tipo==='oferta')
+          liveRtc.ultimoErro='oferta-assinatura-invalida';
+        liveRtcAtualizarUI();
+        return false;
+      }
       if(liveRtc.vistos[chave])return false;
       liveRtc.vistos[chave]=true;
       var chaves=Object.keys(liveRtc.vistos);
@@ -1317,6 +1466,16 @@ function liveRtcState(){
     videoLocal:liveRtc.videoLocal,
     cameraLigada:liveRtc.cameraLigada,soVoz:liveRtc.soVoz,
     participanteNome:liveRtc.participanteNome,
+    etapa:liveRtc.etapa,caminho:liveRtcCaminho(),
+    conectado:liveRtc.conectado,
+    webrtcTocando:liveRtc.webrtcTocando,
+    ultimoErro:liveRtc.ultimoErro||liveRtc.erro||'',
+    reserva:{recebidos:liveRtc.reserva.recebidos,
+      tocados:liveRtc.reserva.tocados,
+      descartados:liveRtc.reserva.descartados,
+      tocando:liveRtc.reserva.tocando,
+      fila:liveRtc.reserva.fila.length,
+      motivoDescarte:liveRtc.reserva.motivoDescarte},
     temPc:!!liveRtc.pc,
     conexao:liveRtc.pc?(liveRtc.pc.connectionState||
       liveRtc.pc.iceConnectionState||''):'',
@@ -1331,9 +1490,11 @@ function liveRtcReset(){
   liveRtc.geracao++;
   liveRtcPararTimer();
   liveRtcFecharPc();
+  liveRtcReservaParar(true);
   liveRtcPararTrilhasLocais();
   liveRtc.fase='fora';liveRtc.participante='nenhum';
   liveRtc.somBloqueado=false;liveRtc.soVoz=false;
+  liveRtc.etapa='fora';liveRtc.ultimoErro='';
   liveRtc.aviso='';liveRtc.erro='';liveRtc.entrarEm=0;
   liveRtc.entrarChave='';liveRtc.ultimoEntrarEm=0;
   liveRtc.participanteNome='';liveRtc.hooks=null;
@@ -1341,6 +1502,252 @@ function liveRtcReset(){
   liveRtc.cameraReiJaTeve=false;
   liveRtc.vistos={};liveRtc.conviteLink=null;
   liveRtc.aceiteEnviado=false;
+  return true;
+}
+/* ===== 10.6: reserva automática de voz (segmentos AAC) =====
+   Segmento assinado do Aviso do Rei (~1s, audio/mp4) no tópico
+   rei-do-apk/roleta-live/v1/audio. Toca sozinha, sem apertar
+   nada, quando a live de verdade está em espera/não conectou.
+   Nunca descartada porque o estado diz microfone desligado
+   (estado velho picotava a voz — lição da 10.4): quem manda é
+   a assinatura + sessão/teste do segmento. WebRTC tocando tem
+   prioridade: segmento que chega com a live real tocando é
+   contado e não enfileira (sem voz dupla nem atraso depois). */
+function liveRtcAudioCanonico(d){
+  return JSON.stringify([4,d.id,d.sessao,d.teste?1:0,d.seq,d.ts,
+    d.mime,d.data]);
+}
+function liveRtcAudioNormalizar(d,now){
+  now=now||Date.now();
+  if(!d||typeof d!=='object'||Array.isArray(d))return null;
+  if(d.kind!=='roleta-audio')return null;
+  if(d.v!==undefined&&Number(d.v)!==1)return null;
+  var id=rlTextoExato(d.id,120),sessao=rlTextoExato(d.sessao,60);
+  var teste=rlBool(d.teste),seq=rlNumero(d.seq),ts=rlNumero(d.ts);
+  var mime=rlTextoExato(d.mime,60);
+  if(!id||!sessao||teste===null||seq===null||ts===null||!mime)
+    return null;
+  if(mime.indexOf('audio/')!==0)return null;
+  if(typeof d.data!=='string'||d.data.length<40||
+     d.data.length>600000)return null;
+  if(!/^[A-Za-z0-9+/=]+$/.test(d.data))return null;
+  if(ts-now>5*60*1000)return null; /* relógio adiantado demais */
+  if(!d.sig||String(d.sig).length<40)return null;
+  var dur=rlNumero(d.durMs);
+  return{v:1,kind:'roleta-audio',id:id,sessao:sessao,teste:teste,
+    seq:seq,ts:ts,mime:mime,data:d.data,
+    durMs:(dur&&dur>=200&&dur<=5000)?dur:1000,
+    sig:String(d.sig)};
+}
+function liveRtcReservaDescartar(motivo){
+  var r=liveRtc.reserva;
+  r.descartados++;r.motivoDescarte=motivo;
+  liveRtc.ultimoErro=motivo;
+  liveRtcAtualizarUI();
+  return false;
+}
+function liveRtcHandleAudio(data,now){
+  var seg=liveRtcAudioNormalizar(data,now);
+  if(!seg)return Promise.resolve(
+    liveRtcReservaDescartar('segmento-invalido'));
+  if(!liveRtcTelaAberta())
+    return Promise.resolve(
+      liveRtcReservaDescartar('tela-fechada'));
+  /* convite.html: reserva só depois de entrar (aceite/toque),
+     sem tocar antes nem quebrar a câmera do participante */
+  if(liveRtc.conviteLink&&liveRtc.participante!=='na-live'&&
+     liveRtc.participante!=='entrando')
+    return Promise.resolve(
+      liveRtcReservaDescartar('aguardando-entrada'));
+  var agora=now||Date.now();
+  if(agora-seg.ts>LIVE_AUDIO_VELHO_MS)
+    return Promise.resolve(
+      liveRtcReservaDescartar('segmento-velho'));
+  /* teste só na tela de teste, real só na live real: a sessão/
+     teste conhecidos mandam (convite: os do convite). Sem
+     estado conhecido, o segmento assinado fresco vale e a
+     sessão dele passa a ser a referência da fila. */
+  var st=liveRtcSessaoTeste();
+  if(st.sessao&&seg.sessao!==st.sessao)
+    return Promise.resolve(
+      liveRtcReservaDescartar('sessao-diferente'));
+  if(!!seg.teste!==!!st.teste)
+    return Promise.resolve(
+      liveRtcReservaDescartar('teste-real'));
+  var chave=seg.sessao+'/'+seg.seq+'/'+seg.id;
+  if(liveRtc.reserva.vistos[chave])
+    return Promise.resolve(
+      liveRtcReservaDescartar('repetido'));
+  return liveRtcVerificar(seg.sig,liveRtcAudioCanonico(seg))
+    .then(function(ok){
+      if(!ok)return liveRtcReservaDescartar(
+        'assinatura-invalida');
+      if(liveRtc.reserva.vistos[chave])
+        return liveRtcReservaDescartar('repetido');
+      liveRtc.reserva.vistos[chave]=true;
+      var chaves=Object.keys(liveRtc.reserva.vistos);
+      if(chaves.length>300)chaves.slice(0,chaves.length-240)
+        .forEach(function(k){delete liveRtc.reserva.vistos[k];});
+      liveRtc.reserva.recebidos++;
+      if(liveRtc.webrtcTocando){
+        /* live real tocando: não enfileira (sem voz dupla) */
+        liveRtc.reserva.descartados++;
+        liveRtc.reserva.motivoDescarte='live-real-tocando';
+        liveRtcAtualizarUI();
+        return true;
+      }
+      var fila=liveRtc.reserva.fila;
+      fila.push(seg);
+      fila.sort(function(a,b){return a.seq-b.seq;});
+      while(fila.length>LIVE_RESERVA_MAX_FILA){
+        fila.shift(); /* atrasou demais: pula para o ponto atual */
+        liveRtc.reserva.descartados++;
+        liveRtc.reserva.motivoDescarte='fila-atrasada';
+      }
+      liveRtcReservaAgendar();
+      liveRtcAtualizarUI();
+      return true;
+    });
+}
+function liveRtcReservaCriarElemento(){
+  if(liveRtc.hooks&&liveRtc.hooks.criarAudioReserva)
+    return liveRtc.hooks.criarAudioReserva();
+  try{
+    if(typeof Audio!=='undefined')return new Audio();
+  }catch(e){}
+  if(typeof document!=='undefined'&&document.createElement)
+    return document.createElement('audio');
+  return null;
+}
+function liveRtcReservaAgendar(forcar){
+  var r=liveRtc.reserva;
+  if(r.tocando||!r.fila.length)return false;
+  if(liveRtc.webrtcTocando)return false;
+  if(!liveRtcTelaAberta())return false;
+  /* reserva de ~2s: segura o primeiro segmento até o segundo
+     chegar (ou 1,2s) para emendar sem buraco */
+  if(r.fila.length<2&&!forcar){
+    if(!r.esperaTimer){
+      r.esperaTimer=setTimeout(function(){
+        r.esperaTimer=null;liveRtcReservaTocarProximo();
+      },LIVE_RESERVA_ESPERA_MS);
+      if(r.esperaTimer&&r.esperaTimer.unref)r.esperaTimer.unref();
+    }
+    return true;
+  }
+  return liveRtcReservaTocarProximo();
+}
+function liveRtcReservaTocarProximo(){
+  var r=liveRtc.reserva;
+  if(r.esperaTimer){clearTimeout(r.esperaTimer);r.esperaTimer=null;}
+  if(r.tocando||!r.fila.length)return false;
+  if(liveRtc.webrtcTocando){
+    r.fila=[];return false; /* live real assumiu: sem dupla */
+  }
+  var seg=r.fila.shift();
+  r.tocando=true;r.atual=seg;
+  function acabou(){
+    if(r.atual!==seg)return;
+    r.atual=null;r.tocando=false;
+    if(r.timer){clearTimeout(r.timer);r.timer=null;}
+    if(r.fila.length&&!liveRtc.webrtcTocando){
+      liveRtcReservaTocarProximo(); /* emenda no próximo */
+    }else{
+      if(!liveRtc.webrtcTocando&&liveRtc.fase==='ouvindo'){
+        var st=liveRtcSessaoTeste();
+        liveRtc.fase=st.aoVivo?'conectando':'fora';
+        liveRtc.etapa=st.aoVivo?'aguardando-voz':'fora';
+      }
+      liveRtcAtualizarUI();
+    }
+  }
+  function comecou(){
+    r.tocados++;
+    liveRtc.fase='ouvindo';liveRtc.etapa='reserva-tocando';
+    liveRtc.somBloqueado=false;liveRtc.erro='';
+    /* próximo já pré-carregado para emendar sem buraco */
+    if(r.fila.length&&!r.elProximo){
+      var prox=r.fila[0];
+      var elP=liveRtcReservaCriarElemento();
+      if(elP){
+        try{
+          elP.preload='auto';
+          elP.src='data:'+prox.mime+';base64,'+prox.data;
+          if(elP.load)elP.load();
+        }catch(e){}
+        r.elProximo=elP;r.seqProximo=prox.seq;
+      }
+    }
+    liveRtcAtualizarUI();
+  }
+  function falhou(e){
+    var nome=String((e&&e.name)||'');
+    r.tocando=false;r.atual=null;
+    if(r.timer){clearTimeout(r.timer);r.timer=null;}
+    if(nome==='NotAllowedError'||nome==='SecurityError'){
+      /* autoplay barrado: botão 🔊 Ouvir a live, segmento
+         volta para a fila e toca no toque */
+      liveRtc.somBloqueado=true;
+      liveRtc.ultimoErro='som-bloqueado';
+      r.fila.unshift(seg);
+    }else{
+      r.descartados++;r.motivoDescarte='nao-tocou';
+      liveRtc.ultimoErro='reserva-'+(nome||'nao-tocou');
+      liveRtcReservaAgendar(true);
+    }
+    liveRtcAtualizarUI();
+  }
+  if(liveRtc.hooks&&liveRtc.hooks.tocarReserva){
+    var prHook;
+    try{prHook=liveRtc.hooks.tocarReserva(seg);}
+    catch(e){falhou(e);return true;}
+    comecou();
+    if(prHook&&prHook.then)prHook.then(acabou).catch(falhou);
+    else acabou();
+    return true;
+  }
+  var el=null;
+  if(r.elProximo&&r.seqProximo===seg.seq){
+    el=r.elProximo;r.elProximo=null;r.seqProximo=-1;
+  }else{
+    el=liveRtcReservaCriarElemento();
+    if(el){
+      try{el.src='data:'+seg.mime+';base64,'+seg.data;}
+      catch(e){}
+    }
+  }
+  if(!el||!el.play){falhou(new Error('sem-audio'));return true;}
+  r.elAtual=el;
+  try{el.muted=false;el.volume=1;el.autoplay=true;}catch(e){}
+  el.onended=acabou;
+  if(el.addEventListener){
+    try{el.addEventListener('ended',acabou);}catch(e){}
+  }
+  /* rede de segurança: se o 'ended' não vier, emenda pelo
+     relógio da duração declarada */
+  r.timer=setTimeout(acabou,seg.durMs+600);
+  if(r.timer&&r.timer.unref)r.timer.unref();
+  try{
+    var pr=el.play();
+    if(pr&&pr.then)pr.then(comecou).catch(falhou);
+    else comecou();
+  }catch(e){falhou(e);}
+  return true;
+}
+function liveRtcReservaParar(limparContadores){
+  var r=liveRtc.reserva;
+  if(r.timer){clearTimeout(r.timer);r.timer=null;}
+  if(r.esperaTimer){clearTimeout(r.esperaTimer);r.esperaTimer=null;}
+  [r.elAtual,r.elProximo].forEach(function(el){
+    if(el){try{if(el.pause)el.pause();}catch(e){}
+      try{el.src='';}catch(e){}}
+  });
+  r.elAtual=null;r.elProximo=null;r.seqProximo=-1;
+  r.fila=[];r.tocando=false;r.atual=null;
+  if(limparContadores){
+    r.recebidos=0;r.tocados=0;r.descartados=0;
+    r.vistos={};r.motivoDescarte='';
+  }
   return true;
 }
 /* --- ligações da página --- */
@@ -1384,6 +1791,8 @@ window.__convitePagina={
   entrar:function(){return liveRtcAceitarConvite();},
   sair:function(){return liveRtcSairParticipante(true);},
   handleSinal:liveRtcHandleSinal,canonicoSinal:liveRtcCanonico,
+  handleAudio:liveRtcHandleAudio,audioCanonico:liveRtcAudioCanonico,
+  LIVE_AUDIO_TOPIC:LIVE_AUDIO_TOPIC,diagTexto:liveRtcDiagTexto,
   liveState:liveRtcState,
   conviteState:function(){return{valido:!!conviteValido,
     erro:conviteErro,convite:conviteValido};},
