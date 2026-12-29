@@ -54,6 +54,10 @@ button:focus,input:focus{outline:3px solid #f5c542;outline-offset:2px}
   background:linear-gradient(180deg,#fde68a,#f5c542 48%,#d97706);color:#2a1503;
   font-size:clamp(20px,5.6vw,27px);font-weight:900;box-shadow:0 12px 32px rgba(245,197,66,.35)}
 #audio-status{text-align:center;font-weight:800;color:#fde68a;margin-top:10px;font-size:16px}
+#btn-som-roleta{display:block;margin:12px auto 0;padding:10px 20px;border-radius:999px;
+  border:1.5px solid rgba(245,197,66,.8);background:rgba(245,197,66,.12);
+  color:#fff7d6;font-size:16px;font-weight:900;cursor:pointer}
+#btn-som-roleta:focus{outline:3px solid #f5c542;outline-offset:2px}
 .lista{list-style:none;display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;
   font-size:17px;font-weight:700}
 .lista li{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.07)}
@@ -110,6 +114,7 @@ input{width:100%;min-height:54px;padding:12px 14px;border-radius:14px;
     <!-- 9.3: só aparece se o navegador barrar o som; um toque libera -->
     <button type="button" id="btn-ouvir" class="hidden">🔊 Toque para ouvir a voz do Rei</button>
     <p id="audio-status">🔊 A voz do Rei toca aqui durante a live</p>
+    <button type="button" id="btn-som-roleta" aria-pressed="true" aria-label="Som da roleta ligado. Toque para desligar">🔊 Som da roleta</button>
   </section>
 
   <div class="grade">
@@ -546,16 +551,217 @@ function render(){
   desenharRoda();
   atualizarAudioStatus();
 }
+/* 9.4: 🎡 som da roleta — tiques acompanhando a velocidade do
+   giro (desacelerando junto) e festa ao parar no ganhador,
+   gerados com WebAudio aqui mesmo, sem arquivo externo. Volume
+   baixo e abaixa enquanto a voz do Rei estiver tocando. Se o
+   navegador barrar, entra no primeiro toque. Botão 🔊/🔇
+   lembrado neste aparelho. */
+var ROLETA_SOM_KEY='rei_do_apk_roleta_som_v1';
+var somRoletaCtx=null,somRoletaMaster=null,somRoletaNos=[];
+var somRoletaGiroId='',somRoletaFestaId='';
+var somRoletaPendente=null,somRoletaPendenteFesta=null;
+function somRoletaLigado(){
+  try{return localStorage.getItem(ROLETA_SOM_KEY)!=='0';}
+  catch(e){return true;}
+}
+function somRoletaVolume(vozTocando){return vozTocando?0.035:0.14;}
+function somRoletaTiqueTempos(giro,totalFatias,agoraMs){
+  if(!giro||!giro.inicio||!giro.duracaoMs)return [];
+  var n=Math.max(1,Math.floor(Number(totalFatias)||1));
+  var fatia=360/n,soma=0;
+  String(giro.id).split('').forEach(function(c){soma+=c.charCodeAt(0);});
+  var total=(5+(soma%3))*360+(90+(soma%180));
+  var quantos=Math.floor(total/fatia);
+  if(quantos<1)return [];
+  var passo=Math.max(1,Math.ceil(quantos/90));
+  var agora=typeof agoraMs==='number'?agoraMs:Date.now(),tempos=[];
+  for(var j=passo;j<=quantos;j+=passo){
+    var eased=Math.min(1,(j*fatia)/total);
+    var p=1-Math.pow(1-eased,1/3);
+    var em=giro.inicio+p*giro.duracaoMs;
+    if(em>=agora-30&&em<=giro.inicio+giro.duracaoMs)
+      tempos.push(Math.round(em));
+  }
+  return tempos;
+}
+function somRoletaFestaNotas(){
+  return [
+    {freq:523.25,atrasoMs:0,durMs:180},
+    {freq:659.25,atrasoMs:130,durMs:180},
+    {freq:783.99,atrasoMs:260,durMs:220},
+    {freq:1046.5,atrasoMs:400,durMs:420},
+    {freq:1318.5,atrasoMs:620,durMs:300},
+    {freq:1568,atrasoMs:800,durMs:380}
+  ];
+}
+function somRoletaGarantirCtx(){
+  if(somRoletaCtx)return somRoletaCtx;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext||null;
+    if(!AC)return null;
+    somRoletaCtx=new AC();
+    somRoletaMaster=somRoletaCtx.createGain();
+    somRoletaMaster.gain.value=somRoletaVolume(!!audioAtual);
+    somRoletaMaster.connect(somRoletaCtx.destination);
+  }catch(e){somRoletaCtx=null;somRoletaMaster=null;}
+  return somRoletaCtx;
+}
+function somRoletaAtualizarVolume(){
+  if(!somRoletaMaster||!somRoletaCtx)return false;
+  var v=somRoletaLigado()?somRoletaVolume(!!audioAtual):0;
+  try{
+    if(somRoletaMaster.gain.setTargetAtTime)
+      somRoletaMaster.gain.setTargetAtTime(v,somRoletaCtx.currentTime,0.05);
+    else somRoletaMaster.gain.value=v;
+  }catch(e){try{somRoletaMaster.gain.value=v;}catch(e2){}}
+  return true;
+}
+function somRoletaPararNos(){
+  somRoletaNos.forEach(function(no){
+    try{if(no.osc&&no.osc.stop)no.osc.stop();}catch(e){}
+    try{if(no.osc&&no.osc.disconnect)no.osc.disconnect();}catch(e){}
+    try{if(no.gain&&no.gain.disconnect)no.gain.disconnect();}catch(e){}
+  });
+  somRoletaNos=[];
+  return true;
+}
+function somRoletaNota(freq,quandoSeg,durSeg,tipo,forca){
+  var osc=somRoletaCtx.createOscillator(),gain=somRoletaCtx.createGain();
+  osc.type=tipo||'triangle';
+  osc.frequency.setValueAtTime(freq,quandoSeg);
+  gain.gain.setValueAtTime(0.0001,quandoSeg);
+  gain.gain.exponentialRampToValueAtTime(forca||0.5,quandoSeg+0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001,quandoSeg+durSeg);
+  osc.connect(gain);gain.connect(somRoletaMaster);
+  osc.start(quandoSeg);osc.stop(quandoSeg+durSeg+0.05);
+  somRoletaNos.push({osc:osc,gain:gain});
+  return true;
+}
+function somRoletaAgendarGiro(giro,totalFatias,jaTentou){
+  if(!giro||!somRoletaLigado())return 0;
+  if(somRoletaGiroId===giro.id)return -1;
+  var tempos=somRoletaTiqueTempos(giro,totalFatias,Date.now());
+  if(!tempos.length)return 0;
+  somRoletaPararNos();
+  somRoletaGiroId=giro.id;somRoletaPendente=null;
+  var ctx=somRoletaGarantirCtx();
+  if(!ctx||(ctx.state&&ctx.state!=='running')){
+    somRoletaPendente={giro:giro,totalFatias:totalFatias};
+    somRoletaGiroId='';
+    if(!jaTentou&&ctx&&ctx.resume){
+      try{
+        var pr=ctx.resume();
+        if(pr&&pr.then)pr.then(function(){
+          if(somRoletaPendente&&somRoletaPendente.giro.id===giro.id)
+            somRoletaAgendarGiro(giro,totalFatias,true);
+        }).catch(function(){});
+      }catch(e){}
+    }
+    return 0;
+  }
+  somRoletaAtualizarVolume();
+  var agora=Date.now(),base=ctx.currentTime;
+  tempos.forEach(function(em,i){
+    somRoletaNota(i%2?1560:1760,
+      base+Math.max(0,(em-agora)/1000),0.035,'square',0.32);
+  });
+  return tempos.length;
+}
+function somRoletaPararGiro(){
+  somRoletaPararNos();somRoletaGiroId='';somRoletaPendente=null;
+  return true;
+}
+function somRoletaFesta(giro,jaTentou){
+  if(!giro||!somRoletaLigado())return false;
+  if(somRoletaFestaId===giro.id)return false;
+  somRoletaPararNos();somRoletaGiroId='';somRoletaPendente=null;
+  somRoletaFestaId=giro.id;
+  var ctx=somRoletaGarantirCtx();
+  if(!ctx||(ctx.state&&ctx.state!=='running')){
+    somRoletaPendenteFesta={giro:giro,em:Date.now()};
+    somRoletaFestaId='';
+    if(!jaTentou&&ctx&&ctx.resume){
+      try{
+        var pr=ctx.resume();
+        if(pr&&pr.then)pr.then(function(){
+          if(somRoletaPendenteFesta&&
+             somRoletaPendenteFesta.giro.id===giro.id)
+            somRoletaFesta(giro,true);
+        }).catch(function(){});
+      }catch(e){}
+    }
+    return false;
+  }
+  somRoletaPendenteFesta=null;
+  somRoletaAtualizarVolume();
+  var base=ctx.currentTime+0.02;
+  somRoletaFestaNotas().forEach(function(nota){
+    somRoletaNota(nota.freq,base+nota.atrasoMs/1000,
+      nota.durMs/1000,'triangle',0.55);
+  });
+  return true;
+}
+function somRoletaDesbloquear(){
+  if(!somRoletaLigado())return false;
+  var ctx=somRoletaGarantirCtx();
+  if(!ctx)return false;
+  function retomar(){
+    if(somRoletaPendente){
+      var p=somRoletaPendente;somRoletaPendente=null;
+      somRoletaAgendarGiro(p.giro,p.totalFatias,true);
+    }
+    if(somRoletaPendenteFesta){
+      var f=somRoletaPendenteFesta;somRoletaPendenteFesta=null;
+      if(Date.now()-f.em<15000)somRoletaFesta(f.giro,true);
+    }
+    somRoletaAtualizarVolume();
+  }
+  if(ctx.state&&ctx.state!=='running'&&ctx.resume){
+    try{
+      var pr=ctx.resume();
+      if(pr&&pr.then){pr.then(retomar).catch(function(){});return true;}
+    }catch(e){}
+  }
+  retomar();
+  return true;
+}
+function atualizarBotaoSomRoleta(){
+  var btn=$('btn-som-roleta');if(!btn)return false;
+  var ligado=somRoletaLigado();
+  btn.textContent=ligado?'🔊 Som da roleta':'🔇 Som da roleta';
+  btn.setAttribute('aria-pressed',ligado?'true':'false');
+  btn.setAttribute('aria-label',ligado
+    ?'Som da roleta ligado. Toque para desligar'
+    :'Som da roleta desligado. Toque para ligar');
+  return ligado;
+}
+function alternarSomRoleta(){
+  var ligado=!somRoletaLigado();
+  try{localStorage.setItem(ROLETA_SOM_KEY,ligado?'1':'0');}catch(e){}
+  atualizarBotaoSomRoleta();
+  if(!ligado){
+    somRoletaPararGiro();somRoletaPendenteFesta=null;
+    somRoletaAtualizarVolume();
+  }else{
+    somRoletaDesbloquear();
+    if(estado&&estado.giro&&!giroConcluido[estado.giro.id])
+      somRoletaAgendarGiro(estado.giro,ordemAtual().length);
+  }
+  return ligado;
+}
 function concluirGiro(giro){
   giroConcluido[giro.id]=giro.vencedorId;
   celebracao={nome:giro.vencedorNome,premio:giro.premio};
   angulo=giroAngulo(giro,ordemAtual(),giro.inicio+giro.duracaoMs).angulo;
   if(giroAnim){cancelAnimationFrame(giroAnim);giroAnim=null;}
+  somRoletaFesta(giro); /* 9.4: festa ao parar no ganhador */
   render();
 }
 function animarGiro(){
   if(!estado||!estado.giro||giroConcluido[estado.giro.id])return;
   var giro=estado.giro,ordem=ordemAtual();
+  somRoletaAgendarGiro(giro,ordem.length); /* 9.4: tiques do giro */
   var passo=function(){
     var c=giroAngulo(giro,ordem,Date.now());
     angulo=c.angulo;desenharRoda();
@@ -667,6 +873,7 @@ function audioTocarProximo(){
   try{audio=audioCriar(pedaco);}
   catch(e){return audioTocarProximo();}
   audioAtual={pedaco:pedaco,audio:audio,timer:null};
+  somRoletaAtualizarVolume(); /* 9.4: voz tocando, roleta abaixa */
   audioUltimoSeq=Math.max(audioUltimoSeq,pedaco.seq);
   try{audio.muted=false;audio.volume=1;}catch(e){}
   var terminou=function(){
@@ -674,6 +881,7 @@ function audioTocarProximo(){
     if(audioAtual.timer)clearTimeout(audioAtual.timer);
     audioAtual=null;
     if(audio.__blobUrl){try{URL.revokeObjectURL(audio.__blobUrl);}catch(e){}}
+    somRoletaAtualizarVolume(); /* 9.4: voz parou, volume volta */
     atualizarAudioStatus();
     audioTocarProximo();
   };
@@ -1091,7 +1299,12 @@ $('form-chat').addEventListener('submit',function(ev){
   handleChat(msg);
 });
 $('btn-ouvir').addEventListener('click',liberarSom);
-document.addEventListener('click',function(){if(!somLiberado)liberarSom();});
+$('btn-som-roleta').addEventListener('click',alternarSomRoleta);
+atualizarBotaoSomRoleta();
+document.addEventListener('click',function(){
+  if(!somLiberado)liberarSom();
+  somRoletaDesbloquear(); /* 9.4: som da roleta entra no toque */
+});
 window.addEventListener('beforeunload',function(){publicarAssistindo(false);});
 /* sair da tela para o áudio; voltar retoma do ponto atual se o
    microfone continuar ativado */
@@ -1107,6 +1320,11 @@ document.addEventListener('visibilitychange',function(){
 window.__roletaPagina={
   handleEstado:handleEstado,handleAudio:handleAudio,render:render,
   liberarSom:liberarSom,
+  somRoletaTiqueTempos:somRoletaTiqueTempos,
+  somRoletaFestaNotas:somRoletaFestaNotas,
+  somRoletaVolume:somRoletaVolume,
+  alternarSomRoleta:alternarSomRoleta,
+  somRoletaLigado:somRoletaLigado,
   setPublicJwkForTest:function(jwk){chaveTeste=jwk||null;chavePublica=null;},
   setAudioHooks:function(h){audioHooks=h;},
   state:function(){return{estado:estado,participantes:participantes(),
