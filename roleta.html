@@ -77,6 +77,12 @@ input{width:100%;min-height:54px;padding:12px 14px;border-radius:14px;
   color:#fff;font-size:19px;font-weight:900;text-align:center;text-decoration:none}
 .btn.dourado{background:linear-gradient(180deg,#fde68a,#f5c542 48%,#d97706);color:#2a1503}
 .aviso{font-size:15.5px;font-weight:800;line-height:1.5;color:#fde68a;margin-top:10px}
+/* 9.7: contagem das 50 vagas de terça durante o cadastro */
+#cadastro-vagas{font-size:18px;font-weight:900;line-height:1.45;color:#fde68a;
+  margin:10px 0 4px;padding:10px 14px;border-radius:14px;text-align:center;
+  border:1.5px solid rgba(245,197,66,.65);background:rgba(245,197,66,.12)}
+#cadastro-vagas.esgotado{color:#fecaca;border-color:#ef4444;
+  background:rgba(220,38,38,.22)}
 .privacidade{font-size:14px;line-height:1.5;color:#e5e7eb;margin-top:8px}
 #chat-mensagens{display:flex;flex-direction:column;gap:7px;max-height:320px;overflow-y:auto;padding:4px}
 .chat-msg{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.09);
@@ -140,6 +146,8 @@ input{width:100%;min-height:54px;padding:12px 14px;border-radius:14px;
 
   <section class="cartao" aria-label="Cadastro da Roleta da Sorte">
     <h2>🎟️ Entrar na roleta</h2>
+    <!-- 9.7: contagem das 50 vagas de terça durante o cadastro -->
+    <p id="cadastro-vagas" class="hidden" role="status"></p>
     <form id="form-cadastro" class="hidden" novalidate>
       <label for="nome-cadastro">Seu nome para a roleta de terça</label>
       <input id="nome-cadastro" type="text" maxlength="40" autocomplete="name" placeholder="Coloque só o seu nome">
@@ -206,6 +214,17 @@ var AVISO_PUBLIC_JWK_NOVA={kty:'EC',crv:'P-256',x:'rXRRqX5NDj03Lq7sxaO-JC8qFZxXv
 var ROLETA_APARELHO_KEY='rei_do_apk_roleta_aparelho_v1';
 var ROLETA_INSCRICAO_KEY='rei_do_apk_roleta_inscricao_v1';
 var ROLETA_PENDENTE_KEY='rei_do_apk_roleta_pendente_v1';
+/* 9.7: limite de 50 cadastros por terça, igual ao aplicativo.
+   A contagem usa as inscrições conhecidas nesta página — estado
+   assinado do Rei (participantes + ganhadores daquela terça)
+   mais as inscrições reais do canal, deduplicadas por aparelho.
+   Chegou em 50, fecha para quem ainda não entrou; quem já se
+   cadastrou mantém a vaga e pode corrigir o nome. Sem servidor
+   central, dois aparelhos no mesmo segundo podem passar um
+   pouco de 50: a tela fecha assim que a contagem conhecida
+   chega em 50. */
+var ROLETA_LIMITE_CADASTROS=50;
+var ROLETA_ESGOTADO_TEXTO='🎡 Cadastro esgotado — as 50 vagas de hoje acabaram. Live às 19h!';
 var CHAT_NAME_KEY='rei_do_apk_chat_name_v1';
 var CHAT_PHONE_KEY='rei_do_apk_chat_phone_v1';
 var CHAT_CLIENT_KEY='rei_do_apk_chat_client_v1';
@@ -456,6 +475,44 @@ function participantes(){
   }
   return out;
 }
+/* 9.7: vagas conhecidas daquela terça (igual ao aplicativo) */
+function inscricaoLocal(){
+  try{
+    var v=JSON.parse(localStorage.getItem(ROLETA_INSCRICAO_KEY)||'null');
+    if(v&&v.nome&&v.terca)return v;
+  }catch(e){}
+  return null;
+}
+function vagasIds(terca){
+  var ids={};
+  if(estado&&!estado.teste&&estado.sessao===terca){
+    estado.participantes.forEach(function(p){ids[p.id]=true;});
+    estado.ganhadores.forEach(function(g){ids[g.id]=true;});
+  }
+  Object.keys(inscricoes).forEach(function(id){
+    if(inscricoes[id].terca===terca)ids[id]=true;
+  });
+  var minha=inscricaoLocal();
+  if(minha&&minha.terca===terca)ids[aparelhoId()]=true;
+  return ids;
+}
+function vagasConhecidas(terca){
+  return Object.keys(vagasIds(terca)).length;
+}
+function jaCadastrado(terca){
+  var minha=inscricaoLocal();
+  if(minha&&minha.terca===terca)return true;
+  return !!vagasIds(terca)[aparelhoId()];
+}
+function cadastroInfo(nowMs){
+  var j=roletaJanela(nowMs);
+  var vagas=vagasConhecidas(j.terca);
+  var ja=jaCadastrado(j.terca);
+  return{janela:j,vagas:vagas,limite:ROLETA_LIMITE_CADASTROS,
+    jaCadastrado:ja,
+    esgotado:j.estado==='aberto'&&!ja&&vagas>=ROLETA_LIMITE_CADASTROS,
+    textoVagas:vagas+' de '+ROLETA_LIMITE_CADASTROS+' vagas preenchidas'};
+}
 function ordemAtual(){
   if(estado&&estado.giro&&estado.giro.ordem.length){
     var nomes={},out=[],vistos={};
@@ -544,25 +601,36 @@ function render(){
     status.textContent='🔴 O Rei está ao vivo! A roleta gira aqui, com a voz dele e o chat abaixo.';
   else if(erroHttpsEm&&Date.now()-erroHttpsEm<60000&&!mqttConectado)
     status.textContent='📡 Sem internet agora. Confira a conexão. Cadastro toda terça das 16h às 19h e live às 19h, horário de Brasília.';
+  else if(cadastroInfo().esgotado)
+    status.textContent=ROLETA_ESGOTADO_TEXTO;
   else if(j.estado==='aberto')
     status.textContent='🟢 Cadastro aberto até às 19h! Coloque só o seu nome abaixo. A live começa hoje às 19h aqui.';
   else if(j.estado==='live')
     status.textContent='🔴 Hoje é terça e o sorteio é às 19h aqui nesta página. Fique por aqui!';
   else
     status.textContent='⏰ Cadastro na '+j.tercaTexto+', das 16h às 19h, e live às 19h aqui nesta página. Coloque só o seu nome, sem telefone.';
+  var info97=cadastroInfo(); /* 9.7: vagas de hoje */
+  var vagasEl=$('cadastro-vagas');
+  vagasEl.classList.toggle('hidden',j.estado!=='aberto');
+  vagasEl.classList.toggle('esgotado',info97.esgotado);
+  vagasEl.textContent='🎟️ '+info97.textoVagas;
   var form=$('form-cadastro'),fechado=$('cadastro-fechado');
-  form.classList.toggle('hidden',j.estado!=='aberto');
-  fechado.classList.toggle('hidden',j.estado==='aberto');
-  fechado.textContent=j.estado==='live'
+  /* esgotado: formulário some só para quem não entrou; quem já
+     se cadastrou mantém a vaga e pode corrigir o nome */
+  form.classList.toggle('hidden',j.estado!=='aberto'||info97.esgotado);
+  fechado.classList.toggle('hidden',j.estado==='aberto'&&!info97.esgotado);
+  fechado.textContent=info97.esgotado
+    ?ROLETA_ESGOTADO_TEXTO
+    :(j.estado==='live'
     ?'O cadastro de hoje fechou às 19h. Boa sorte para quem entrou!'
-    :'O cadastro abre na '+j.tercaTexto+', às 16h, e fecha às 19h.';
-  var minha=null;
-  try{minha=JSON.parse(localStorage.getItem(ROLETA_INSCRICAO_KEY)||'null');}catch(e){}
+    :'O cadastro abre na '+j.tercaTexto+', às 16h, e fecha às 19h.');
+  var minha=inscricaoLocal();
   if(minha&&minha.terca===j.terca&&j.estado==='aberto'){
     var input=$('nome-cadastro');
     if(!input.value)input.value=minha.nome;
-    $('btn-cadastrar').textContent='Corrigir meu nome';
   }
+  $('btn-cadastrar').textContent=info97.jaCadastrado
+    ?'Corrigir meu nome':'Quero participar';
   var parts=participantes();
   $('participantes-conta').textContent='('+parts.length+')';
   $('participantes').innerHTML=parts.length?parts.map(function(p){
@@ -1301,6 +1369,12 @@ $('form-cadastro').addEventListener('submit',function(ev){
     aviso.textContent='Cadastro fechado agora: só terça das 16h às 19h, horário de Brasília.';
     render();return;
   }
+  /* 9.7: 50 vagas conhecidas e este aparelho ainda não entrou:
+     fecha aqui, sem publicar nada. Já cadastrado corrige o nome. */
+  if(cadastroInfo().esgotado){
+    aviso.textContent=ROLETA_ESGOTADO_TEXTO;
+    render();return;
+  }
   var v=roletaNomeValido($('nome-cadastro').value);
   if(!v.ok){aviso.textContent=v.motivo;return;}
   var payload={v:1,nome:v.nome,aparelho:aparelhoId(),terca:j.terca,ts:Date.now()};
@@ -1377,6 +1451,8 @@ document.addEventListener('visibilitychange',function(){
 /* gancho de teste local (não publica nada nos canais reais) */
 window.__roletaPagina={
   handleEstado:handleEstado,handleAudio:handleAudio,render:render,
+  registrarInscricao:registrarInscricao,cadastroInfo:cadastroInfo,
+  vagasConhecidas:vagasConhecidas,ROLETA_LIMITE_CADASTROS:ROLETA_LIMITE_CADASTROS,
   liberarSom:liberarSom,
   somRoletaTiqueTempos:somRoletaTiqueTempos,
   somRoletaFestaNotas:somRoletaFestaNotas,
@@ -1387,6 +1463,8 @@ window.__roletaPagina={
   setAudioHooks:function(h){audioHooks=h;},
   state:function(){return{estado:estado,participantes:participantes(),
     ganhadores:(estado&&estado.ganhadores)||[],assistindo:assistindoCount(),
+    vagas:cadastroInfo().vagas,esgotado:cadastroInfo().esgotado,
+    jaCadastrado:cadastroInfo().jaCadastrado,
     audio:{fila:audioFila.map(function(p){return p.seq;}),
       atual:audioAtual?audioAtual.pedaco.seq:null,
       bloqueado:audioBloqueado,somLiberado:somLiberado,
@@ -1401,6 +1479,10 @@ buscarEstadoHttps();
 buscarInscricoesHttps();
 buscarAudioHttps();
 setInterval(buscarEstadoHttps,15000);
+/* 9.7: durante o cadastro, a contagem de vagas fica fresca */
+setInterval(function(){
+  if(roletaJanela().estado==='aberto')buscarInscricoesHttps();
+},15000);
 setInterval(buscarAudioHttps,2000);
 setInterval(render,30000);
 </script>
