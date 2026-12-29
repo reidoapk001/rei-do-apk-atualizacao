@@ -753,14 +753,16 @@ function somRoletaGarantirCtx(){
     if(!AC)return null;
     somRoletaCtx=new AC();
     somRoletaMaster=somRoletaCtx.createGain();
-    somRoletaMaster.gain.value=somRoletaVolume(!!audioAtual);
+    somRoletaMaster.gain.value=somRoletaVolume(
+      !!(audioAtual&&audioAtual.tocando)||audioAgendados.length>0);
     somRoletaMaster.connect(somRoletaCtx.destination);
   }catch(e){somRoletaCtx=null;somRoletaMaster=null;}
   return somRoletaCtx;
 }
 function somRoletaAtualizarVolume(){
   if(!somRoletaMaster||!somRoletaCtx)return false;
-  var v=somRoletaLigado()?somRoletaVolume(!!audioAtual):0;
+  var v=somRoletaLigado()?somRoletaVolume(
+    !!(audioAtual&&audioAtual.tocando)||audioAgendados.length>0):0;
   try{
     if(somRoletaMaster.gain.setTargetAtTime)
       somRoletaMaster.gain.setTargetAtTime(v,somRoletaCtx.currentTime,0.05);
@@ -962,6 +964,20 @@ var audioRecebidos=0,audioTocados=0,audioUltimoTs=0,micAtivoDesde=0;
 /* 10.2: diagnóstico honesto igual ao aplicativo */
 var audioFalhas=0,audioDescartados=0,audioUltimoDescarte='';
 var audioUltimoErroEm=0,audioTocouEm=0,audioDescartesVistos={};
+/* 10.3: reserva de reprodução da voz (igual ao aplicativo):
+   segura 2 pedaços / ~1,8s no começo e emenda sem pausas */
+var ROLETA_LIVE_AUDIO_RESERVA_SEGMENTOS=2;
+var ROLETA_LIVE_AUDIO_RESERVA_MS=1800;
+var ROLETA_LIVE_AUDIO_RESERVA_ESPERA_MS=2200;
+var ROLETA_LIVE_AUDIO_REBUFFER_ESPERA_MS=1200;
+var ROLETA_LIVE_AUDIO_FILA_MAX=10;
+var audioReservaPronta=false,audioReservaTimer=null;
+var audioJaTocou=false,audioPreCarregado=null;
+var audioAgendados=[],audioCtx=null,audioGain=null;
+var audioWebAudioFalhou=false,audioProximoInicioCtx=0;
+var audioUltimoFimMs=0,audioAgendamento=[],audioEmendados=0;
+var audioMaiorBuracoMs=0,audioUltimaVelocidade=1;
+var audioUltimaEstimativaMs=0;
 function audioRegistrarDescarte(motivo,chave){
   if(chave){
     if(audioDescartesVistos[chave])return false;
@@ -983,14 +999,29 @@ function audioRegistrarFalha(motivo){
 }
 function audioFalandoAgora(agora){
   agora=(typeof agora==='number'&&isFinite(agora))?agora:Date.now();
+  audioSincronizarAtual();
   return !!((audioAtual&&audioAtual.tocando)||
     (audioTocouEm&&agora-audioTocouEm<10000));
+}
+function audioReservaTotal(){
+  var futuros=0;
+  audioAgendados.forEach(function(ag){
+    if(!ag.contouTocado)futuros++;
+  });
+  return audioFila.length+(audioPreCarregado?1:0)+futuros;
+}
+function audioEsperandoReserva(){
+  return !!(!audioReservaPronta&&!audioBloqueado&&
+    (audioFila.length||audioPreCarregado));
 }
 function audioDiagTexto(){
   var texto='🎤 Voz do Rei chegando: '+audioRecebidos+
     ' pedaço(s) recebido(s) · '+audioTocados+' tocado(s)'+
     ' · '+audioFalhas+' falhou(aram) ao tocar'+
     ' · '+audioDescartados+' descartado(s)';
+  texto+=' · reserva '+audioReservaTotal()+' pedaço(s)'+
+    (audioEsperandoReserva()
+      ?' (preparando para tocar sem pausas)':'');
   if(audioUltimoDescarte)texto+=' · último motivo: '+audioUltimoDescarte;
   if(erroHttpsEm&&Date.now()-erroHttpsEm<60000)
     texto+=' · reserva HTTPS sem resposta agora';
@@ -1024,39 +1055,27 @@ function micDesligado(e,sessao){
   if(sessao&&e.sessao&&e.sessao!==sessao)return false;
   return !micAtivoAgora(e);
 }
-function pararAudio(manterBloqueio,motivoDescarte){
-  if(motivoDescarte)audioFila.forEach(function(p){
-    audioRegistrarDescarte(motivoDescarte,p.id+'/'+p.seq+'/'+p.ts);
-  });
-  if(audioAtual){
-    if(audioAtual.timer)clearTimeout(audioAtual.timer);
-    if(audioAtual.audio&&audioAtual.audio.pause)
-      try{audioAtual.audio.pause();}catch(err){}
-    if(audioAtual.audio&&audioAtual.audio.__blobUrl){
-      try{URL.revokeObjectURL(audioAtual.audio.__blobUrl);}catch(err){}
-    }
-  }
-  audioAtual=null;audioFila=[];
-  if(!manterBloqueio)audioBloqueado=false;
-  atualizarAudioStatus();
-  return true;
-}
 function atualizarAudioStatus(agora){
   agora=(typeof agora==='number'&&isFinite(agora))?agora:Date.now();
   var el=$('audio-status'),btn=$('btn-ouvir');
   var desligado=micDesligado(estado);
-  if(desligado&&(audioAtual||audioFila.length))pararAudio();
+  if(desligado&&(audioAtual||audioFila.length||
+      audioAgendados.length||audioPreCarregado))pararAudio();
   /* 10.2: "falando" só tocando/tocado há ~10s */
   var falando=audioFalandoAgora(agora);
+  var esperandoReserva=audioEsperandoReserva();
   el.textContent=audioBloqueado
     ?'🔊 Toque no botão para ouvir a voz do Rei'
     :(falando?'🎤 Rei falando ao vivo'
-      :(micAtivoAgora(estado)
-        ?'🎤 Microfone ativado — aguardando a voz chegar'
-        :'🔊 Voz do Rei ao vivo aqui'));
+      :(esperandoReserva
+        ?'🎤 Preparando a voz para tocar sem pausas...'
+        :(micAtivoAgora(estado)
+          ?'🎤 Microfone ativado — aguardando a voz chegar'
+          :'🔊 Voz do Rei ao vivo aqui')));
   el.classList.toggle('hidden',desligado);
   var diag=$('audio-diag');
   var semVoz=!!(micAtivoAgora(estado)&&!audioBloqueado&&!falando&&
+    !esperandoReserva&&!audioAgendados.length&&
     agora-Math.max(micAtivoDesde||0,audioUltimoEm||0)>6000);
   if(diag){
     diag.textContent=semVoz
@@ -1076,8 +1095,20 @@ function atualizarAudioStatus(agora){
   btn.textContent='🔊 Toque para ouvir a voz do Rei';
   btn.classList.toggle('hidden',!(audioBloqueado&&!desligado));
 }
+/* --- voz do Rei em segmentos completos assinados, em sequência ---
+   10.3: reserva de reprodução para a voz tocar contínua, sem as
+   pausas entre um pedaço e outro. No começo (e quando a reserva
+   esvazia) segura um pouquinho — 2 pedaços / ~1,8s de voz, com
+   espera máxima curta — e depois emenda os pedaços: WebAudio
+   (AudioBufferSource agendado exatamente no fim do anterior)
+   quando o aparelho decodifica o formato; se não decodificar ou
+   o contexto não rodar, elemento de áudio pré-carregado enquanto
+   o atual toca, trocando na hora em que ele termina. Atraso
+   grande acelera levemente (até 1,12x) em vez de descartar voz;
+   só a fila cheia demais descarta o mais velho, contado. */
 function audioCriar(pedaco){
-  if(audioHooks&&audioHooks.create)return audioHooks.create(pedaco);
+  if(audioHooks&&audioHooks.create)
+    return audioHooks.create(pedaco);
   var mimePlay=pedaco.mimePlay||audioMimePlay(pedaco.mime);
   var dataPlay=pedaco.dataPlay||audioDataPlay(pedaco.data);
   var src='data:'+mimePlay+';base64,'+dataPlay,blobUrl='';
@@ -1088,58 +1119,412 @@ function audioCriar(pedaco){
     src=blobUrl;
   }catch(e){}
   var audio=new Audio(src);
-  if(blobUrl)audio.__blobUrl=blobUrl;
+  try{audio.preload='auto';}catch(e){}
+  if(blobUrl)audio.__blobUrl=blobUrl; /* 9.2: libera ao terminar */
   return audio;
 }
+function audioLiberar(audio){
+  if(audio&&audio.__blobUrl){
+    try{URL.revokeObjectURL(audio.__blobUrl);}catch(e){}
+    audio.__blobUrl='';
+  }
+}
+function audioChave(pedaco){
+  return pedaco.id+'/'+pedaco.seq+'/'+pedaco.ts;
+}
+function audioEstimativaMs(pedaco,audio){
+  if(audio&&isFinite(audio.duration)&&audio.duration>0)
+    return Math.round(audio.duration*1000);
+  return pedaco.duracaoEstimadaMs||1500;
+}
+/* velocidade para recuperar atraso sem descartar voz à toa */
+function audioVelocidade(atrasoMs){
+  if(atrasoMs>9000)return 1.12;
+  if(atrasoMs>6000)return 1.07;
+  if(atrasoMs>4000)return 1.04;
+  return 1;
+}
+/* registra o agendamento emendado (início previsto = fim do
+   anterior) para o diagnóstico e para provar que não há buraco */
+function audioRegistrarAgendamento(pedaco,inicioMs,fimMs,rate){
+  var buraco=audioUltimoFimMs
+    ?Math.round(inicioMs-audioUltimoFimMs):0;
+  if(audioAgendamento.length&&Math.abs(buraco)<=1)
+    audioEmendados++;
+  if(buraco>audioMaiorBuracoMs)
+    audioMaiorBuracoMs=buraco;
+  var registro={seq:pedaco.seq,inicioMs:Math.round(inicioMs),
+    fimMs:Math.round(fimMs),buracoMs:buraco,velocidade:rate};
+  audioAgendamento.push(registro);
+  if(audioAgendamento.length>24)
+    audioAgendamento.splice(
+      0,audioAgendamento.length-24);
+  audioUltimoFimMs=fimMs;
+  audioUltimaVelocidade=rate;
+  return registro;
+}
+function audioReservaLimparTimer(){
+  if(audioReservaTimer){
+    clearTimeout(audioReservaTimer);
+    audioReservaTimer=null;
+  }
+}
+/* a espera da reserva acabou (encheu ou deu o tempo): toca */
+function audioLiberarReserva(){
+  audioReservaLimparTimer();
+  audioReservaPronta=true;
+  atualizarAudioStatus();
+  return audioTocarProximo();
+}
+function audioReservaChecar(){
+  if(audioReservaPronta)return true;
+  if(audioBloqueado||!somLiberado)return false;
+  audioPodarFila();
+  var total=audioFila.length+
+    (audioPreCarregado?1:0);
+  var duracaoMs=0;
+  audioFila.forEach(function(p){
+    duracaoMs+=audioEstimativaMs(p);
+  });
+  if(audioPreCarregado)
+    duracaoMs+=audioEstimativaMs(
+      audioPreCarregado.pedaco,
+      audioPreCarregado.audio);
+  if(total>ROLETA_LIVE_AUDIO_RESERVA_SEGMENTOS||
+     (total>=ROLETA_LIVE_AUDIO_RESERVA_SEGMENTOS&&
+      duracaoMs>=ROLETA_LIVE_AUDIO_RESERVA_MS)){
+    audioLiberarReserva();
+    return true;
+  }
+  if(total>=1&&!audioReservaTimer){
+    /* um pedaço só por enquanto: espera o próximo um pouquinho;
+       se não vier, toca o que tem em vez de ficar mudo */
+    var espera=audioJaTocou
+      ?ROLETA_LIVE_AUDIO_REBUFFER_ESPERA_MS
+      :ROLETA_LIVE_AUDIO_RESERVA_ESPERA_MS;
+    audioReservaTimer=setTimeout(function(){
+      audioReservaTimer=null;
+      if(audioFila.length||audioPreCarregado)
+        audioLiberarReserva();
+    },espera);
+    if(audioReservaTimer&&audioReservaTimer.unref)
+      audioReservaTimer.unref();
+  }
+  atualizarAudioStatus();
+  return false;
+}
+/* --- WebAudio agendado em sequência (caminho preferido) --- */
+function audioGarantirCtx(){
+  if(audioHooks&&audioHooks.create)return null;
+  if(audioWebAudioFalhou)return null;
+  if(audioCtx)return audioCtx;
+  try{
+    var AC=(typeof window!=='undefined')
+      ?(window.AudioContext||window.webkitAudioContext||null):null;
+    if(!AC){audioWebAudioFalhou=true;return null;}
+    /* reaproveita o contexto do som da roleta quando ele existe:
+       um contexto só, liberado no mesmo toque/OK */
+    audioCtx=(typeof somRoletaCtx!=='undefined'&&somRoletaCtx)
+      ?somRoletaCtx:new AC();
+    audioGain=audioCtx.createGain();
+    audioGain.gain.value=1;
+    audioGain.connect(audioCtx.destination);
+  }catch(e){
+    audioCtx=null;audioGain=null;
+    audioWebAudioFalhou=true;
+  }
+  return audioCtx;
+}
+function audioPreDecodificar(pedaco){
+  var ctx=audioGarantirCtx();
+  if(!ctx||pedaco.buffer||pedaco.decodificando||pedaco.erroDecode)
+    return false;
+  pedaco.decodificando=true;
+  var resolvido=false;
+  function ok(buffer){
+    if(resolvido)return;resolvido=true;
+    pedaco.decodificando=false;pedaco.buffer=buffer;
+    audioTocarProximo();
+  }
+  function erro(){
+    if(resolvido)return;resolvido=true;
+    pedaco.decodificando=false;pedaco.erroDecode=true;
+    /* este aparelho não decodifica o formato no WebAudio: a voz
+       segue pelo elemento pré-carregado, sem ficar muda */
+    audioWebAudioFalhou=true;
+    audioTocarProximo();
+  }
+  try{
+    var dataPlay=pedaco.dataPlay||audioDataPlay(pedaco.data);
+    var bin=atob(dataPlay),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    var pr=ctx.decodeAudioData(bytes.buffer,ok,erro);
+    if(pr&&pr.then)pr.then(ok,erro);
+  }catch(e){erro();}
+  return true;
+}
+function audioContarAgendadoTocou(ag){
+  if(ag.contouTocado||ag.parado)return false;
+  ag.contouTocado=true;
+  audioJaTocou=true;
+  somLiberado=true;audioBloqueado=false;
+  audioTocados++;
+  audioTocouEm=Date.now();
+  audioAtual={pedaco:ag.pedaco,audio:null,fonte:ag.fonte,
+    timer:null,tocando:true,contouTocado:true,contouFalha:false,
+    agendado:ag};
+  somRoletaAtualizarVolume();
+  return true;
+}
+/* mantém "atual"/contador honestos com o relógio do WebAudio */
+function audioSincronizarAtual(){
+  var ctx=audioCtx;
+  if(!ctx||!audioAgendados.length)return false;
+  var agoraCtx=ctx.currentTime,sounding=null;
+  audioAgendados.forEach(function(ag){
+    if(ag.inicioCtx<=agoraCtx&&agoraCtx<ag.fimCtx)sounding=ag;
+  });
+  if(sounding){
+    if(!sounding.contouTocado)
+      audioContarAgendadoTocou(sounding);
+    else if(!audioAtual||
+        audioAtual.agendado!==sounding)
+      audioAtual={pedaco:sounding.pedaco,audio:null,
+        fonte:sounding.fonte,timer:null,tocando:true,
+        contouTocado:true,contouFalha:false,agendado:sounding};
+    return true;
+  }
+  if(audioAtual&&audioAtual.agendado&&
+     agoraCtx>=audioAtual.agendado.fimCtx)
+    audioAtual=null;
+  return false;
+}
+function audioTerminouAgendado(ag){
+  if(ag.parado)return false;
+  ag.parado=true;
+  if(ag.timerInicio)clearTimeout(ag.timerInicio);
+  if(ag.timerFim)clearTimeout(ag.timerFim);
+  audioAgendados=audioAgendados.filter(
+    function(x){return x!==ag;});
+  if(audioAtual&&audioAtual.agendado===ag)
+    audioAtual=null;
+  if(!audioAgendados.length&&!audioFila.length&&
+     !audioPreCarregado){
+    /* reserva esvaziou: o próximo pedaço espera encher de novo */
+    audioReservaPronta=false;
+    audioProximoInicioCtx=0;
+    audioUltimoFimMs=0;
+  }
+  somRoletaAtualizarVolume();
+  atualizarAudioStatus();
+  audioTocarProximo();
+  return true;
+}
+function audioAgendarWebAudio(){
+  var ctx=audioGarantirCtx();
+  if(!ctx)return false;
+  if(ctx.state&&ctx.state!=='running'){
+    if(!ctx.__roletaVozTentouResume){
+      ctx.__roletaVozTentouResume=true;
+      try{
+        var pr=ctx.resume&&ctx.resume();
+        if(pr&&pr.then){
+          pr.then(function(){
+            if(ctx.state==='running')audioTocarProximo();
+            else{
+              audioWebAudioFalhou=true;
+              audioTocarProximo();
+            }
+          }).catch(function(){
+            audioWebAudioFalhou=true;
+            audioTocarProximo();
+          });
+          return true; /* aguardando o contexto rodar */
+        }
+      }catch(e){}
+    }
+    audioWebAudioFalhou=true;
+    return false; /* segue pelo elemento pré-carregado */
+  }
+  var agendou=false;
+  while(audioFila.length){
+    audioFila.sort(function(a,b){
+      return a.seq!==b.seq?a.seq-b.seq:a.ts-b.ts;
+    });
+    var pedaco=audioFila[0];
+    if(pedaco.erroDecode){
+      audioWebAudioFalhou=true;
+      break;
+    }
+    if(!pedaco.buffer){
+      /* decodifica na ordem: o próximo só agenda depois da cabeça,
+         para a sequência nunca trocar de lugar */
+      audioPreDecodificar(pedaco);
+      break;
+    }
+    audioFila.shift();
+    var atrasoMs=Math.max(0,
+      (audioProximoInicioCtx-ctx.currentTime)*1000);
+    var rate=audioVelocidade(atrasoMs);
+    var durMs=pedaco.buffer.duration*1000/rate;
+    var inicioCtx=Math.max(ctx.currentTime+0.06,
+      audioProximoInicioCtx||0);
+    var fimCtx=inicioCtx+durMs/1000;
+    var fonte;
+    try{
+      fonte=ctx.createBufferSource();
+      fonte.buffer=pedaco.buffer;
+      try{fonte.playbackRate.value=rate;}catch(e){}
+      try{fonte.preservesPitch=true;}catch(e){}
+      fonte.connect(audioGain||ctx.destination);
+    }catch(e){
+      audioRegistrarFalha(
+        'não conseguiu preparar o pedaço para tocar');
+      continue;
+    }
+    var inicioMs=(audioAgendados.length&&audioUltimoFimMs&&
+        inicioCtx<=audioProximoInicioCtx+0.001)
+      ?audioUltimoFimMs
+      :Date.now()+(inicioCtx-ctx.currentTime)*1000;
+    var ag={pedaco:pedaco,fonte:fonte,inicioCtx:inicioCtx,fimCtx:fimCtx,
+      inicioMs:inicioMs,
+      rate:rate,contouTocado:false,parado:false,
+      timerInicio:null,timerFim:null};
+    ag.fimMs=ag.inicioMs+durMs;
+    audioAgendados.push(ag);
+    audioProximoInicioCtx=fimCtx;
+    audioUltimoSeq=Math.max(
+      audioUltimoSeq,pedaco.seq);
+    audioRegistrarAgendamento(
+      pedaco,ag.inicioMs,ag.fimMs,rate);
+    fonte.onended=function(){audioTerminouAgendado(ag);};
+    try{fonte.start(inicioCtx);}
+    catch(e){
+      ag.parado=true;
+      audioAgendados=audioAgendados.filter(
+        function(x){return x!==ag;});
+      var ultimo=audioAgendados[
+        audioAgendados.length-1];
+      audioProximoInicioCtx=ultimo?ultimo.fimCtx:0;
+      audioRegistrarFalha(
+        'pedaço recebido, mas não tocou neste aparelho');
+      continue;
+    }
+    ag.timerInicio=setTimeout(function(){
+      if(audioContarAgendadoTocou(ag))
+        atualizarAudioStatus();
+    },Math.max(0,(inicioCtx-ctx.currentTime)*1000));
+    if(ag.timerInicio&&ag.timerInicio.unref)ag.timerInicio.unref();
+    /* vigia: se o onended não vier, a fila não fica presa */
+    ag.timerFim=setTimeout(function(){
+      audioTerminouAgendado(ag);
+    },Math.max(0,(fimCtx-ctx.currentTime)*1000)+2000);
+    if(ag.timerFim&&ag.timerFim.unref)ag.timerFim.unref();
+    agendou=true;
+  }
+  if(agendou)atualizarAudioStatus();
+  return agendou;
+}
+/* 9.2/10.3: fila sem atraso infinito: no máximo
+   ROLETA_LIVE_AUDIO_FILA_MAX esperando (contando o
+   pré-carregado); o mais velho sai, contado com motivo. */
 function audioPodarFila(){
   var agora=Date.now();
   audioFila=audioFila.filter(function(p){
+    /* 10.2: velho de verdade é o que espera demais NA FILA ou o
+       que já passou muito do relógio; pedaço que acabou de
+       chegar toca mesmo com relógio do emissor atrasado. */
     var espera=agora-(p.recebidoEm||p.ts);
-    if(espera>20000&&agora-p.ts>20000){
-      audioRegistrarDescarte('pedaço ficou velho esperando na fila',
-        p.id+'/'+p.seq+'/'+p.ts);
+    if(espera>20000&&
+       agora-p.ts>20000){
+      audioRegistrarDescarte(
+        'pedaço ficou velho esperando na fila',audioChave(p));
       return false;
     }
-    if(!p.chegouAoVivo&&p.ts<entradaEm-10000){
-      audioRegistrarDescarte('pedaço de antes de entrar na live',
-        p.id+'/'+p.seq+'/'+p.ts);
+    /* 9.3/10.2: nada de antes da entrada (ponto atual), menos o
+       que chegou ao vivo depois de entrar */
+    if(!p.chegouAoVivo&&entradaEm&&
+       p.ts<entradaEm-10000){
+      audioRegistrarDescarte(
+        'pedaço de antes de entrar na live',audioChave(p));
       return false;
     }
     return true;
   });
+  /* dentro da mesma contagem, quem manda na ordem é a sequência */
   audioFila.sort(function(a,b){
     return a.seq!==b.seq?a.seq-b.seq:a.ts-b.ts;
   });
-  while(audioFila.length>6){
+  while(audioFila.length+
+      (audioPreCarregado?1:0)>
+      ROLETA_LIVE_AUDIO_FILA_MAX){
     var velho=audioFila.shift();
     audioRegistrarDescarte(
       'fila cheia: pedaço mais velho saiu para seguir ao vivo',
-      velho.id+'/'+velho.seq+'/'+velho.ts);
+      audioChave(velho));
   }
+  return audioFila.length;
 }
-function audioTocarProximo(){
-  if(audioAtual||audioBloqueado||!somLiberado)return false;
+/* 10.3: enquanto um pedaço toca no elemento, o próximo já fica
+   criado e carregando, para trocar sem buraco quando ele acabar */
+function audioPreCarregarProximo(){
+  if(!audioAtual||audioAtual.agendado||
+     audioPreCarregado||audioAgendados.length||
+     !audioFila.length)return audioPreCarregado;
   audioPodarFila();
-  var pedaco=audioFila.shift();
-  if(!pedaco){atualizarAudioStatus();return false;}
-  var audio;
+  if(!audioFila.length)return null;
+  var pedaco=audioFila.shift(),audio;
   try{audio=audioCriar(pedaco);}
   catch(e){
-    audioRegistrarFalha('não conseguiu preparar o pedaço para tocar');
-    return audioTocarProximo();
+    audioRegistrarFalha(
+      'não conseguiu preparar o pedaço para tocar');
+    return audioPreCarregarProximo();
   }
-  audioAtual={pedaco:pedaco,audio:audio,timer:null,tocando:false,
-    contouTocado:false,contouFalha:false};
+  try{audio.preload='auto';}catch(e){}
+  try{if(audio.load)audio.load();}catch(e){}
+  audioPreCarregado={pedaco:pedaco,audio:audio};
+  return audioPreCarregado;
+}
+function audioTocarElemento(pedaco,audioPronto){
+  var audio=audioPronto;
+  if(!audio){
+    try{audio=audioCriar(pedaco);}
+    catch(e){
+      audioRegistrarFalha(
+        'não conseguiu preparar o pedaço para tocar');
+      return audioTocarProximo();
+    }
+  }
+  audioAtual={pedaco:pedaco,audio:audio,timer:null,
+    tocando:false,contouTocado:false,contouFalha:false,registro:null};
   var atual=audioAtual;
   somRoletaAtualizarVolume(); /* 9.4: voz tocando, roleta abaixa */
   audioUltimoSeq=Math.max(audioUltimoSeq,pedaco.seq);
-  try{audio.muted=false;audio.volume=1;}catch(e){}
+  try{audio.muted=false;audio.volume=1;}catch(e){} /* som sem botão */
+  /* 10.3: atraso acumulado acelera levemente, sem descartar voz */
+  var atrasoMs=0;
+  audioFila.forEach(function(p){
+    atrasoMs+=audioEstimativaMs(p);
+  });
+  var rate=audioVelocidade(atrasoMs);
+  try{audio.playbackRate=rate;}catch(e){}
+  try{audio.preservesPitch=true;}catch(e){}
+  var durMs=audioEstimativaMs(pedaco,audio)/rate;
+  var agoraMs=Date.now();
+  var inicioMs=(audioUltimoFimMs&&
+      agoraMs<=audioUltimoFimMs+250)
+    ?audioUltimoFimMs:agoraMs;
+  atual.registro=audioRegistrarAgendamento(
+    pedaco,inicioMs,inicioMs+durMs,rate);
   function contarTocou(){
     if(atual.contouTocado)return;
     atual.contouTocado=true;atual.tocando=true;
-    somLiberado=true;audioBloqueado=false;audioTocados++;
+    audioJaTocou=true;
+    somLiberado=true;audioBloqueado=false;
+    audioTocados++; /* 9.5/10.2: diagnóstico da voz */
     audioTocouEm=Date.now();
     atualizarAudioStatus();
+    audioPreCarregarProximo();
   }
   function contarFalha(motivo){
     if(atual.contouFalha)return;
@@ -1148,57 +1533,183 @@ function audioTocarProximo(){
   }
   var terminou=function(motivoFalha){
     if(!audioAtual||audioAtual.audio!==audio)return;
-    if(motivoFalha)contarFalha(motivoFalha);
+    if(motivoFalha){
+      contarFalha(motivoFalha);
+      /* o próximo emenda no agora, não no fim previsto do falhado */
+      audioUltimoFimMs=Date.now();
+    }
     if(audioAtual.timer)clearTimeout(audioAtual.timer);
     audioAtual=null;
-    try{if(audio.pause)audio.pause();}catch(err){}
-    if(audio.__blobUrl){try{URL.revokeObjectURL(audio.__blobUrl);}catch(err){}}
-    somRoletaAtualizarVolume();
+    try{if(audio.pause)audio.pause();}catch(e){}
+    audioLiberar(audio);
+    if(!audioFila.length&&!audioPreCarregado&&
+       !audioAgendados.length){
+      /* reserva esvaziou: espera encher um pouquinho de novo */
+      audioReservaPronta=false;
+      audioUltimoFimMs=0;
+    }
+    somRoletaAtualizarVolume(); /* 9.4: voz parou, volume volta */
     atualizarAudioStatus();
+    /* 10.3: o próximo já está pré-carregado e toca nesta mesma
+       hora, sem esperar criar/carregar de novo */
     audioTocarProximo();
   };
   audio.onended=function(){terminou();};
+  /* 10.2: erro de reprodução vira aviso contado, não silêncio */
   audio.onerror=function(){
     terminou('pedaço recebido, mas não tocou neste aparelho');
   };
   try{audio.onplaying=contarTocou;}catch(e){}
+  /* vigia anti-travamento: segmento que não termina nem dá erro
+     é pulado (pausado de verdade) e a fila segue. */
   atual.timer=setTimeout(function(){
     terminou('pedaço travou ao tocar e foi pulado');
   },10000);
+  if(atual.timer&&atual.timer.unref)atual.timer.unref();
   atualizarAudioStatus();
-  var pr=null,erro=null;
-  try{pr=audio.play&&audio.play();}catch(e){erro=e;}
-  function falhou(e){
+  var pr=null,erroPlay=null;
+  try{pr=audio.play&&audio.play();}catch(e){erroPlay=e;}
+  /* pré-carrega o próximo enquanto este toca */
+  audioPreCarregarProximo();
+  function playFalhou(e){
     if(!audioAtual||audioAtual.audio!==audio)return;
     var nome=String((e&&e.name)||'');
     if(nome==='NotAllowedError'||nome==='SecurityError'){
+      /* navegador barrou o som: guarda o segmento e espera o toque/OK */
       if(atual.timer)clearTimeout(atual.timer);
+      if(atual.registro){
+        audioAgendamento=audioAgendamento.filter(
+          function(r){return r!==atual.registro;});
+        var ultimo=audioAgendamento[
+          audioAgendamento.length-1];
+        audioUltimoFimMs=ultimo?ultimo.fimMs:0;
+      }
       audioBloqueado=true;somLiberado=false;
-      audioFila.unshift(pedaco);audioAtual=null;
+      audioFila.unshift(pedaco);
+      audioAtual=null;
+      audioLiberar(audio);
       atualizarAudioStatus();
       return;
     }
     terminou('pedaço recebido, mas não tocou neste aparelho');
   }
-  if(erro)falhou(erro);
-  else if(pr&&pr.then)pr.then(contarTocou,falhou);
-  else contarTocou();
+  if(erroPlay)playFalhou(erroPlay);
+  else if(pr&&pr.then)pr.then(contarTocou,playFalhou);
+  else contarTocou(); /* play sem promessa: tocando */
   return true;
 }
-function liberarSom(){
-  somLiberado=true;audioBloqueado=false;
-  /* 10.2: a espera do toque não joga o pedaço fora; ficam os
-     mais novos (até 3), o resto conta com motivo */
+function audioTocarProximo(){
+  if(audioBloqueado||!somLiberado)return false;
+  audioSincronizarAtual();
+  if(audioAgendados.length){
+    /* WebAudio tocando/agendado: agenda o que chegou, emendado */
+    if(audioFila.length&&audioReservaPronta)
+      audioAgendarWebAudio();
+    return true;
+  }
+  if(audioAtual){
+    audioPreCarregarProximo();
+    return false;
+  }
+  audioPodarFila();
+  if(!audioFila.length&&!audioPreCarregado){
+    atualizarAudioStatus();return false;
+  }
+  /* 10.3: primeiro enche a reserva um pouquinho, depois toca */
+  if(!audioReservaChecar())return false;
+  if(audioAtual||audioAgendados.length)return true;
+  if(!audioFila.length&&!audioPreCarregado)
+    return false;
+  var ctx=audioPreCarregado?null:audioGarantirCtx();
+  if(ctx){
+    if(audioAgendarWebAudio())return true;
+    if(!audioWebAudioFalhou)return false;
+    if(audioAgendados.length)return true;
+  }
+  var item=audioPreCarregado;
+  audioPreCarregado=null;
+  if(!item)item={pedaco:audioFila.shift(),audio:null};
+  if(!item.pedaco)return false;
+  return audioTocarElemento(item.pedaco,item.audio);
+}
+function liberarSom() {
+  /* 9.3/10.2: um toque só libera a voz. A espera do toque NÃO
+     joga o pedaço fora: ficam os mais novos da fila (até 3) e o
+     resto conta como descartado com motivo. */
+  somLiberado=true;
+  try{
+    if(audioCtx&&audioCtx.state!=='running'&&
+       audioCtx.resume){
+      var pr=audioCtx.resume();
+      if(pr&&pr.catch)pr.catch(function(){});
+    }
+  }catch(e){}
+  if(!audioBloqueado){atualizarAudioStatus();return false;}
+  audioBloqueado=false;
+  audioReservaPronta=true; /* a reserva já encheu na espera */
+  audioReservaLimparTimer();
+  if(audioPreCarregado){
+    audioFila.push(audioPreCarregado.pedaco);
+    audioLiberar(audioPreCarregado.audio);
+    audioPreCarregado=null;
+  }
   audioFila.sort(function(a,b){
     return a.ts!==b.ts?a.ts-b.ts:a.seq-b.seq;
   });
   while(audioFila.length>3){
     var velho=audioFila.shift();
-    audioRegistrarDescarte('espera do toque: pedaço mais velho saiu',
-      velho.id+'/'+velho.seq+'/'+velho.ts);
+    audioRegistrarDescarte(
+      'espera do toque: pedaço mais velho saiu',
+      audioChave(velho));
   }
   atualizarAudioStatus();
   return audioTocarProximo();
+}
+function pararAudio(manterBloqueio,motivoDescarte){
+  audioReservaLimparTimer();
+  audioReservaPronta=false;
+  audioJaTocou=false;
+  if(motivoDescarte){
+    audioFila.forEach(function(p){
+      audioRegistrarDescarte(motivoDescarte,
+        audioChave(p));
+    });
+    if(audioPreCarregado)
+      audioRegistrarDescarte(motivoDescarte,
+        audioChave(audioPreCarregado.pedaco));
+    audioAgendados.forEach(function(ag){
+      if(!ag.contouTocado)
+        audioRegistrarDescarte(motivoDescarte,
+          audioChave(ag.pedaco));
+    });
+  }
+  audioAgendados.forEach(function(ag){
+    ag.parado=true;
+    if(ag.timerInicio)clearTimeout(ag.timerInicio);
+    if(ag.timerFim)clearTimeout(ag.timerFim);
+    try{if(ag.fonte&&ag.fonte.stop)ag.fonte.stop();}catch(e){}
+    try{if(ag.fonte&&ag.fonte.disconnect)ag.fonte.disconnect();}
+    catch(e){}
+  });
+  audioAgendados=[];
+  audioProximoInicioCtx=0;
+  audioUltimoFimMs=0;
+  if(audioPreCarregado){
+    var preAudio=audioPreCarregado.audio;
+    if(preAudio&&preAudio.pause){try{preAudio.pause();}catch(e){}}
+    audioLiberar(preAudio);
+    audioPreCarregado=null;
+  }
+  if(audioAtual){
+    if(audioAtual.timer)clearTimeout(audioAtual.timer);
+    var audio=audioAtual.audio;
+    if(audio&&audio.pause){try{audio.pause();}catch(e){}}
+    audioLiberar(audio);
+  }
+  audioAtual=null;audioFila=[];
+  if(!manterBloqueio)audioBloqueado=false;
+  somRoletaAtualizarVolume(); /* 9.4 */
+  return true;
 }
 function handleAudio(data,now,origem){
   var detalhe=normalizarAudioDetalhado(data,now);
@@ -1259,6 +1770,12 @@ function handleAudio(data,now,origem){
     audioFila.forEach(function(p){
       if(p.seq===pedaco.seq)mesmoSeq=p;
     });
+    if(!mesmoSeq&&audioPreCarregado&&
+       audioPreCarregado.pedaco.seq===pedaco.seq)
+      mesmoSeq=audioPreCarregado.pedaco;
+    if(!mesmoSeq)audioAgendados.forEach(function(ag){
+      if(ag.pedaco.seq===pedaco.seq)mesmoSeq=ag.pedaco;
+    });
     if(!mesmoSeq&&audioAtual&&audioAtual.pedaco.seq===pedaco.seq)
       mesmoSeq=audioAtual.pedaco;
     if(mesmoSeq&&pedaco.ts>mesmoSeq.ts+4000){
@@ -1277,14 +1794,27 @@ function handleAudio(data,now,origem){
       .forEach(function(k){delete audioVistos[k];});
     pedaco.recebidoEm=Date.now();
     pedaco.chegouAoVivo=(origem==='mqtt');
+    var deltaTs=pedaco.ts-(audioUltimoTs||0);
+    pedaco.duracaoEstimadaMs=(deltaTs>=350&&deltaTs<=4500)
+      ?deltaTs:(audioUltimaEstimativaMs||1500);
+    audioUltimaEstimativaMs=pedaco.duracaoEstimadaMs;
     audioUltimoEm=Date.now();
     audioUltimoTs=Math.max(audioUltimoTs,pedaco.ts);
     audioFila.push(pedaco);
+    if(audioPreCarregado&&
+       pedaco.seq<audioPreCarregado.pedaco.seq){
+      audioFila.push(audioPreCarregado.pedaco);
+      audioLiberar(audioPreCarregado.audio);
+      audioPreCarregado=null;
+    }
     audioPodarFila();
     var entrou=audioFila.indexOf(pedaco)>=0;
+    audioPreDecodificar(pedaco);
     audioTocarProximo();
     atualizarAudioStatus();
-    return entrou||!!(audioAtual&&audioAtual.pedaco===pedaco);
+    return entrou||!!(audioAtual&&audioAtual.pedaco===pedaco)||
+      !!(audioPreCarregado&&audioPreCarregado.pedaco===pedaco)||
+      audioAgendados.some(function(ag){return ag.pedaco===pedaco;});
   });
 }
 /* --- MQTT mínimo (mesmo cliente do app) --- */
@@ -1684,7 +2214,8 @@ window.__roletaPagina={
   handleEstado:handleEstado,handleAudio:handleAudio,render:render,
   registrarInscricao:registrarInscricao,cadastroInfo:cadastroInfo,
   vagasConhecidas:vagasConhecidas,ROLETA_LIMITE_CADASTROS:ROLETA_LIMITE_CADASTROS,
-  liberarSom:liberarSom,normalizarAudio:normalizarAudio,
+  liberarSom:liberarSom,liberarReserva:audioLiberarReserva,
+  normalizarAudio:normalizarAudio,
   canonicoAudio:canonicoAudio,atualizarAudioStatus:atualizarAudioStatus,
   mqttDecodePublish:mqttDecodePublish,mqttSubscribePacket:mqttSubscribePacket,
   mqttAckPacket:mqttAckPacket,
@@ -1699,7 +2230,25 @@ window.__roletaPagina={
     ganhadores:(estado&&estado.ganhadores)||[],assistindo:assistindoCount(),
     vagas:cadastroInfo().vagas,esgotado:cadastroInfo().esgotado,
     jaCadastrado:cadastroInfo().jaCadastrado,
-    audio:{fila:audioFila.map(function(p){return p.seq;}),
+    audio:{fila:(function(){
+        audioSincronizarAtual();
+        var seqs=audioFila.map(function(p){return p.seq;});
+        if(audioPreCarregado)seqs.push(audioPreCarregado.pedaco.seq);
+        audioAgendados.forEach(function(ag){
+          if(!ag.contouTocado)seqs.push(ag.pedaco.seq);
+        });
+        return seqs.sort(function(a,b){return a-b;});
+      })(),
+      reserva:{pronta:audioReservaPronta,
+        esperando:audioEsperandoReserva(),
+        prontos:audioReservaTotal(),
+        alvo:ROLETA_LIVE_AUDIO_RESERVA_SEGMENTOS},
+      agendados:audioAgendados.map(function(ag){return ag.pedaco.seq;}),
+      precarregado:audioPreCarregado?audioPreCarregado.pedaco.seq:null,
+      agendamento:audioAgendamento.slice(),
+      emendados:audioEmendados,maiorBuracoMs:audioMaiorBuracoMs,
+      velocidade:audioUltimaVelocidade,
+      webaudio:!!(audioCtx&&!audioWebAudioFalhou),
       atual:audioAtual?audioAtual.pedaco.seq:null,
       bloqueado:audioBloqueado,somLiberado:somLiberado,
       recebidos:audioRecebidos,tocados:audioTocados,
