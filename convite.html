@@ -463,7 +463,12 @@ var LIVE_RTC_IDS={status:'audio-status',diag:'audio-diag',
   videoLocalArte:'live-video-local-arte',
   videoLocalNome:'live-video-local-nome',
   audioRemoto:'live-audio-remoto',
-  audiosExtras:'live-audios-extras'};
+  audiosExtras:'live-audios-extras',
+  publicoBox:'publico-box',
+  publicoBotao:'btn-publico',
+  publicoCancelar:'btn-publico-cancelar',
+  publicoStatus:'publico-status',
+  publicoTocando:'publico-tocando'};
 function liveRtcMeuId(){return conviteAparelhoId();}
 function liveRtcSessaoTeste(){
   return{sessao:conviteValido?conviteValido.sessao:'',
@@ -487,6 +492,17 @@ function liveRtcHistoricoSinal(){
 }
 function liveRtcSomVolume(){return false;}
 function liveRtcAvisoToast(texto){return true;}
+/* 11.4: áudio do público desligado nesta página — quem entrou
+   pelo convite já fala ao vivo como participante; o bloco
+   compartilhado é o mesmo do aplicativo e da roleta.html */
+function livePublicoHabilitado(){return false;}
+function livePublicoIdentidade(){
+  return{cadastrado:false,nome:'',aparelho:conviteAparelhoId()};
+}
+function livePublicoPublicar(msg){return false;}
+function livePublicoCadastro(){return false;}
+function livePublicoMusica(){return false;}
+function livePublicoNativo(acao){return '';}
 /* ===== 10.6: live de verdade (WebRTC) + reserva de voz =====
    O Rei (Aviso do Rei) é o anfitrião: cada espectador tem uma
    conexão WebRTC com ele e escuta a voz contínua em tempo real.
@@ -566,7 +582,8 @@ var liveRtc={fase:'fora',participante:'nenhum',pc:null,
     vigiaTimer:null,motivoDescarte:'',chaveSessao:'',retomando:false},
   vozMsg:{fila:[],vistos:{},recebidos:0,tocados:0,descartados:0,
     tocando:false,atual:null,el:null,timer:null,motivoDescarte:'',
-    segurandoWebrtc:false,bloqueada:false}};
+    segurandoWebrtc:false,bloqueada:false},
+  publico:null}; /* 11.4: fila de áudio do público */
 function liveRtcCanonico(d){
   return JSON.stringify([6,d.sessao,d.teste?1:0,d.para,d.tipo,d.ts,
     JSON.stringify(d.dados||null)]);
@@ -637,11 +654,14 @@ function liveRtcBuscarSinalHttps(){
   }).catch(function(){return false;});
 }
 function liveRtcTocando(){
-  return !!(liveRtc.vozMsg.tocando||
+  return !!(liveRtc.publico&&liveRtc.publico.tocando||
+    liveRtc.vozMsg.tocando||
     (liveRtc.webrtcTocando&&!liveRtc.vozMsg.segurandoWebrtc)||
     liveRtc.fluxo.tocando||liveRtc.reserva.tocando);
 }
 function liveRtcEtapaTocando(){
+  if(liveRtc.publico&&liveRtc.publico.tocando)
+    return 'audio-publico';
   if(liveRtc.vozMsg.tocando)return 'mensagem-voz';
   if(liveRtc.webrtcTocando&&!liveRtc.vozMsg.segurandoWebrtc)
     return 'tocando';
@@ -651,6 +671,8 @@ function liveRtcEtapaTocando(){
   return '';
 }
 function liveRtcCaminho(){
+  if(liveRtc.publico&&liveRtc.publico.tocando)
+    return 'áudio do público';
   if(liveRtc.vozMsg.tocando)return 'mensagem de voz';
   if(liveRtc.webrtcTocando&&!liveRtc.vozMsg.segurandoWebrtc)
     return 'live real';
@@ -675,6 +697,7 @@ function liveRtcEtapaTexto(){
     'fluxo-tocando':'fluxo contínuo tocando',
     'fluxo-juntando':'juntando a voz do Rei',
     'mensagem-voz':'áudio do Rei tocando',
+    'audio-publico':'áudio do público tocando',
     'sem-oferta':'esperando a oferta do Rei','falhou':'falhou'};
   return mapa[liveRtc.etapa]||liveRtc.etapa||'aguardando';
 }
@@ -683,6 +706,11 @@ function liveRtcStatusTexto(){
      liveRtc.participante==='nenhum')
     return '👑 Convite encerrado';
   var st=liveRtcSessaoTeste();
+  if(liveRtc.publico&&liveRtc.publico.tocando&&
+     liveRtc.publico.atual)
+    return '🎤 Áudio de '+liveRtc.publico.atual.nome+
+      (liveRtc.publico.fila.length
+        ?' (+'+liveRtc.publico.fila.length+' na fila)':'');
   if(liveRtc.vozMsg.tocando)
     return '🎤 Áudio do Rei'+(liveRtc.vozMsg.fila.length
       ?' (+'+liveRtc.vozMsg.fila.length+' na fila)':'');
@@ -719,6 +747,10 @@ function liveRtcDiagTexto(){
     (f.silencios?', '+f.silencios+' silêncios':'')+
     ' · Mensagem de voz: '+m.recebidos+' recebidas, '+m.tocados+
     ' tocadas, '+m.descartados+' descartadas'+
+    ' · Áudio do público: '+
+    (liveRtc.publico?liveRtc.publico.recebidos:0)+' recebidos, '+
+    (liveRtc.publico?liveRtc.publico.tocados:0)+' tocados, '+
+    (liveRtc.publico?liveRtc.publico.fila.length:0)+' na fila'+
     ' · Último erro: '+(liveRtc.ultimoErro||liveRtc.erro||'nenhum');
   if(liveRtc.aviso)return liveRtc.aviso+' '+linha;
   if(liveRtc.fase==='falhou'&&!liveRtcTocando())
@@ -853,6 +885,8 @@ function liveRtcAtualizarUI(){
         liveRtc.participante!=='na-live');
   }
   try{liveRtcSomVolume();}catch(e){}
+  if(typeof livePublicoAtualizarUI==='function')
+    livePublicoAtualizarUI();
   return true;
 }
 function liveRtcPararTimer(){
@@ -1079,6 +1113,13 @@ function liveRtcTocarElemento(el,kind){
     try{if(el.pause)el.pause();}catch(e){}
     return false;
   }
+  if(kind==='audio'&&liveRtc.publico&&
+     liveRtc.publico.tocando){
+    /* 11.4: áudio do público tocando: WebRTC espera */
+    liveRtc.publico.segurandoWebrtc=true;
+    try{if(el.pause)el.pause();}catch(e){}
+    return false;
+  }
   function tocou(){
     if(kind==='audio'){
       liveRtc.webrtcTocando=true;liveRtc.conectado=true;
@@ -1118,9 +1159,16 @@ function liveRtcTocarRemotos(){
 function liveRtcOuvir(){
   liveRtc.somBloqueado=false;
   /* toque destrava tudo: mensagem de voz barrada toca primeiro
-     (segurando o resto); senão WebRTC, fluxo contínuo e reserva */
+     (segurando o resto); senão áudio do público barrado na
+     pausa do Rei; senão WebRTC, fluxo contínuo e reserva */
+  if(liveRtc.publico)liveRtc.publico.bloqueado=false;
   liveRtcVozMsgTocarProxima();
-  if(!liveRtc.vozMsg.tocando)liveRtcTocarRemotos();
+  if(!liveRtc.vozMsg.tocando&&
+     typeof livePublicoTocarProximo==='function')
+    livePublicoTocarProximo();
+  if(!liveRtc.vozMsg.tocando&&
+     !(liveRtc.publico&&liveRtc.publico.tocando))
+    liveRtcTocarRemotos();
   liveRtcFluxoDesbloquear();
   liveRtcReservaAgendar(true); /* reserva barrada toca no toque */
   liveRtcAtualizarUI();
@@ -1143,6 +1191,9 @@ function liveRtcTrilhaRemota(ev){
   var elemento=liveRtcElementoRemoto(track,papel);
   liveRtc.remotos[track.id]={track:track,stream:stream,
     kind:track.kind,papel:papel,elemento:elemento};
+  if(track.kind==='audio'&&
+     typeof livePublicoRegistrarAnalisador==='function')
+    livePublicoRegistrarAnalisador(track,stream);
   if(elemento){
     try{elemento.srcObject=stream;}catch(e){}
     if(track.kind==='video'){
@@ -1518,6 +1569,8 @@ function liveRtcSairTela(){
   liveRtcPararTimer();
   liveRtcFecharPc();
   liveRtcReservaParar(true);
+  if(typeof livePublicoPararTudo==='function')
+    livePublicoPararTudo(false);
   liveRtc.fase='fora';liveRtc.erro='';liveRtc.somBloqueado=false;
   liveRtc.etapa='fora';liveRtc.ultimoErro='';
   liveRtc.entrarChave='';liveRtc.entrarEm=0;
@@ -1535,6 +1588,8 @@ function liveRtcLiveEncerrada(){
   liveRtcPararTimer();
   liveRtcFecharPc();
   liveRtcReservaParar(true);
+  if(typeof livePublicoPararTudo==='function')
+    livePublicoPararTudo(false);
   liveRtc.fase='fora';liveRtc.erro='';liveRtc.somBloqueado=false;
   liveRtc.etapa='fora';liveRtc.ultimoErro='';
   liveRtc.entrarChave='';liveRtc.entrarEm=0;
@@ -1782,6 +1837,8 @@ function liveRtcState(){
       segurandoWebrtc:liveRtc.vozMsg.segurandoWebrtc,
       atualId:liveRtc.vozMsg.atual?liveRtc.vozMsg.atual.id:null,
       motivoDescarte:liveRtc.vozMsg.motivoDescarte},
+    publico:(typeof livePublicoState==='function'
+      ?livePublicoState():null),
     temPc:!!liveRtc.pc,
     conexao:liveRtc.pc?(liveRtc.pc.connectionState||
       liveRtc.pc.iceConnectionState||''):'',
@@ -1793,6 +1850,8 @@ function liveRtcState(){
     status:liveRtcStatusTexto()};
 }
 function liveRtcReset(){
+  if(typeof livePublicoPararTudo==='function')
+    livePublicoPararTudo(true);
   liveRtc.geracao++;
   liveRtcPararTimer();
   liveRtcFecharPc();
@@ -1923,6 +1982,17 @@ function liveRtcHandleAudio(data,now){
       if(seg.mensagemVoz)return liveRtcVozMsgReceber(seg);
       if(seg.fluxoPcm)return liveRtcFluxoReceber(seg);
       liveRtc.reserva.recebidos++;
+      if(liveRtc.publico&&liveRtc.publico.tocando){
+        liveRtc.reserva.descartados++;
+        liveRtc.reserva.motivoDescarte='audio-publico';
+        liveRtcAtualizarUI();
+        return true;
+      }
+      /* 11.4: segmento AAC alto marca a voz do Rei para o
+         áudio do público esperar a pausa (decodifica o nível;
+         até provar silêncio, conta como falando) */
+      seg._alto=true;
+      livePublicoNivelSegmento(seg);
       if(liveRtc.vozMsg.tocando){
         liveRtc.reserva.descartados++;
         liveRtc.reserva.motivoDescarte='mensagem-de-voz';
@@ -1956,6 +2026,33 @@ function liveRtcHandleAudio(data,now){
       return true;
     });
 }
+/* 11.4: nível de um segmento AAC da reserva (para o áudio do
+   público esperar a pausa da voz do Rei). Decodifica sem
+   tocar; se não der, o segmento conta como voz falando. */
+function livePublicoNivelSegmento(seg){
+  try{
+    var ctx=(typeof liveRtcFluxoCtx==='function')
+      ?liveRtcFluxoCtx():null;
+    if(!ctx||!ctx.decodeAudioData||typeof atob!=='function')
+      return false;
+    var bin=atob(seg.data),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    var copia=bytes.buffer.slice(0);
+    var pr=ctx.decodeAudioData(copia,function(buf){
+      try{
+        var canal=buf.getChannelData(0),soma=0;
+        var passo=Math.max(1,Math.floor(canal.length/512));
+        var n=0;
+        for(var j=0;j<canal.length;j+=passo){
+          soma+=canal[j]*canal[j];n++;
+        }
+        seg._alto=n?Math.sqrt(soma/n)>0.02:true;
+      }catch(e){}
+    },function(){});
+    if(pr&&pr.catch)pr.catch(function(){});
+    return true;
+  }catch(e){return false;}
+}
 function liveRtcReservaCriarElemento(){
   if(liveRtc.hooks&&liveRtc.hooks.criarAudioReserva)
     return liveRtc.hooks.criarAudioReserva();
@@ -1969,6 +2066,7 @@ function liveRtcReservaCriarElemento(){
 function liveRtcReservaAgendar(forcar){
   var r=liveRtc.reserva;
   if(r.tocando||!r.fila.length)return false;
+  if(liveRtc.publico&&liveRtc.publico.tocando)return false;
   if(liveRtc.vozMsg.tocando||liveRtcFluxoAtivo())return false;
   if(liveRtc.webrtcTocando)return false;
   if(!liveRtcTelaAberta())return false;
@@ -1989,6 +2087,11 @@ function liveRtcReservaTocarProximo(){
   var r=liveRtc.reserva;
   if(r.esperaTimer){clearTimeout(r.esperaTimer);r.esperaTimer=null;}
   if(r.tocando||!r.fila.length)return false;
+  if(liveRtc.publico&&liveRtc.publico.tocando){
+    r.descartados+=r.fila.length;
+    r.motivoDescarte='audio-publico';
+    r.fila=[];return false; /* sem voz dupla nem atraso */
+  }
   if(liveRtc.vozMsg.tocando||liveRtcFluxoAtivo()){
     r.descartados+=r.fila.length;
     r.motivoDescarte=liveRtc.vozMsg.tocando
@@ -2017,6 +2120,9 @@ function liveRtcReservaTocarProximo(){
   }
   function comecou(){
     r.tocados++;
+    if(seg._alto!==false&&
+       typeof livePublicoMarcarVozRei==='function')
+      livePublicoMarcarVozRei(Date.now()+(seg.durMs||1000)+300);
     liveRtc.fase='ouvindo';liveRtc.etapa='reserva-tocando';
     liveRtc.somBloqueado=false;liveRtc.erro='';
     /* próximo já pré-carregado para emendar sem buraco */
@@ -2225,6 +2331,7 @@ function liveRtcFluxoAgendarFonte(ctx,seg,quando){
 }
 function liveRtcFluxoTick(forcar){
   var f=liveRtc.fluxo;
+  if(liveRtc.publico&&liveRtc.publico.tocando)return false;
   if(liveRtc.vozMsg.tocando)return false;
   if(liveRtc.webrtcTocando&&!liveRtc.vozMsg.segurandoWebrtc)
     return false; /* live real tem prioridade, sem voz dupla */
@@ -2289,6 +2396,10 @@ function liveRtcFluxoTick(forcar){
     if(seg){
       if(f.proximoTempo>horizonte)break;
       liveRtcFluxoAgendarFonte(ctx,seg,f.proximoTempo);
+      if(seg._alto&&typeof livePublicoMarcarVozRei==='function')
+        livePublicoMarcarVozRei(Date.now()+
+          Math.max(0,(f.proximoTempo+seg._durSeg-
+            ctx.currentTime)*1000)+300);
       delete f.pendentes[f.proximoSeq];
       f.tocados++;
       f.proximoTempo+=seg._durSeg;
@@ -2352,6 +2463,10 @@ function liveRtcFluxoReceber(seg){
   if(f.chaveSessao&&f.chaveSessao!==chave)
     liveRtcFluxoParar(false);
   f.chaveSessao=chave;
+  if(liveRtc.publico&&liveRtc.publico.tocando){
+    f.descartados++;f.motivoDescarte='audio-publico';
+    liveRtcAtualizarUI();return true;
+  }
   if(liveRtc.vozMsg.tocando){
     f.descartados++;f.motivoDescarte='mensagem-de-voz';
     liveRtcAtualizarUI();return true;
@@ -2367,6 +2482,8 @@ function liveRtcFluxoReceber(seg){
     liveRtcAtualizarUI();return true;
   }
   seg._pcm=pcm;
+  seg._alto=(typeof livePublicoRmsPcm==='function')
+    ?livePublicoRmsPcm(pcm)>0.02:true;
   seg._durSeg=pcm.length/LIVE_FLUXO_TAXA;
   if(!seg.durMs)seg.durMs=Math.round(seg._durSeg*1000);
   /* duração real pelas amostras, não pelo extra não assinado */
@@ -2479,6 +2596,14 @@ function liveRtcVozMsgRetomar(){
   var m=liveRtc.vozMsg;
   m.segurandoWebrtc=false;
   if(m.fila.length)return liveRtcVozMsgTocarProxima();
+  /* 11.4: áudio do público esperando toca na pausa antes de
+     retomar o ao vivo, sem atropelar a voz do Rei */
+  if(liveRtc.publico&&liveRtc.publico.fila.length&&
+     !liveRtc.publico.pausado&&
+     typeof livePublicoTocarProximo==='function'){
+    liveRtc.publico.esperandoVozAte=0;
+    if(livePublicoTocarProximo())return true;
+  }
   liveRtcTocarRemotos(); /* WebRTC volta ao ao vivo */
   liveRtcFluxoTick();
   liveRtcReservaAgendar();
@@ -2494,6 +2619,8 @@ function liveRtcVozMsgRetomar(){
 function liveRtcVozMsgTocarProxima(){
   var m=liveRtc.vozMsg;
   if(m.tocando||!m.fila.length)return false;
+  /* 11.4: áudio do público já tocando acaba inteiro primeiro */
+  if(liveRtc.publico&&liveRtc.publico.tocando)return false;
   if(!liveRtcTelaAberta())return false;
   var seg=m.fila.shift();
   m.tocando=true;m.atual=seg;m.bloqueada=false;
@@ -2605,6 +2732,1138 @@ function liveRtcReservaParar(limparContadores){
   liveRtcFluxoParar(limparContadores);
   if(limparContadores)liveRtcVozMsgParar(true);
   return true;
+}
+/* ===== 11.4: 🎤 áudio do público na live, sem atropelar =====
+   Pedido do Rei: quem assiste e tem cadastro no chat pode
+   mandar um áudio curto (até 30s, estilo WhatsApp: toca
+   grava, toca envia, dá para cancelar) durante a live. Os
+   áudios entram numa fila e tocam UM DE CADA VEZ, inteiro,
+   sem sobrepor outro áudio do público nem a voz do Rei:
+   - mensagem de voz do Rei (🎤 Mandar áudio) tem prioridade:
+     o público espera ela acabar, e ela espera o áudio do
+     público que já está tocando acabar (inteiro, sem corte);
+   - voz contínua do Rei (WebRTC, fluxo PCM ou reserva AAC):
+     o áudio do público só começa numa pausa da voz do Rei
+     (detecção de voz: nível do WebRTC, RMS das fatias PCM e
+     dos segmentos AAC) e, enquanto toca, segura a voz
+     contínua igual à mensagem de voz faz (pausa o WebRTC,
+     descarta fatia/segmento que chegar), retomando o ao
+     vivo depois. Sem sobrepor, nunca;
+   - música de fundo abaixa durante o áudio do público e
+     volta depois (adaptador livePublicoMusica + liveRtcTocando
+     contando o público como voz tocando).
+   Transporte: mesmo caminho da live/chat — MQTT no tópico
+   rei-do-apk/roleta-live/v1/publico + reserva HTTPS no canal
+   rei-do-apk-roleta-live-publico-v1-9a91 (POST + histórico),
+   em pedaços de 24 mil caracteres igual ao áudio do chat.
+   Vai só id, nome do chat, aparelho, sessão/teste da live,
+   duração, mime e os pedaços: NENHUM telefone. Áudio só vale
+   para a sessão da live atual; velho (mais de 10 min),
+   duplicado, de pessoa silenciada, segundo áudio da mesma
+   pessoa na fila ou sem respiro entre envios é descartado.
+   Comandos do Rei (Aviso do Rei 3.0) assinados, canon [8,...]
+   (próximo número do protocolo: aviso=1, estado=2,
+   notificação=3, áudio=4, começou=5, sinal=6, convite=7):
+   ouvir (escolhido vai para a frente e toca na pausa da voz
+   do Rei), pular (descarta o escolhido/atual), silenciar
+   pessoa (áudios dela não entram mais nesta live), pausar e
+   retomar os áudios do público. Sem assinatura válida,
+   vencido ou de outra sessão: ignorado em silêncio.
+   Este bloco é o mesmo no aplicativo, na roleta.html e na
+   convite.html (nesta, desligado pelo adaptador: quem entrou
+   pelo convite já fala ao vivo como participante); cada
+   página só liga os adaptadores livePublico*() definidos
+   antes dele. */
+var LIVE_PUBLICO_TOPIC='rei-do-apk/roleta-live/v1/publico';
+var LIVE_PUBLICO_CANAL_HTTPS='rei-do-apk-roleta-live-publico-v1-9a91';
+var LIVE_PUBLICO_MAX_MS=30000; /* até 30 segundos */
+var LIVE_PUBLICO_MIN_MS=800;
+var LIVE_PUBLICO_PARTE_CHARS=24000; /* igual ao áudio do chat */
+var LIVE_PUBLICO_MAX_PARTES=18;
+var LIVE_PUBLICO_MAX_DATA=400000; /* base64 total (~300 KB) */
+var LIVE_PUBLICO_MAX_FILA=12; /* esperando, fora o que toca */
+var LIVE_PUBLICO_VELHO_MS=10*60*1000; /* velho não toca atrasado */
+var LIVE_PUBLICO_RESPIRO_MS=30000; /* entre envios da mesma pessoa */
+var LIVE_PUBLICO_GAP_MS=700; /* respiro entre um áudio e outro */
+var LIVE_PUBLICO_PAUSA_REI_MS=1200; /* silêncio do Rei p/ começar */
+var LIVE_PUBLICO_MIMES=['audio/mp4','audio/aac','audio/webm',
+  'audio/ogg','audio/mpeg','audio/x-m4a'];
+function livePublicoNovoEstado(){
+  return{fila:[],atual:null,tocando:false,el:null,timer:null,
+    partes:{},vistos:{},comandosVistos:{},ultimoComandoTs:0,
+    silenciados:{},pausado:false,sessao:'',teste:false,
+    recebidos:0,tocados:0,descartados:0,motivoDescarte:'',
+    ultimoAceitoPorAparelho:{},reiFalandoAte:0,
+    segurandoWebrtc:false,bloqueado:false,gapAte:0,
+    esperandoVozAte:0,analisadores:{},ctxAnalise:null,
+    gravando:false,gravandoDesde:0,gravandoTimer:null,
+    gravandoUiTimer:null,recorder:null,stream:null,chunks:[],
+    nativo:false,enviando:false,ultimoEnvioEm:0,meuUltimoId:'',
+    aviso:'',tickTimer:null};
+}
+function livePublico(){
+  if(!liveRtc.publico)liveRtc.publico=livePublicoNovoEstado();
+  return liveRtc.publico;
+}
+function livePublicoHabilitadoAgora(){
+  try{return typeof livePublicoHabilitado==='function'&&
+    !!livePublicoHabilitado();}catch(e){return false;}
+}
+function livePublicoIdentidadeAgora(){
+  try{
+    if(typeof livePublicoIdentidade==='function'){
+      var idt=livePublicoIdentidade()||{};
+      return{cadastrado:!!idt.cadastrado,
+        nome:String(idt.nome||'').slice(0,40),
+        aparelho:String(idt.aparelho||'')};
+    }
+  }catch(e){}
+  return{cadastrado:false,nome:'',aparelho:liveRtcMeuId()};
+}
+function livePublicoNomeValido(nome){
+  var n=String(nome||'').trim().replace(/\s+/g,' ');
+  if(n.length<2||n.length>40)return null;
+  if(/https?:|www\.|@/i.test(n))return null;
+  if((n.match(/\d/g)||[]).length>=7)return null; /* sem telefone */
+  try{
+    if(typeof livePublicoNomeBloqueado==='function'&&
+       livePublicoNomeBloqueado(n))return null;
+  }catch(e){}
+  return n;
+}
+function livePublicoDescartar(motivo){
+  var p=livePublico();
+  p.descartados++;p.motivoDescarte=motivo;
+  livePublicoAtualizarUI();
+  return false;
+}
+/* sessão/teste da live atual mandam: fila de outra sessão
+   (ou silenciados/pausa dela) não atravessa para a próxima */
+function livePublicoConferirSessao(){
+  var p=livePublico(),st=liveRtcSessaoTeste();
+  if(!st.sessao)return st;
+  if(p.sessao&&p.sessao!==st.sessao){
+    livePublicoPararAtual('sessao-nova');
+    p.fila=[];p.partes={};p.silenciados={};p.pausado=false;
+    p.ultimoAceitoPorAparelho={};p.meuUltimoId='';
+  }
+  p.sessao=st.sessao;p.teste=!!st.teste;
+  return st;
+}
+function livePublicoNormalizarParte(d,now){
+  now=now||Date.now();
+  if(!d||typeof d!=='object'||Array.isArray(d))return null;
+  if(d.kind!=='roleta-publico-audio')return null;
+  if(d.v!==undefined&&Number(d.v)!==1)return null;
+  var id=rlTextoExato(d.id,140),sessao=rlTextoExato(d.sessao,60);
+  var teste=rlBool(d.teste),ts=rlNumero(d.ts);
+  var aparelho=rlTextoExato(d.aparelho,120);
+  var nome=livePublicoNomeValido(d.nome);
+  var mime=rlTextoExato(d.mime,40);
+  var part=rlNumero(d.part),total=rlNumero(d.total);
+  var durMs=rlNumero(d.durMs);
+  if(!id||id.indexOf('pub-')!==0||!sessao||teste===null||
+     ts===null||!aparelho||!nome||!mime)return null;
+  if(LIVE_PUBLICO_MIMES.indexOf(mime)<0)return null;
+  if(part===null||total===null||part!==Math.floor(part)||
+     total!==Math.floor(total)||total<1||
+     total>LIVE_PUBLICO_MAX_PARTES||part<0||part>=total)
+    return null;
+  if(durMs===null||durMs<LIVE_PUBLICO_MIN_MS||
+     durMs>LIVE_PUBLICO_MAX_MS+1500)return null;
+  if(typeof d.data!=='string'||d.data.length<20||
+     d.data.length>LIVE_PUBLICO_PARTE_CHARS+1000)return null;
+  if(!/^[A-Za-z0-9+/=]+$/.test(d.data))return null;
+  if(ts-now>5*60*1000)return null; /* relógio adiantado demais */
+  return{v:1,kind:'roleta-publico-audio',id:id,sessao:sessao,
+    teste:teste,ts:ts,aparelho:aparelho,nome:nome,mime:mime,
+    part:part,total:total,durMs:Math.min(durMs,LIVE_PUBLICO_MAX_MS),
+    data:d.data};
+}
+function livePublicoHandleParte(data,now){
+  var p=livePublico();
+  if(!livePublicoHabilitadoAgora())
+    return livePublicoDescartar('desligado-nesta-pagina');
+  var parte=livePublicoNormalizarParte(data,now);
+  if(!parte)return livePublicoDescartar('parte-invalida');
+  if(!liveRtcTelaAberta())
+    return livePublicoDescartar('tela-fechada');
+  if(liveRtc.conviteLink&&liveRtc.participante!=='na-live'&&
+     liveRtc.participante!=='entrando')
+    return livePublicoDescartar('aguardando-entrada');
+  var agora=now||Date.now();
+  if(agora-parte.ts>LIVE_PUBLICO_VELHO_MS)
+    return livePublicoDescartar('audio-velho');
+  var st=livePublicoConferirSessao();
+  if(st.sessao&&parte.sessao!==st.sessao)
+    return livePublicoDescartar('sessao-diferente');
+  if(!!parte.teste!==!!st.teste)
+    return livePublicoDescartar('teste-real');
+  if(p.vistos[parte.id])
+    return livePublicoDescartar('repetido');
+  if(p.silenciados[parte.aparelho])
+    return livePublicoDescartar('silenciado');
+  var bag=p.partes[parte.id];
+  if(!bag){
+    /* um áudio por pessoa na fila por vez + respiro: conferido
+       já no primeiro pedaço, para não juntar à toa */
+    var meu=livePublicoIdentidadeAgora();
+    var ehMeu=parte.aparelho===meu.aparelho;
+    if(!ehMeu){
+      var jaNaFila=p.fila.some(function(x){
+        return x.aparelho===parte.aparelho;})||
+        (p.atual&&p.atual.aparelho===parte.aparelho);
+      if(jaNaFila)return livePublicoDescartar('ja-na-fila');
+      var ultimo=p.ultimoAceitoPorAparelho[parte.aparelho]||0;
+      if(ultimo&&parte.ts-ultimo<LIVE_PUBLICO_RESPIRO_MS-5000)
+        return livePublicoDescartar('sem-respiro');
+      if(p.fila.length>=LIVE_PUBLICO_MAX_FILA)
+        return livePublicoDescartar('fila-cheia');
+    }
+    bag=p.partes[parte.id]={total:parte.total,pedacos:{},
+      conta:0,base:parte,criadoEm:agora};
+    setTimeout(function(){delete p.partes[parte.id];},120000);
+  }
+  if(bag.total!==parte.total||bag.base.aparelho!==parte.aparelho)
+    return livePublicoDescartar('parte-invalida');
+  if(bag.pedacos[parte.part]===undefined){
+    bag.pedacos[parte.part]=parte.data;bag.conta++;
+  }
+  if(bag.conta<bag.total)return true; /* esperando os outros */
+  var dados='';
+  for(var i=0;i<bag.total;i++)dados+=bag.pedacos[i]||'';
+  delete p.partes[parte.id];
+  if(dados.length>LIVE_PUBLICO_MAX_DATA)
+    return livePublicoDescartar('audio-grande');
+  return livePublicoEnfileirar({
+    id:parte.id,sessao:parte.sessao,teste:parte.teste,
+    ts:parte.ts,aparelho:parte.aparelho,nome:parte.nome,
+    mime:parte.mime,durMs:parte.durMs,data:dados});
+}
+function livePublicoEnfileirar(item){
+  var p=livePublico();
+  if(p.vistos[item.id])return livePublicoDescartar('repetido');
+  p.vistos[item.id]=true;
+  var chaves=Object.keys(p.vistos);
+  if(chaves.length>200)chaves.slice(0,chaves.length-160)
+    .forEach(function(k){delete p.vistos[k];});
+  if(p.silenciados[item.aparelho])
+    return livePublicoDescartar('silenciado');
+  var meu=livePublicoIdentidadeAgora();
+  if(item.aparelho!==meu.aparelho){
+    if(p.fila.some(function(x){
+        return x.aparelho===item.aparelho;})||
+       (p.atual&&p.atual.aparelho===item.aparelho))
+      return livePublicoDescartar('ja-na-fila');
+    if(p.fila.length>=LIVE_PUBLICO_MAX_FILA)
+      return livePublicoDescartar('fila-cheia');
+  }
+  p.recebidos++;
+  p.ultimoAceitoPorAparelho[item.aparelho]=item.ts;
+  p.fila.push(item);
+  p.fila.sort(function(a,b){
+    return a.ts-b.ts||(a.id<b.id?-1:1);});
+  livePublicoAgendarTick(0);
+  livePublicoAtualizarUI();
+  return true;
+}
+/* --- voz do Rei falando agora? (detecção de voz) --- */
+function livePublicoMarcarVozRei(ateMs){
+  var p=livePublico();
+  if(ateMs>p.reiFalandoAte)p.reiFalandoAte=ateMs;
+  return p.reiFalandoAte;
+}
+function livePublicoRmsPcm(pcm){
+  if(!pcm||!pcm.length)return 0;
+  var soma=0,passo=Math.max(1,Math.floor(pcm.length/512));
+  var n=0;
+  for(var i=0;i<pcm.length;i+=passo){
+    soma+=pcm[i]*pcm[i];n++;
+  }
+  return n?Math.sqrt(soma/n):0;
+}
+function livePublicoRegistrarAnalisador(track,stream){
+  var p=livePublico();
+  if(!track||track.kind!=='audio'||!stream)return false;
+  if(p.analisadores[track.id])return true;
+  try{
+    var AC=(typeof window!=='undefined'&&
+      (window.AudioContext||window.webkitAudioContext))||
+      (typeof AudioContext!=='undefined'?AudioContext:null);
+    if(!AC)return false;
+    if(!p.ctxAnalise)p.ctxAnalise=new AC();
+    var fonte=p.ctxAnalise.createMediaStreamSource(stream);
+    var analisador=p.ctxAnalise.createAnalyser();
+    analisador.fftSize=512;
+    fonte.connect(analisador);
+    p.analisadores[track.id]={analisador:analisador,
+      dados:new Uint8Array(analisador.fftSize||512)};
+    if(track.addEventListener)
+      track.addEventListener('ended',function(){
+        delete p.analisadores[track.id];});
+    return true;
+  }catch(e){return false;}
+}
+function livePublicoNivelWebrtc(){
+  var p=livePublico(),maior=0,tem=false;
+  Object.keys(p.analisadores).forEach(function(id){
+    var reg=p.analisadores[id];
+    try{
+      reg.analisador.getByteTimeDomainData(reg.dados);
+      var soma=0;
+      for(var i=0;i<reg.dados.length;i++){
+        var v=(reg.dados[i]-128)/128;soma+=v*v;
+      }
+      var rms=Math.sqrt(soma/reg.dados.length);
+      if(rms>maior)maior=rms;
+      tem=true;
+    }catch(e){}
+  });
+  return{tem:tem,nivel:maior};
+}
+function livePublicoReiFalando(agora){
+  agora=agora||Date.now();
+  if(liveRtc.vozMsg.tocando)return true;
+  var nivel=livePublicoNivelWebrtc();
+  if(nivel.tem&&nivel.nivel>0.02)
+    livePublicoMarcarVozRei(agora+900); /* hangover curto */
+  var p=livePublico();
+  if(agora<p.reiFalandoAte)return true;
+  if(agora<p.esperandoVozAte)return true;
+  /* WebRTC tocando sem analisador neste aparelho: sem como
+     saber se o Rei está falando, espera (nunca sobrepõe).
+     Com analisador, quem manda é o nível da voz. */
+  if(liveRtc.webrtcTocando&&!nivel.tem&&
+     !p.segurandoWebrtc)return true;
+  return false;
+}
+function livePublicoPodeTocar(agora){
+  var p=livePublico();
+  agora=agora||Date.now();
+  if(!livePublicoHabilitadoAgora())return false;
+  if(!liveRtcTelaAberta())return false;
+  if(p.tocando||!p.fila.length)return false;
+  if(p.pausado)return false;
+  if(agora<p.gapAte)return false;
+  /* mensagem de voz do Rei primeiro, inteira */
+  if(liveRtc.vozMsg.tocando||liveRtc.vozMsg.fila.length)
+    return false;
+  if(livePublicoReiFalando(agora))return false;
+  return true;
+}
+function livePublicoSegurarRei(){
+  var p=livePublico(),f=liveRtc.fluxo,r=liveRtc.reserva;
+  var pendentes=Object.keys(f.pendentes).length;
+  if(pendentes||f.agendando){
+    f.descartados+=pendentes;
+    f.motivoDescarte='audio-publico';
+  }
+  liveRtcFluxoParar(false);
+  if(r.tocando||r.fila.length){
+    r.descartados+=r.fila.length+(r.tocando?1:0);
+    r.motivoDescarte='audio-publico';
+  }
+  liveRtcReservaPararAac(false);
+  Object.keys(liveRtc.remotos).forEach(function(id){
+    var reg=liveRtc.remotos[id];
+    if(reg.kind==='audio'&&reg.elemento){
+      p.segurandoWebrtc=true;
+      try{if(reg.elemento.pause)reg.elemento.pause();}catch(e){}
+    }
+  });
+  if(liveRtc.webrtcTocando)p.segurandoWebrtc=true;
+  return true;
+}
+function livePublicoRetomarRei(){
+  var p=livePublico();
+  var estavaSegurando=p.segurandoWebrtc;
+  p.segurandoWebrtc=false;
+  /* fluxo/reserva que foram segurados precisam de um instante
+     de fatias novas para saber se o Rei voltou a falar antes
+     do próximo áudio do público começar */
+  if(estavaSegurando||liveRtc.fluxo.recebidos>0||
+     liveRtc.reserva.recebidos>0)
+    p.esperandoVozAte=Math.max(p.esperandoVozAte,
+      Date.now()+1500);
+  liveRtcTocarRemotos();
+  liveRtcFluxoTick();
+  liveRtcReservaAgendar();
+  return true;
+}
+function livePublicoPosicaoMeu(){
+  var p=livePublico(),meu=livePublicoIdentidadeAgora();
+  if(p.atual&&p.atual.aparelho===meu.aparelho)return 0;
+  for(var i=0;i<p.fila.length;i++)
+    if(p.fila[i].aparelho===meu.aparelho)return i+1;
+  return -1;
+}
+function livePublicoPublicarAck(item,fase){
+  var meu=livePublicoIdentidadeAgora();
+  if(!item||item.aparelho!==meu.aparelho)return false;
+  var msg={v:1,kind:'roleta-publico-tocou',id:item.id,
+    sessao:item.sessao,teste:!!item.teste,
+    aparelho:item.aparelho,fase:fase,ts:Date.now()};
+  try{
+    if(typeof livePublicoPublicar==='function')
+      livePublicoPublicar(msg);
+  }catch(e){}
+  return true;
+}
+function livePublicoTocarProximo(){
+  var p=livePublico();
+  livePublicoConferirSessao();
+  /* áudio esperando há tempo demais sai da fila (velho) */
+  var agora=Date.now();
+  while(p.fila.length&&
+      agora-p.fila[0].ts>LIVE_PUBLICO_VELHO_MS){
+    p.fila.shift();
+    p.descartados++;p.motivoDescarte='audio-velho';
+  }
+  if(!livePublicoPodeTocar(agora)){
+    livePublicoAgendarTick(400);
+    livePublicoAtualizarUI();
+    return false;
+  }
+  var item=p.fila.shift();
+  p.tocando=true;p.atual=item;p.bloqueado=false;
+  livePublicoSegurarRei();
+  try{if(typeof livePublicoMusica==='function')
+    livePublicoMusica();}catch(e){}
+  function acabou(){
+    if(p.atual!==item)return;
+    p.atual=null;p.tocando=false;p.el=null;
+    if(p.timer){clearTimeout(p.timer);p.timer=null;}
+    p.gapAte=Date.now()+LIVE_PUBLICO_GAP_MS;
+    livePublicoPublicarAck(item,'fim');
+    /* mensagem de voz do Rei que esperou toca agora, inteira;
+       senão próximo do público (na pausa do Rei) ou retoma o
+       ao vivo. A música volta pelo adaptador/duck. */
+    if(liveRtc.vozMsg.fila.length){
+      p.segurandoWebrtc=false;
+      liveRtcVozMsgTocarProxima();
+    }else if(p.fila.length&&!p.pausado){
+      livePublicoAgendarTick(LIVE_PUBLICO_GAP_MS);
+    }else{
+      livePublicoRetomarRei();
+    }
+    try{if(typeof livePublicoMusica==='function')
+      livePublicoMusica();}catch(e){}
+    livePublicoAtualizarUI();
+    liveRtcAtualizarUI();
+  }
+  function comecou(){
+    p.tocados++;liveRtc.somBloqueado=false;liveRtc.erro='';
+    livePublicoPublicarAck(item,'inicio');
+    livePublicoAtualizarUI();liveRtcAtualizarUI();
+  }
+  function falhou(e){
+    var nome=String((e&&e.name)||'');
+    if(p.atual!==item)return;
+    if(p.timer){clearTimeout(p.timer);p.timer=null;}
+    p.atual=null;p.tocando=false;p.el=null;
+    if(nome==='NotAllowedError'||nome==='SecurityError'){
+      /* autoplay barrado: volta para a frente da fila e o
+         botão 🔊 Ouvir a live destrava; o ao vivo retoma */
+      p.bloqueado=true;p.fila.unshift(item);
+      liveRtc.somBloqueado=true;
+      liveRtc.ultimoErro='som-bloqueado';
+      livePublicoRetomarRei();
+    }else{
+      p.descartados++;p.motivoDescarte='nao-tocou';
+      liveRtc.ultimoErro='publico-'+(nome||'nao-tocou');
+      p.gapAte=Date.now()+LIVE_PUBLICO_GAP_MS;
+      if(liveRtc.vozMsg.fila.length){
+        p.segurandoWebrtc=false;
+        liveRtcVozMsgTocarProxima();
+      }else if(p.fila.length&&!p.pausado)
+        livePublicoAgendarTick(LIVE_PUBLICO_GAP_MS);
+      else livePublicoRetomarRei();
+    }
+    try{if(typeof livePublicoMusica==='function')
+      livePublicoMusica();}catch(e2){}
+    livePublicoAtualizarUI();liveRtcAtualizarUI();
+  }
+  p._acabouAtual=acabou;
+  if(liveRtc.hooks&&liveRtc.hooks.tocarPublico){
+    var prHook;
+    try{prHook=liveRtc.hooks.tocarPublico(item);}
+    catch(e){falhou(e);return true;}
+    comecou();
+    if(prHook&&prHook.then)prHook.then(acabou).catch(falhou);
+    else acabou();
+    livePublicoAtualizarUI();liveRtcAtualizarUI();
+    return true;
+  }
+  var el=liveRtcReservaCriarElemento();
+  if(!el||!el.play){falhou(new Error('sem-audio'));return true;}
+  p.el=el;
+  try{
+    el.src='data:'+item.mime+';base64,'+item.data;
+    el.muted=false;el.volume=1;el.autoplay=true;
+  }catch(e){}
+  el.onended=acabou;
+  if(el.addEventListener){
+    try{el.addEventListener('ended',acabou);}catch(e){}
+  }
+  /* rede de segurança só depois da duração inteira: nunca
+     corta o áudio do público no meio */
+  p.timer=setTimeout(acabou,(item.durMs||30000)+2500);
+  if(p.timer&&p.timer.unref)p.timer.unref();
+  try{
+    var pr=el.play();
+    if(pr&&pr.then)pr.then(comecou).catch(falhou);
+    else comecou();
+  }catch(e){falhou(e);}
+  livePublicoAtualizarUI();liveRtcAtualizarUI();
+  return true;
+}
+function livePublicoAgendarTick(ms){
+  var p=livePublico();
+  if(p.tickTimer)return true;
+  p.tickTimer=setTimeout(function(){
+    p.tickTimer=null;
+    if(!liveRtcTelaAberta())return;
+    if(p.fila.length||p.tocando||p.gravando)
+      livePublicoTocarProximo();
+    livePublicoAtualizarUI();
+  },Math.max(0,ms||400));
+  if(p.tickTimer&&p.tickTimer.unref)p.tickTimer.unref();
+  return true;
+}
+function livePublicoPararAtual(motivo){
+  var p=livePublico();
+  if(p.timer){clearTimeout(p.timer);p.timer=null;}
+  if(p.el){
+    try{if(p.el.pause)p.el.pause();}catch(e){}
+    try{p.el.src='';}catch(e){}
+  }
+  var estava=p.tocando;
+  p.el=null;p.tocando=false;p.atual=null;p._acabouAtual=null;
+  if(estava&&motivo){
+    p.descartados++;p.motivoDescarte=motivo;
+  }
+  return estava;
+}
+function livePublicoPararTudo(limparTudo){
+  var p=livePublico();
+  livePublicoCancelarGravacao(true);
+  livePublicoPararAtual(limparTudo?'saiu-da-live':'');
+  p.fila=[];p.partes={};p.bloqueado=false;
+  if(p.tickTimer){clearTimeout(p.tickTimer);p.tickTimer=null;}
+  if(p.segurandoWebrtc){
+    p.segurandoWebrtc=false;
+    liveRtcTocarRemotos();
+  }
+  if(limparTudo){
+    p.vistos={};p.comandosVistos={};p.ultimoComandoTs=0;
+    p.silenciados={};p.pausado=false;p.sessao='';
+    p.recebidos=0;p.tocados=0;p.descartados=0;
+    p.motivoDescarte='';p.ultimoAceitoPorAparelho={};
+    p.reiFalandoAte=0;p.esperandoVozAte=0;p.gapAte=0;
+    p.ultimoEnvioEm=0;p.meuUltimoId='';p.aviso='';
+    Object.keys(p.analisadores).forEach(function(id){
+      delete p.analisadores[id];});
+    if(p.ctxAnalise&&p.ctxAnalise.close){
+      try{p.ctxAnalise.close();}catch(e){}
+    }
+    p.ctxAnalise=null;
+  }
+  try{if(typeof livePublicoMusica==='function')
+    livePublicoMusica();}catch(e){}
+  livePublicoAtualizarUI();
+  return true;
+}
+/* --- comandos assinados do Rei (Aviso do Rei) --- */
+function livePublicoCanonicoComando(d){
+  return JSON.stringify([8,d.id,d.sessao,d.teste?1:0,d.acao,
+    d.alvoId||'',d.aparelho||'',d.ts,d.exp]);
+}
+function livePublicoNormalizarComando(d,now){
+  now=now||Date.now();
+  if(!d||typeof d!=='object'||Array.isArray(d))return null;
+  if(d.kind!=='roleta-publico-comando')return null;
+  if(d.v!==undefined&&Number(d.v)!==1)return null;
+  var id=rlTextoExato(d.id,140),sessao=rlTextoExato(d.sessao,60);
+  var teste=rlBool(d.teste),ts=rlNumero(d.ts),exp=rlNumero(d.exp);
+  var acoes=['ouvir','pular','silenciar','pausar','retomar'];
+  if(!id||!sessao||teste===null||ts===null||exp===null)
+    return null;
+  if(acoes.indexOf(d.acao)<0)return null;
+  var alvoId=d.alvoId?rlTextoExato(d.alvoId,140):'';
+  var aparelho=d.aparelho?rlTextoExato(d.aparelho,120):'';
+  if(d.alvoId&&!alvoId)return null;
+  if(d.aparelho&&!aparelho)return null;
+  if(d.acao==='silenciar'&&!aparelho)return null;
+  if(ts-now>5*60*1000)return null;
+  if(exp<=now||exp-ts>30*60*1000)return null; /* vencido */
+  if(!d.sig||String(d.sig).length<40)return null;
+  return{v:1,kind:'roleta-publico-comando',id:id,sessao:sessao,
+    teste:teste,acao:d.acao,alvoId:alvoId||'',
+    aparelho:aparelho||'',ts:ts,exp:exp,sig:String(d.sig)};
+}
+function livePublicoHandleComando(data,now){
+  var p=livePublico();
+  var cmd=livePublicoNormalizarComando(data,now);
+  if(!cmd)return Promise.resolve(
+    livePublicoDescartar('comando-invalido'));
+  var st=livePublicoConferirSessao();
+  if(st.sessao&&cmd.sessao!==st.sessao)
+    return Promise.resolve(
+      livePublicoDescartar('comando-sessao-diferente'));
+  if(!!cmd.teste!==!!st.teste)
+    return Promise.resolve(
+      livePublicoDescartar('comando-teste-real'));
+  if(p.comandosVistos[cmd.id]||cmd.ts<p.ultimoComandoTs)
+    return Promise.resolve(
+      livePublicoDescartar('comando-repetido'));
+  return liveRtcVerificar(cmd.sig,
+    livePublicoCanonicoComando(cmd)).then(function(ok){
+    if(!ok)return livePublicoDescartar('comando-assinatura');
+    if(p.comandosVistos[cmd.id]||cmd.ts<p.ultimoComandoTs)
+      return livePublicoDescartar('comando-repetido');
+    p.comandosVistos[cmd.id]=true;
+    p.ultimoComandoTs=Math.max(p.ultimoComandoTs,cmd.ts);
+    var chaves=Object.keys(p.comandosVistos);
+    if(chaves.length>100)chaves.slice(0,chaves.length-80)
+      .forEach(function(k){delete p.comandosVistos[k];});
+    return livePublicoAplicarComando(cmd);
+  });
+}
+function livePublicoAplicarComando(cmd){
+  var p=livePublico();
+  if(cmd.acao==='pausar'){
+    p.pausado=true;
+    p.aviso='⏸️ O Rei pausou os áudios do público nesta live.';
+    if(p.gravando)livePublicoCancelarGravacao(true);
+  }else if(cmd.acao==='retomar'){
+    p.pausado=false;p.aviso='';
+    livePublicoAgendarTick(0);
+  }else if(cmd.acao==='silenciar'){
+    p.silenciados[cmd.aparelho]=true;
+    var antes=p.fila.length;
+    p.fila=p.fila.filter(function(x){
+      return x.aparelho!==cmd.aparelho;});
+    p.descartados+=antes-p.fila.length;
+    p.motivoDescarte='silenciado';
+    if(p.atual&&p.atual.aparelho===cmd.aparelho){
+      livePublicoPararAtual('silenciado');
+      p.gapAte=Date.now()+LIVE_PUBLICO_GAP_MS;
+      if(liveRtc.vozMsg.fila.length){
+        p.segurandoWebrtc=false;
+        liveRtcVozMsgTocarProxima();
+      }else if(p.fila.length&&!p.pausado)
+        livePublicoAgendarTick(LIVE_PUBLICO_GAP_MS);
+      else livePublicoRetomarRei();
+    }
+    var meu=livePublicoIdentidadeAgora();
+    if(cmd.aparelho===meu.aparelho){
+      p.aviso='🔇 O Rei silenciou seus áudios nesta live.';
+      if(p.gravando)livePublicoCancelarGravacao(true);
+    }
+  }else if(cmd.acao==='pular'){
+    var alvo=cmd.alvoId;
+    if(alvo&&p.atual&&p.atual.id===alvo){
+      livePublicoPararAtual('pulado-pelo-rei');
+      p.gapAte=Date.now()+LIVE_PUBLICO_GAP_MS;
+      if(liveRtc.vozMsg.fila.length){
+        p.segurandoWebrtc=false;
+        liveRtcVozMsgTocarProxima();
+      }else if(p.fila.length&&!p.pausado)
+        livePublicoAgendarTick(LIVE_PUBLICO_GAP_MS);
+      else livePublicoRetomarRei();
+    }else if(alvo){
+      var antes2=p.fila.length;
+      p.fila=p.fila.filter(function(x){return x.id!==alvo;});
+      if(p.fila.length<antes2){
+        p.descartados++;p.motivoDescarte='pulado-pelo-rei';
+      }
+    }else if(p.atual){
+      return livePublicoAplicarComando({acao:'pular',
+        alvoId:p.atual.id});
+    }else if(p.fila.length){
+      p.fila.shift();
+      p.descartados++;p.motivoDescarte='pulado-pelo-rei';
+    }
+  }else if(cmd.acao==='ouvir'){
+    /* ouvir agora também retoma: o Rei quer escutar este */
+    p.pausado=false;p.aviso='';
+    if(cmd.alvoId){
+      var idx=-1;
+      for(var i=0;i<p.fila.length;i++)
+        if(p.fila[i].id===cmd.alvoId){idx=i;break;}
+      if(idx>0){
+        var escolhido=p.fila.splice(idx,1)[0];
+        p.fila.unshift(escolhido);
+      }
+    }
+    livePublicoAgendarTick(0);
+  }
+  livePublicoAtualizarUI();
+  liveRtcAtualizarUI();
+  return true;
+}
+function livePublicoHandle(data,now){
+  if(!data||typeof data!=='object')return Promise.resolve(false);
+  if(data.kind==='roleta-publico-comando')
+    return livePublicoHandleComando(data,now);
+  if(data.kind==='roleta-publico-audio')
+    return Promise.resolve(livePublicoHandleParte(data,now));
+  return Promise.resolve(false); /* tocou/ack é só para o Aviso */
+}
+function livePublicoBuscarHttps(){
+  if(!livePublicoHabilitadoAgora()||!liveRtcTelaAberta())
+    return Promise.resolve(false);
+  if(typeof fetch!=='function')return Promise.resolve(false);
+  return fetch('https://ps.pndsn.com/v2/history/sub-key/demo/'+
+      'channel/'+LIVE_PUBLICO_CANAL_HTTPS+'?count=100',
+      {cache:'no-store',credentials:'omit'})
+    .then(function(r){return r&&r.ok?r.json():null;})
+    .then(function(dados){
+      var msgs=(dados&&dados[0])||[],out=[];
+      msgs.forEach(function(m){
+        if(typeof m==='string'){
+          try{m=JSON.parse(m);}catch(e){m=null;}
+        }
+        if(m&&typeof m==='object')out.push(m);
+      });
+      out.sort(function(a,b){
+        return (Number(a.ts)||0)-(Number(b.ts)||0);});
+      var cadeia=Promise.resolve(false);
+      out.forEach(function(m){
+        cadeia=cadeia.then(function(){
+          return livePublicoHandle(m);});
+      });
+      return cadeia;
+    }).catch(function(){return false;});
+}
+/* --- gravar e enviar (espectador cadastrado no chat) --- */
+function livePublicoMotivoNaoGravar(){
+  var p=livePublico(),st=livePublicoConferirSessao();
+  if(!livePublicoHabilitadoAgora())
+    return 'Áudio do público não está nesta página.';
+  if(!st.aoVivo)
+    return '🎤 Quando a live começar, você pode mandar '+
+      'um áudio de até 30 segundos para o Rei.';
+  var idt=livePublicoIdentidadeAgora();
+  if(!idt.cadastrado)
+    return '💬 Para mandar áudio na live, cadastre seu nome '+
+      'e telefone no chat primeiro.';
+  if(p.pausado)
+    return '⏸️ O Rei pausou os áudios do público nesta live.';
+  if(p.silenciados[idt.aparelho])
+    return '🔇 O Rei silenciou seus áudios nesta live.';
+  var pos=livePublicoPosicaoMeu();
+  if(pos===0)return '🎤 Seu áudio está tocando agora!';
+  if(pos>0)return '🎤 Seu áudio já está na fila, posição '+pos+'.';
+  var respiro=LIVE_PUBLICO_RESPIRO_MS-(Date.now()-p.ultimoEnvioEm);
+  if(p.ultimoEnvioEm&&respiro>0)
+    return '⏳ Respiro entre áudios: aguarde '+
+      Math.ceil(respiro/1000)+'s para mandar outro.';
+  if(p.fila.length>=LIVE_PUBLICO_MAX_FILA)
+    return '🎤 A fila de áudios está cheia agora. '+
+      'Tente daqui a pouco.';
+  return '';
+}
+function livePublicoBotao(){
+  var p=livePublico();
+  if(p.gravando){
+    /* toca de novo: envia */
+    return livePublicoPararGravacao(true);
+  }
+  var motivo=livePublicoMotivoNaoGravar();
+  if(motivo){
+    p.aviso=motivo;
+    var idt=livePublicoIdentidadeAgora();
+    var st=livePublicoConferirSessao();
+    if(st.aoVivo&&!idt.cadastrado){
+      try{if(typeof livePublicoCadastro==='function')
+        livePublicoCadastro();}catch(e){}
+    }
+    livePublicoAtualizarUI();
+    return false;
+  }
+  p.aviso='';
+  return livePublicoIniciarGravacao();
+}
+function livePublicoIniciarGravacao(){
+  var p=livePublico();
+  if(p.gravando)return false;
+  /* gravador nativo do aplicativo (AAC igual ao chat) */
+  try{
+    if(typeof livePublicoNativo==='function'){
+      var estadoNativo=livePublicoNativo('iniciar');
+      if(estadoNativo==='started'||estadoNativo==='permission'){
+        p.nativo=true;
+        if(estadoNativo==='permission')
+          p.aviso='Permita o microfone para gravar seu áudio.';
+        livePublicoAtualizarUI();
+        return true;
+      }
+      if(estadoNativo==='unavailable'){
+        p.aviso='Este aparelho não tem microfone para '+
+          'gravar áudio na live.';
+        livePublicoAtualizarUI();
+        return false;
+      }
+    }
+  }catch(e){}
+  if(typeof navigator==='undefined'||
+     !navigator.mediaDevices||
+     !navigator.mediaDevices.getUserMedia||
+     typeof MediaRecorder==='undefined'){
+    p.aviso='Este aparelho não permite gravar áudio na live.';
+    livePublicoAtualizarUI();
+    return false;
+  }
+  navigator.mediaDevices.getUserMedia({audio:{
+      echoCancellation:false,noiseSuppression:false,
+      autoGainControl:false,channelCount:1,
+      sampleRate:{ideal:32000}}})
+  .then(function(stream){
+    if(p.gravando||livePublicoMotivoNaoGravar()){
+      try{stream.getTracks().forEach(function(t){t.stop();});}
+      catch(e){}
+      livePublicoAtualizarUI();
+      return;
+    }
+    var options={},candidatos=['audio/mp4','audio/aac',
+      'audio/webm;codecs=opus','audio/webm',
+      'audio/ogg;codecs=opus'];
+    try{
+      for(var i=0;i<candidatos.length;i++){
+        if(MediaRecorder.isTypeSupported&&
+           MediaRecorder.isTypeSupported(candidatos[i])){
+          options={mimeType:candidatos[i],
+            audioBitsPerSecond:32000};break;
+        }
+      }
+    }catch(e){}
+    var rec;
+    try{rec=new MediaRecorder(stream,options);}
+    catch(e){
+      try{rec=new MediaRecorder(stream);}
+      catch(e2){
+        try{stream.getTracks().forEach(function(t){t.stop();});}
+        catch(e3){}
+        p.aviso='Este aparelho não permite gravar áudio na live.';
+        livePublicoAtualizarUI();
+        return;
+      }
+    }
+    p.stream=stream;p.chunks=[];p.recorder=rec;
+    p.gravando=true;p.gravandoDesde=Date.now();p.nativo=false;
+    rec.ondataavailable=function(ev){
+      if(ev.data&&ev.data.size)p.chunks.push(ev.data);};
+    rec.onerror=function(){
+      livePublicoLimparGravacao();
+      p.aviso='Não deu para gravar áudio neste aparelho.';
+      livePublicoAtualizarUI();
+    };
+    rec.onstop=function(){
+      var enviar=rec.__enviar!==false;
+      var durMs=Date.now()-p.gravandoDesde;
+      var tipo=String(rec.mimeType||options.mimeType||
+        'audio/webm').split(';')[0];
+      var blob=null;
+      try{blob=new Blob(p.chunks,{type:tipo});}catch(e){}
+      livePublicoLimparGravacao();
+      if(!enviar){
+        p.aviso='Áudio apagado.';
+        livePublicoAtualizarUI();
+        return;
+      }
+      if(!blob||!blob.size||durMs<LIVE_PUBLICO_MIN_MS){
+        p.aviso='Áudio muito curto. Grave um pouquinho mais.';
+        livePublicoAtualizarUI();
+        return;
+      }
+      var reader=new FileReader();
+      reader.onload=function(){
+        var valor=String(reader.result||'');
+        if(valor.indexOf('data:;base64,')===0)
+          valor='data:'+tipo+';base64,'+valor.slice(13);
+        livePublicoEnviarAudio(valor,durMs);
+      };
+      reader.onerror=function(){
+        p.aviso='Não deu para preparar esse áudio.';
+        livePublicoAtualizarUI();
+      };
+      reader.readAsDataURL(blob);
+    };
+    try{rec.start(250);}catch(e){rec.start();}
+    livePublicoArmarLimiteGravacao();
+    livePublicoAtualizarUI();
+  }).catch(function(err){
+    var nome=String((err&&err.name)||'');
+    p.aviso=(nome==='NotFoundError'||
+      nome==='OverconstrainedError')
+      ?'Este aparelho não tem microfone para gravar áudio.'
+      :'Sem permissão do microfone. Permita o microfone '+
+        'para gravar seu áudio.';
+    livePublicoAtualizarUI();
+  });
+  return true;
+}
+function livePublicoArmarLimiteGravacao(){
+  var p=livePublico();
+  if(p.gravandoTimer)clearTimeout(p.gravandoTimer);
+  p.gravandoTimer=setTimeout(function(){
+    /* 30 segundos: para e envia sozinho */
+    livePublicoPararGravacao(true);
+  },LIVE_PUBLICO_MAX_MS);
+  if(p.gravandoTimer&&p.gravandoTimer.unref)
+    p.gravandoTimer.unref();
+  if(p.gravandoUiTimer)clearInterval(p.gravandoUiTimer);
+  p.gravandoUiTimer=setInterval(function(){
+    livePublicoAtualizarUI();
+  },250);
+  if(p.gravandoUiTimer&&p.gravandoUiTimer.unref)
+    p.gravandoUiTimer.unref();
+  return true;
+}
+function livePublicoLimparGravacao(){
+  var p=livePublico();
+  if(p.gravandoTimer){clearTimeout(p.gravandoTimer);
+    p.gravandoTimer=null;}
+  if(p.gravandoUiTimer){clearInterval(p.gravandoUiTimer);
+    p.gravandoUiTimer=null;}
+  if(p.stream){
+    try{p.stream.getTracks().forEach(function(t){t.stop();});}
+    catch(e){}
+    p.stream=null;
+  }
+  p.recorder=null;p.chunks=[];p.gravando=false;p.nativo=false;
+  return true;
+}
+function livePublicoPararGravacao(enviar){
+  var p=livePublico();
+  if(p.nativo){
+    try{
+      if(typeof livePublicoNativo==='function')
+        livePublicoNativo(enviar?'parar-enviar':'cancelar');
+    }catch(e){}
+    if(!enviar){
+      livePublicoLimparGravacao();
+      p.aviso='Áudio apagado.';
+      livePublicoAtualizarUI();
+    }
+    /* enviar: o resultado chega em livePublicoAudioGravado */
+    return true;
+  }
+  var rec=p.recorder;
+  if(rec&&rec.state&&rec.state!=='inactive'){
+    rec.__enviar=!!enviar;
+    try{rec.stop();}catch(e){livePublicoLimparGravacao();}
+    return true;
+  }
+  if(p.gravando)livePublicoLimparGravacao();
+  livePublicoAtualizarUI();
+  return true;
+}
+function livePublicoCancelarGravacao(silencioso){
+  var p=livePublico();
+  if(!p.gravando&&!p.nativo)return false;
+  if(p.nativo){
+    try{
+      if(typeof livePublicoNativo==='function')
+        livePublicoNativo('cancelar');
+    }catch(e){}
+    livePublicoLimparGravacao();
+  }else livePublicoPararGravacao(false);
+  if(!silencioso)p.aviso='Áudio apagado.';
+  livePublicoAtualizarUI();
+  return true;
+}
+/* callbacks do gravador nativo do aplicativo */
+function livePublicoAudioComecou(){
+  var p=livePublico();
+  p.nativo=true;p.gravando=true;p.gravandoDesde=Date.now();
+  p.aviso='';
+  livePublicoArmarLimiteGravacao();
+  livePublicoAtualizarUI();
+  return true;
+}
+function livePublicoAudioGravado(dataUrl,durSec){
+  var p=livePublico();
+  var durMs=Math.round((Number(durSec)||0)*1000)||
+    (Date.now()-p.gravandoDesde);
+  livePublicoLimparGravacao();
+  return livePublicoEnviarAudio(String(dataUrl||''),durMs);
+}
+function livePublicoAudioErro(mensagem){
+  var p=livePublico();
+  livePublicoLimparGravacao();
+  p.aviso=String(mensagem||
+    'Não deu para gravar áudio neste aparelho.');
+  livePublicoAtualizarUI();
+  return false;
+}
+function livePublicoEnviarAudio(dataUrl,durMs){
+  var p=livePublico();
+  var motivo=livePublicoMotivoNaoGravar();
+  /* respiro/fila conferidos de novo na hora de enviar; o
+     motivo de live/cadastro/pausa também vale aqui */
+  if(motivo&&motivo.indexOf('Respiro')!==0){
+    p.aviso=motivo;livePublicoAtualizarUI();return false;
+  }
+  var m=String(dataUrl||'').match(
+    /^data:(audio\/[a-z0-9.+-]+)(?:;[^,]*)?;base64,(.+)$/i);
+  if(!m){
+    p.aviso='Não deu para preparar esse áudio.';
+    livePublicoAtualizarUI();return false;
+  }
+  var mime=m[1].toLowerCase(),dados=m[2];
+  if(mime==='audio/x-m4a')mime='audio/mp4';
+  if(LIVE_PUBLICO_MIMES.indexOf(mime)<0){
+    p.aviso='Esse formato de áudio não toca na live.';
+    livePublicoAtualizarUI();return false;
+  }
+  durMs=Math.round(Number(durMs)||0);
+  if(durMs<LIVE_PUBLICO_MIN_MS){
+    p.aviso='Áudio muito curto. Grave um pouquinho mais.';
+    livePublicoAtualizarUI();return false;
+  }
+  if(durMs>LIVE_PUBLICO_MAX_MS)durMs=LIVE_PUBLICO_MAX_MS;
+  if(dados.length>LIVE_PUBLICO_MAX_DATA){
+    p.aviso='Esse áudio ficou grande demais. Grave um mais curto.';
+    livePublicoAtualizarUI();return false;
+  }
+  var idt=livePublicoIdentidadeAgora();
+  var st=livePublicoConferirSessao();
+  var agora=Date.now();
+  var id='pub-'+idt.aparelho+'-'+agora+'-'+
+    Math.random().toString(36).slice(2,9);
+  var total=Math.ceil(dados.length/LIVE_PUBLICO_PARTE_CHARS);
+  var partes=[];
+  for(var i=0;i<total;i++){
+    partes.push({v:1,kind:'roleta-publico-audio',id:id,
+      sessao:st.sessao,teste:!!st.teste,ts:agora,
+      aparelho:idt.aparelho,nome:idt.nome,mime:mime,
+      part:i,total:total,durMs:durMs,
+      data:dados.slice(i*LIVE_PUBLICO_PARTE_CHARS,
+        (i+1)*LIVE_PUBLICO_PARTE_CHARS)});
+  }
+  p.enviando=true;p.ultimoEnvioEm=agora;p.meuUltimoId=id;
+  p.aviso='🎤 Enviando seu áudio para a fila da live…';
+  livePublicoAtualizarUI();
+  var cadeia=Promise.resolve(true),algum=false;
+  partes.forEach(function(parte){
+    cadeia=cadeia.then(function(){
+      var r;
+      try{
+        r=(typeof livePublicoPublicar==='function')
+          ?livePublicoPublicar(parte):false;
+      }catch(e){r=false;}
+      return Promise.resolve(r).then(function(ok){
+        if(ok)algum=true;
+        return ok;
+      });
+    });
+  });
+  return cadeia.then(function(){
+    p.enviando=false;
+    if(!algum){
+      p.aviso='Sem internet agora: seu áudio não foi. '+
+        'Tente de novo quando a conexão voltar.';
+      p.ultimoEnvioEm=0;
+    }else{
+      p.aviso='🎤 Áudio enviado! Ele toca na sua vez, '+
+        'sem atropelar a voz do Rei.';
+      /* entra na minha fila também pelo caminho normal
+         (eco MQTT/HTTPS é duplicado e descartado) */
+      partes.forEach(function(parte){
+        livePublicoHandleParte(parte);});
+    }
+    livePublicoAtualizarUI();
+    return algum;
+  });
+}
+/* --- tela do áudio do público --- */
+function livePublicoTextoStatus(){
+  var p=livePublico();
+  if(p.gravando){
+    var seg=Math.min(30,Math.floor(
+      (Date.now()-p.gravandoDesde)/1000));
+    return '🔴 Gravando… 0:'+('0'+seg).slice(-2)+
+      ' de 0:30 — toque em Enviar áudio quando terminar.';
+  }
+  if(p.enviando)return '🎤 Enviando seu áudio…';
+  if(p.atual){
+    var meu=livePublicoIdentidadeAgora();
+    if(p.atual.aparelho===meu.aparelho)
+      return '🎤 Seu áudio está tocando agora na live!';
+    var pos=livePublicoPosicaoMeu();
+    return '🎤 Áudio de '+p.atual.nome+' tocando agora.'+
+      (pos>0?' Seu áudio está na fila, posição '+pos+'.':'');
+  }
+  var pos2=livePublicoPosicaoMeu();
+  if(pos2>0)
+    return '🎤 Seu áudio está na fila, posição '+pos2+
+      '. Ele toca na pausa da voz do Rei, sem atropelar.';
+  if(p.aviso)return p.aviso;
+  var motivo=livePublicoMotivoNaoGravar();
+  if(motivo)return motivo;
+  return '🎤 Mande um áudio de até 30 segundos para a live: '+
+    'toca grava, toca envia. Ele entra na fila e toca um '+
+    'de cada vez, sem atropelar a voz do Rei.';
+}
+function livePublicoAtualizarUI(){
+  if(typeof document==='undefined')return false;
+  var ids=LIVE_RTC_IDS,p=livePublico();
+  var box=ids.publicoBox?$(ids.publicoBox):null;
+  if(box&&box.classList)
+    box.classList.toggle('hidden',
+      !livePublicoHabilitadoAgora());
+  var tocando=ids.publicoTocando?$(ids.publicoTocando):null;
+  if(tocando){
+    tocando.textContent=p.atual
+      ?'🎤 Áudio de '+p.atual.nome:'';
+    if(tocando.classList)
+      tocando.classList.toggle('hidden',!p.atual);
+  }
+  var status=ids.publicoStatus?$(ids.publicoStatus):null;
+  if(status)status.textContent=livePublicoTextoStatus();
+  var botao=ids.publicoBotao?$(ids.publicoBotao):null;
+  if(botao){
+    var idt=livePublicoIdentidadeAgora();
+    var st=livePublicoConferirSessao();
+    botao.textContent=p.gravando?'⏹ Enviar áudio'
+      :p.enviando?'🎤 Enviando…'
+      :(!st.aoVivo?'🎤 Mandar áudio para a live'
+      :(!idt.cadastrado
+        ?'💬 Cadastrar no chat para mandar áudio'
+        :'🎤 Mandar áudio para a live'));
+    if(botao.classList)
+      botao.classList.toggle('gravando',!!p.gravando);
+    if(botao.setAttribute)
+      botao.setAttribute('aria-label',p.gravando
+        ?'Enviar o áudio gravado para a fila da live'
+        :'Gravar um áudio de até 30 segundos para a live');
+  }
+  var cancelar=ids.publicoCancelar?$(ids.publicoCancelar):null;
+  if(cancelar&&cancelar.classList)
+    cancelar.classList.toggle('hidden',!p.gravando);
+  return true;
+}
+function livePublicoState(){
+  var p=livePublico();
+  return{habilitado:livePublicoHabilitadoAgora(),
+    sessao:p.sessao,teste:p.teste,pausado:p.pausado,
+    tocando:p.tocando,
+    atual:p.atual?{id:p.atual.id,nome:p.atual.nome,
+      aparelho:p.atual.aparelho,durMs:p.atual.durMs}:null,
+    fila:p.fila.map(function(x,i){
+      return{id:x.id,nome:x.nome,aparelho:x.aparelho,
+        durMs:x.durMs,posicao:i+1,ts:x.ts};}),
+    minhaPosicao:livePublicoPosicaoMeu(),
+    silenciados:Object.keys(p.silenciados),
+    recebidos:p.recebidos,tocados:p.tocados,
+    descartados:p.descartados,
+    motivoDescarte:p.motivoDescarte,
+    gravando:p.gravando,enviando:p.enviando,
+    bloqueado:p.bloqueado,aviso:p.aviso,
+    status:livePublicoTextoStatus(),
+    reiFalando:livePublicoReiFalando()};
 }
 /* --- ligações da página --- */
 function conviteEntrar(modo){
