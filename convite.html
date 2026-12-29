@@ -33,12 +33,16 @@ label{display:block;font-weight:900;margin:4px 0 8px;color:#fff3c4;text-align:le
 input{width:100%;min-height:56px;padding:12px 14px;border-radius:14px;
   border:2px solid rgba(245,197,66,.7);background:rgba(255,255,255,.08);
   color:#fff;font-size:18px;font-weight:700}
-#btn-convite-aceitar{display:block;width:100%;margin-top:16px;padding:20px;
+#btn-convite-aceitar,#btn-convite-aceitar-voz{display:block;width:100%;margin-top:16px;padding:20px;
   border-radius:18px;border:3px solid #fff3c4;color:#2a1503;
   background:linear-gradient(180deg,#fde68a,#f5c542 48%,#d97706);
   font-size:clamp(22px,6vw,30px);font-weight:900;
   box-shadow:0 14px 38px rgba(245,197,66,.4)}
-#btn-convite-aceitar:disabled{opacity:.45;cursor:not-allowed}
+#btn-convite-aceitar:disabled,#btn-convite-aceitar-voz:disabled{opacity:.45;cursor:not-allowed}
+#btn-convite-recusar{display:block;width:100%;margin-top:12px;padding:16px;border-radius:16px;border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.08);color:#fff;font-size:18px;font-weight:900;cursor:pointer}
+#btn-alternar-camera{min-height:60px;padding:15px 30px;border-radius:16px;border:3px solid #fff3c4;background:linear-gradient(180deg,#fde68a,#f5c542 55%,#d97706);color:#2a1503;font-size:19px;font-weight:900;cursor:pointer}
+#btn-alternar-camera.hidden{display:none!important}
+.video-arte.hidden{display:none!important}
 .privacidade{font-size:14.5px;line-height:1.6;color:#e5e7eb;margin-top:14px}
 #audio-status{font-weight:900;color:#fde68a;font-size:17px;line-height:1.5}
 #audio-diag{font-weight:800;color:#fde68a;font-size:15.5px;line-height:1.55}
@@ -88,9 +92,9 @@ input{width:100%;min-height:56px;padding:12px 14px;border-radius:14px;
 <main>
   <div class="crown" aria-hidden="true">👑</div>
   <h1>Você foi convidado pelo Rei para entrar ao vivo na Roleta da Sorte!</h1>
-  <p class="sub">🎡 Sem baixar aplicativo: toque no botão, libere câmera e
-    microfone e você aparece na live, com imagem e voz, para o Rei e para
-    quem está assistindo.</p>
+  <p class="sub">🎡 Sem baixar aplicativo: escolha como quer entrar —
+    mostrando o rosto ou só com a voz — e você entra ao vivo na live,
+    para o Rei e para quem está assistindo.</p>
 
   <section class="cartao" aria-label="Convite para participar da live">
     <div id="live-convite" class="hidden">
@@ -98,12 +102,15 @@ input{width:100%;min-height:56px;padding:12px 14px;border-radius:14px;
       <label for="convite-nome">Seu nome na live (opcional)</label>
       <input id="convite-nome" type="text" maxlength="40" autocomplete="name"
         placeholder="Coloque só o seu nome">
-      <button type="button" id="btn-convite-aceitar" disabled>📹 Entrar na live</button>
-      <p class="privacidade">Sua imagem e sua voz vão para a live somente
-        depois que você tocar em Entrar e liberar câmera e microfone.
-        Você pode sair a qualquer hora: a câmera desliga na hora.
-        Este link só serve para participar desta live — não dá acesso
-        a mais nada.</p>
+      <button type="button" id="btn-convite-aceitar" disabled>📹 Entrar mostrando o rosto</button>
+      <button type="button" id="btn-convite-aceitar-voz" disabled>🎤 Entrar só com a voz</button>
+      <button type="button" id="btn-convite-recusar">Recusar</button>
+      <p class="privacidade">Mostrando o rosto, sua imagem e sua voz vão
+        para a live. Só com a voz, entra apenas a sua voz — a câmera nem
+        é pedida. Nada liga antes do seu toque. Dá para trocar durante a
+        live e sair a qualquer hora, desligando tudo na hora. Recusando,
+        nada liga. Este link só serve para participar desta live — não
+        dá acesso a mais nada.</p>
     </div>
     <p id="audio-status" role="status">Conferindo o seu convite…</p>
     <p id="audio-diag" role="status"></p>
@@ -119,13 +126,16 @@ input{width:100%;min-height:56px;padding:12px 14px;border-radius:14px;
     </figure>
     <figure id="live-video-remoto-wrap" class="video-wrap hidden">
       <video id="live-video-remoto" autoplay playsinline muted aria-label="Imagem ao vivo"></video>
+      <div id="live-video-remoto-arte" class="video-arte hidden" aria-hidden="true">🎤</div>
       <figcaption id="live-video-remoto-nome">🎤 Ao vivo</figcaption>
     </figure>
     <figure id="live-video-local-wrap" class="video-wrap hidden">
       <video id="live-video-local" autoplay playsinline muted aria-label="Sua imagem na live"></video>
-      <figcaption>Você</figcaption>
+      <div id="live-video-local-arte" class="video-arte hidden" aria-hidden="true">🎤</div>
+      <figcaption id="live-video-local-nome">Você</figcaption>
     </figure>
     <p id="live-camera-status" class="hidden" role="status"></p>
+    <button type="button" id="btn-alternar-camera" class="hidden">🎤 Ficar só com a voz</button>
     <button type="button" id="btn-sair-participante" class="hidden">Sair da live</button>
   </div>
   <audio id="live-audio-remoto" autoplay></audio>
@@ -378,6 +388,8 @@ function conviteMostrarErro(texto){
   var btn=$('btn-convite-aceitar'),card=$('live-convite');
   if(card&&card.classList)card.classList.add('hidden');
   if(btn)btn.disabled=true;
+  var btnVozErro=$('btn-convite-aceitar-voz');
+  if(btnVozErro)btnVozErro.disabled=true;
   if(status)status.textContent='👑 Convite não vale mais';
   if(diag){
     diag.textContent=texto;
@@ -414,6 +426,8 @@ function conviteValidar(hash,now){
       var card=$('live-convite'),btn=$('btn-convite-aceitar');
       if(card&&card.classList)card.classList.remove('hidden');
       if(btn)btn.disabled=false;
+      var btnVoz=$('btn-convite-aceitar-voz');
+      if(btnVoz)btnVoz.disabled=false;
       var status=$('audio-status'),diag=$('audio-diag');
       if(status)status.textContent=
         '👑 Convite do Rei conferido — é só tocar para entrar!';
@@ -443,6 +457,11 @@ var LIVE_RTC_IDS={status:'audio-status',diag:'audio-diag',
   sairParticipante:'btn-sair-participante',
   convite:'live-convite',conviteTexto:'live-convite-texto',
   conviteAceitar:'btn-convite-aceitar',
+  conviteAceitarVoz:'btn-convite-aceitar-voz',
+  alternarCamera:'btn-alternar-camera',
+  videoRemotoArte:'live-video-remoto-arte',
+  videoLocalArte:'live-video-local-arte',
+  videoLocalNome:'live-video-local-nome',
   audioRemoto:'live-audio-remoto',
   audiosExtras:'live-audios-extras'};
 function liveRtcMeuId(){return conviteAparelhoId();}
@@ -532,7 +551,8 @@ var liveRtc={fase:'fora',participante:'nenhum',pc:null,
   videoRemoto:false,videoLocal:false,cameraLigada:false,soVoz:false,
   aviso:'',erro:'',entrarEm:0,entrarChave:'',ultimoEntrarEm:0,
   videoRei:false,cameraReiLigada:false,cameraReiJaTeve:false,
-  conviteEm:0,participanteNome:'',hooks:null,vistos:{},timer:null,
+  conviteEm:0,participanteNome:'',participanteRemotoSoVoz:false,
+  modoEscolhido:'',hooks:null,vistos:{},timer:null,
   geracao:0,ofertaTs:0,conviteLink:null,aceiteEnviado:false,
   etapa:'fora',conectado:false,webrtcTocando:false,ultimoErro:'',
   reserva:{fila:[],vistos:{},recebidos:0,tocados:0,descartados:0,
@@ -744,10 +764,13 @@ function liveRtcAtualizarUI(){
   var conviteTexto=$(ids.conviteTexto);
   if(conviteTexto)
     conviteTexto.textContent=liveRtc.participante==='entrando'
-      ?'Liberando câmera e microfone…'
-      :'👑 O Rei te puxou para a live! Liberar câmera e microfone?';
+      ?(liveRtc.modoEscolhido==='voz'
+        ?'Liberando só o microfone…'
+        :'Liberando câmera e microfone…')
+      :'👑 O Rei te puxou para a live! Como você quer entrar?';
   var videos=$(ids.videos);
-  var mostrarVideos=liveRtc.videoRemoto||liveRtc.videoRei||
+  var mostrarVideos=liveRtc.videoRemoto||
+    liveRtc.participanteRemotoSoVoz||liveRtc.videoRei||
     liveRtc.cameraReiJaTeve||
     liveRtc.participante==='na-live';
   if(videos&&videos.classList)
@@ -766,17 +789,49 @@ function liveRtcAtualizarUI(){
   if(reiNome)
     reiNome.textContent=liveRtc.videoRei
       ?'👑 Rei do APK ao vivo':'👑 Rei do APK · só voz agora';
+  /* 11.3: participante só com voz ganha quadro com avatar e
+     nome (sem vídeo): vale pelo aviso do Rei na oferta, pela
+     imagem que caiu ou pela segunda voz chegando sem vídeo */
+  var audiosRemotos=Object.keys(liveRtc.remotos).filter(
+    function(id){return liveRtc.remotos[id].kind==='audio';}).length;
+  var remotoSoVoz=!liveRtc.videoRemoto&&
+    (liveRtc.participanteRemotoSoVoz||audiosRemotos>=2);
   var remotoWrap=$(ids.videoRemotoWrap);
   if(remotoWrap&&remotoWrap.classList)
-    remotoWrap.classList.toggle('hidden',!liveRtc.videoRemoto);
+    remotoWrap.classList.toggle('hidden',
+      !(liveRtc.videoRemoto||remotoSoVoz));
+  var remotoVideo=$(ids.videoRemoto);
+  if(remotoVideo&&remotoVideo.classList)
+    remotoVideo.classList.toggle('hidden',!liveRtc.videoRemoto);
+  var remotoArte=$(ids.videoRemotoArte);
+  if(remotoArte){
+    if(remotoArte.classList)
+      remotoArte.classList.toggle('hidden',!remotoSoVoz);
+    remotoArte.textContent='🎤 '+
+      String(liveRtc.participanteNome||'Participante')
+        .trim().charAt(0).toUpperCase();
+  }
   var localWrap=$(ids.videoLocalWrap);
   if(localWrap&&localWrap.classList)
     localWrap.classList.toggle('hidden',
       liveRtc.participante!=='na-live');
+  var localVideo=$(ids.videoLocal);
+  if(localVideo&&localVideo.classList)
+    localVideo.classList.toggle('hidden',
+      !(liveRtc.participante==='na-live'&&liveRtc.cameraLigada));
+  var localArte=$(ids.videoLocalArte);
+  if(localArte&&localArte.classList)
+    localArte.classList.toggle('hidden',
+      !(liveRtc.participante==='na-live'&&!liveRtc.cameraLigada));
+  var localNome=$(ids.videoLocalNome);
+  if(localNome)
+    localNome.textContent=liveRtc.cameraLigada
+      ?'Você · mostrando o rosto':'Você · só voz';
   var remotoNome=$(ids.videoRemotoNome);
   if(remotoNome)
-    remotoNome.textContent='🎤 '+(liveRtc.participanteNome||
-      'Participante')+' ao vivo';
+    remotoNome.textContent=(liveRtc.videoRemoto?'📹 ':'🎤 ')+
+      (liveRtc.participanteNome||'Participante')+
+      (liveRtc.videoRemoto?' ao vivo':' · só voz ao vivo');
   var camera=$(ids.cameraStatus);
   if(camera){
     camera.textContent=liveRtc.cameraLigada
@@ -789,6 +844,14 @@ function liveRtcAtualizarUI(){
   if(sair&&sair.classList)
     sair.classList.toggle('hidden',
       liveRtc.participante!=='na-live');
+  var alternarCam=$(ids.alternarCamera);
+  if(alternarCam){
+    alternarCam.textContent=liveRtc.cameraLigada
+      ?'🎤 Ficar só com a voz':'📹 Mostrar meu rosto';
+    if(alternarCam.classList)
+      alternarCam.classList.toggle('hidden',
+        liveRtc.participante!=='na-live');
+  }
   try{liveRtcSomVolume();}catch(e){}
   return true;
 }
@@ -1098,6 +1161,7 @@ function liveRtcTrilhaRemota(ev){
     liveRtc.cameraReiJaTeve=true;
   }else if(track.kind==='video'){
     liveRtc.videoRemoto=true;
+    liveRtc.participanteRemotoSoVoz=false;
     if(liveRtc.aviso&&liveRtc.aviso.indexOf('imagem')>=0)
       liveRtc.aviso='';
   }
@@ -1149,6 +1213,7 @@ function liveRtcTrilhaRemotaAcabou(track){
     var aindaVideo=Object.keys(liveRtc.remotos).some(function(id){
       return liveRtc.remotos[id].papel==='participante';});
     liveRtc.videoRemoto=aindaVideo;
+    if(!aindaVideo)liveRtc.participanteRemotoSoVoz=true;
     if(!aindaVideo&&liveRtc.fase==='ouvindo')
       liveRtc.aviso='A imagem do participante caiu; '+
         'a voz continua na live.';
@@ -1165,6 +1230,7 @@ function liveRtcFecharPc(){
     if(reg.elemento){try{reg.elemento.srcObject=null;}catch(e){}}
   });
   liveRtc.remotos={};liveRtc.videoRemoto=false;
+  liveRtc.participanteRemotoSoVoz=false;
   liveRtc.videoRei=false;liveRtc.cameraReiLigada=false;
   if(pc){
     try{pc.onicecandidate=null;pc.ontrack=null;
@@ -1191,6 +1257,7 @@ function liveRtcSairParticipante(avisar){
   var estava=liveRtc.participante;
   liveRtc.geracao++;
   liveRtc.participante='nenhum';liveRtc.soVoz=false;
+  liveRtc.modoEscolhido='';
   liveRtc.aceiteEnviado=false;
   if(liveRtc.pc&&liveRtc.pc.getSenders){
     try{
@@ -1207,7 +1274,9 @@ function liveRtcSairParticipante(avisar){
 }
 function liveRtcEnviarAceite(){
   var dados={nome:liveRtcNomeAtual(),
-    video:!!liveRtc.videoLocal,audio:true};
+    video:!!liveRtc.videoLocal,audio:true,
+    modo:liveRtc.videoLocal?'rosto':'voz',
+    soVoz:!liveRtc.videoLocal};
   if(liveRtc.conviteLink){
     dados.convite=liveRtc.conviteLink;
     liveRtc.aceiteEnviado=true;
@@ -1225,16 +1294,19 @@ function liveRtcGetUserMedia(constraints){
     return Promise.reject(new Error('sem-camera-microfone'));
   return md.getUserMedia(constraints);
 }
-/* Aceite do convite: SÓ aqui a câmera/microfone são pedidos.
-   Vídeo falhou -> entra só com voz; nada liberou -> recusa
+/* Aceite do convite (11.3): a pessoa escolhe como entra —
+   'rosto' pede câmera+microfone; 'voz' pede SÓ o microfone
+   (nem pede permissão de câmera). SÓ aqui algo é pedido.
+   Rosto falhou -> entra só com voz; nada liberou -> recusa
    automática e nada fica ligado. */
-function liveRtcAceitarConvite(){
+function liveRtcAceitarConvite(modo){
   if(liveRtc.participante!=='convidado'&&!liveRtc.conviteLink)
     return Promise.resolve(false);
   if(liveRtc.participante==='na-live'||
      liveRtc.participante==='entrando')
     return Promise.resolve(false);
   liveRtc.participante='entrando';liveRtc.aviso='';
+  liveRtc.modoEscolhido=(modo==='voz')?'voz':'rosto';
   var geracao=++liveRtc.geracao;
   liveRtcAtualizarUI();
   var videoAudio={video:{width:{ideal:640},height:{ideal:480},
@@ -1283,6 +1355,22 @@ function liveRtcAceitarConvite(){
     liveRtcAtualizarUI();
     return true;
   }
+  if(liveRtc.modoEscolhido==='voz'){
+    return liveRtcGetUserMedia({audio:{
+        echoCancellation:true,noiseSuppression:true}})
+      .then(function(stream){return chegou(stream,true);})
+      .catch(function(){
+        if(geracao!==liveRtc.geracao)return false;
+        liveRtc.participante=liveRtc.conviteLink
+          ?'convidado':'nenhum';
+        liveRtc.aviso='Não consegui liberar o microfone. '+
+          'Confira a permissão e peça outro convite ao Rei.';
+        if(!liveRtc.conviteLink)
+          liveRtcEnviar('recusa',{motivo:'sem-permissao'});
+        liveRtcAtualizarUI();
+        return false;
+      });
+  }
   return liveRtcGetUserMedia(videoAudio).then(function(stream){
     return chegou(stream,false);
   }).catch(function(){
@@ -1305,10 +1393,114 @@ function liveRtcAceitarConvite(){
 }
 function liveRtcRecusarConvite(){
   if(liveRtc.participante!=='convidado')return false;
-  liveRtc.participante='nenhum';
+  liveRtc.geracao++;
+  liveRtc.participante='nenhum';liveRtc.modoEscolhido='';
+  liveRtcPararTrilhasLocais();
   liveRtcEnviar('recusa',{nome:liveRtcNomeAtual()});
+  liveRtc.aviso='Você recusou o convite. Nada ligou: '+
+    'câmera e microfone continuam desligados.';
   liveRtcAtualizarUI();
   return true;
+}
+/* 11.3: trocar durante a participação — rosto -> só voz
+   desliga a câmera na hora; só voz -> rosto pede a câmera
+   na hora (só ela). Renegocia com o Rei por nova oferta
+   assinada na volta ('resposta'); queda de vídeo vira só
+   voz sem derrubar a live. */
+function liveRtcRenegociar(modo){
+  var pc=liveRtc.pc;
+  if(!pc||!pc.createOffer)return Promise.resolve(false);
+  return Promise.resolve()
+    .then(function(){return pc.createOffer();})
+    .then(function(oferta){
+      return Promise.resolve(pc.setLocalDescription(oferta))
+        .then(function(){return oferta;});
+    })
+    .then(function(oferta){
+      var local=pc.localDescription||oferta;
+      liveRtcEnviar('oferta',{type:'offer',
+        sdp:local.sdp||oferta.sdp||'',modo:modo,
+        video:modo==='rosto',audio:true,
+        nome:liveRtcNomeAtual()});
+      return true;
+    }).catch(function(){return false;});
+}
+function liveRtcAlternarCamera(){
+  if(liveRtc.participante!=='na-live')
+    return Promise.resolve(false);
+  if(liveRtc.cameraLigada){
+    var stream=liveRtc.streamLocal;
+    var videos=stream&&stream.getTracks
+      ?stream.getTracks().filter(function(t){
+        return t.kind==='video';}):[];
+    videos.forEach(function(t){
+      try{t.stop();}catch(e){}
+      if(stream.removeTrack){
+        try{stream.removeTrack(t);}catch(e){}}
+    });
+    if(liveRtc.pc&&liveRtc.pc.getSenders){
+      try{
+        liveRtc.pc.getSenders().forEach(function(s){
+          if(s&&s.track&&s.track.kind==='video'&&
+             liveRtc.pc.removeTrack){
+            try{liveRtc.pc.removeTrack(s);}catch(e){}}});
+      }catch(e){}
+    }
+    liveRtc.cameraLigada=false;liveRtc.videoLocal=false;
+    liveRtc.soVoz=true;liveRtc.modoEscolhido='voz';
+    liveRtc.aviso='Você ficou só com a voz. Câmera desligada.';
+    liveRtcAtualizarUI();
+    return liveRtcRenegociar('voz').then(function(){return true;});
+  }
+  var geracao=liveRtc.geracao;
+  return liveRtcGetUserMedia({video:{width:{ideal:640},
+      height:{ideal:480},facingMode:'user'}})
+    .then(function(streamCam){
+      var video=streamCam.getTracks?streamCam.getTracks()
+        .filter(function(t){return t.kind==='video';})[0]:null;
+      if(!video||geracao!==liveRtc.geracao||
+         liveRtc.participante!=='na-live'){
+        if(streamCam.getTracks)streamCam.getTracks()
+          .forEach(function(t){try{t.stop();}catch(e){}});
+        return false;
+      }
+      if(!liveRtc.streamLocal)liveRtc.streamLocal=streamCam;
+      else if(liveRtc.streamLocal.addTrack){
+        try{liveRtc.streamLocal.addTrack(video);}catch(e){}
+      }
+      var aoAcabar=function(){
+        liveRtc.cameraLigada=false;liveRtc.videoLocal=false;
+        liveRtc.soVoz=true;
+        liveRtc.aviso='A câmera caiu; você continua na live '+
+          'só com voz.';
+        liveRtcAtualizarUI();
+      };
+      try{video.onended=aoAcabar;}catch(e){}
+      if(video.addEventListener){
+        try{video.addEventListener('ended',aoAcabar);}catch(e){}
+      }
+      liveRtc.cameraLigada=true;liveRtc.videoLocal=true;
+      liveRtc.soVoz=false;liveRtc.modoEscolhido='rosto';
+      var local=$(LIVE_RTC_IDS.videoLocal);
+      if(local){
+        try{local.srcObject=liveRtc.streamLocal;local.muted=true;
+          local.playsInline=true;local.autoplay=true;}catch(e){}
+        liveRtcTocarElemento(local);
+      }
+      if(liveRtc.pc&&liveRtc.pc.addTrack){
+        try{liveRtc.pc.addTrack(video,liveRtc.streamLocal);}
+        catch(e){}
+      }
+      liveRtc.aviso='Você está mostrando o rosto na live.';
+      liveRtcAtualizarUI();
+      return liveRtcRenegociar('rosto')
+        .then(function(){return true;});
+    }).catch(function(){
+      liveRtc.aviso='Não consegui liberar a câmera. '+
+        'Você continua na live só com voz.';
+      liveRtcAtualizarUI();
+      return false;
+    });
 }
 /* Sair da tela da live encerra tudo: participante desliga
    câmera/microfone, conexão fecha e o Rei recebe 'saiu'. */
@@ -1389,6 +1581,12 @@ function liveRtcReceberOferta(sinal){
   var nome=dados.participanteNome||dados.nomeParticipante||
     dados.participante||'';
   if(nome)liveRtc.participanteNome=String(nome).slice(0,60);
+  if(dados.participanteSoVoz!==undefined)
+    liveRtc.participanteRemotoSoVoz=
+      !!rlBool(dados.participanteSoVoz);
+  else if(dados.participanteModo)
+    liveRtc.participanteRemotoSoVoz=
+      dados.participanteModo==='voz';
   var camRei=dados.cameraRei!==undefined?dados.cameraRei
     :(dados.reiCamera!==undefined?dados.reiCamera:dados.videoRei);
   if(camRei!==undefined&&camRei!==null){
@@ -1449,8 +1647,8 @@ function liveRtcHandleSinal(data,now,origem){
   if(sinal.para!==liveRtcMeuId()&&
      !(sinal.tipo==='camera-rei'&&sinal.para==='todos'))
     return Promise.resolve(false);
-  if(['oferta','ice','convite','tirar','recusa','camera-rei']
-      .indexOf(sinal.tipo)<0)
+  if(['oferta','resposta','ice','convite','tirar','recusa',
+      'camera-rei'].indexOf(sinal.tipo)<0)
     return Promise.resolve(false);
   if(!liveRtcTelaAberta())return Promise.resolve(false);
   var agora=now||Date.now();
@@ -1496,6 +1694,15 @@ function liveRtcHandleSinal(data,now,origem){
         return true;
       }
       if(sinal.tipo==='oferta')return liveRtcReceberOferta(sinal);
+      if(sinal.tipo==='resposta'){
+        var sdpResp=liveRtcSdpDaOferta(sinal.dados);
+        if(!sdpResp||!liveRtc.pc||
+           !liveRtc.pc.setRemoteDescription)return false;
+        return Promise.resolve(liveRtc.pc.setRemoteDescription(
+          {type:'answer',sdp:sdpResp}))
+          .then(function(){liveRtcAtualizarUI();return true;})
+          .catch(function(){return false;});
+      }
       if(sinal.tipo==='ice'){
         var candidato=liveRtcIceDosDados(sinal.dados);
         if(!candidato)return false;
@@ -1539,6 +1746,8 @@ function liveRtcState(){
     cameraReiLigada:liveRtc.cameraReiLigada,
     videoLocal:liveRtc.videoLocal,
     cameraLigada:liveRtc.cameraLigada,soVoz:liveRtc.soVoz,
+    modoEscolhido:liveRtc.modoEscolhido,
+    participanteRemotoSoVoz:liveRtc.participanteRemotoSoVoz,
     participanteNome:liveRtc.participanteNome,
     etapa:liveRtc.etapa,caminho:liveRtcCaminho(),
     conectado:liveRtc.conectado,
@@ -2398,15 +2607,23 @@ function liveRtcReservaParar(limparContadores){
   return true;
 }
 /* --- ligações da página --- */
-$('btn-convite-aceitar').addEventListener('click',function(){
+function conviteEntrar(modo){
   if(!conviteValido)return; /* sem convite válido, nada liga */
   if(conviteValido.exp<=Date.now()){
     conviteMostrarErro('Esse convite já venceu. Peça outro '+
       'convite ao Rei para entrar na live!');
     return;
   }
-  liveRtcAceitarConvite();
-});
+  liveRtcAceitarConvite(modo);
+}
+$('btn-convite-aceitar').addEventListener('click',function(){
+  conviteEntrar('rosto');});
+$('btn-convite-aceitar-voz').addEventListener('click',function(){
+  conviteEntrar('voz');});
+$('btn-convite-recusar').addEventListener('click',function(){
+  liveRtcRecusarConvite();});
+$('btn-alternar-camera').addEventListener('click',function(){
+  liveRtcAlternarCamera();});
 $('btn-ouvir').addEventListener('click',function(){liveRtcOuvir();});
 $('btn-tentar-live').addEventListener('click',function(){
   liveRtcTentarDeNovo();});
@@ -2435,7 +2652,9 @@ setInterval(function(){
 window.__convitePagina={
   validar:conviteValidar,canonicoConvite:conviteCanonico,
   conviteDoFragmento:conviteDoFragmento,
-  entrar:function(){return liveRtcAceitarConvite();},
+  entrar:function(modo){return liveRtcAceitarConvite(modo);},
+  alternarCamera:function(){return liveRtcAlternarCamera();},
+  recusar:function(){return liveRtcRecusarConvite();},
   sair:function(){return liveRtcSairParticipante(true);},
   handleSinal:liveRtcHandleSinal,canonicoSinal:liveRtcCanonico,
   handleAudio:liveRtcHandleAudio,audioCanonico:liveRtcAudioCanonico,
