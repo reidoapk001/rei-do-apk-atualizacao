@@ -136,7 +136,7 @@ input{width:100%;min-height:54px;padding:12px 14px;border-radius:14px;
     <!-- 9.3: só aparece se o navegador barrar o som; um toque libera -->
     <button type="button" id="btn-ouvir" class="hidden">🔊 Toque para ouvir a voz do Rei</button>
     <p id="audio-status">🔊 A voz do Rei toca aqui durante a live</p>
-    <p id="audio-diag" role="status">🎤 Voz do Rei chegando: 0 pedaço(s) recebido(s) · 0 tocado(s) · 0 falhou(aram) ao tocar · 0 descartado(s)</p>
+    <p id="audio-diag" role="status">🎤 Voz do Rei chegando</p>
     <p class="teste-dica">🧪 Teste de voz: no Aviso do Rei, deixe no modo teste e ative o microfone — a voz toca aqui para ouvir de volta, sem misturar com a live de verdade.</p>
     <button type="button" id="btn-som-roleta" aria-pressed="true" aria-label="Som da roleta ligado. Toque para desligar">🔊 Som da roleta</button>
   </section>
@@ -927,10 +927,10 @@ function animarGiro(){
 function handleEstado(data,now){
   var novo=normalizarEstado(data,now);
   if(!novo)return Promise.resolve(false);
-  if(estado&&novo.ts<estado.ts)return Promise.resolve(false);
+  if(estado&&novo.ts<=estado.ts)return Promise.resolve(false);
   return verificarAssinatura(novo.sig,canonicoEstado(novo)).then(function(ok){
     if(!ok)return false;
-    if(estado&&novo.ts<estado.ts)return false;
+    if(estado&&novo.ts<=estado.ts)return false;
     if(estado&&estado.sessao!==novo.sessao){giroConcluido={};celebracao=null;}
     var micEstavaAtivo=micAtivoAgora(estado);
     estado=novo;
@@ -941,7 +941,7 @@ function handleEstado(data,now){
     if(!micAtivoAgora(estado))micAtivoDesde=0;
     /* 9.3: mic desligado/live encerrada para a voz; mic ligando
        começa do ponto atual, sem fila velha. */
-    if(!estado.aoVivo||micDesligado(estado))pararAudio();
+    if(!estado.aoVivo&&Date.now()-(audioUltimoEm||0)>6000)pararAudio(); /* 10.4: estado velho nao apaga voz nova */
     else if(micAtivoAgora(estado)&&!micEstavaAtivo){
       entradaEm=Date.now();
       audioDescartarAntesDe(entradaEm-10000,
@@ -1015,14 +1015,14 @@ function audioEsperandoReserva(){
     (audioFila.length||audioPreCarregado));
 }
 function audioDiagTexto(){
-  var texto='🎤 Voz do Rei chegando: '+audioRecebidos+
-    ' pedaço(s) recebido(s) · '+audioTocados+' tocado(s)'+
-    ' · '+audioFalhas+' falhou(aram) ao tocar'+
-    ' · '+audioDescartados+' descartado(s)';
-  texto+=' · reserva '+audioReservaTotal()+' pedaço(s)'+
-    (audioEsperandoReserva()
-      ?' (preparando para tocar sem pausas)':'');
-  if(audioUltimoDescarte)texto+=' · último motivo: '+audioUltimoDescarte;
+  var texto='🎤 Voz do Rei chegando · recebidos '+audioRecebidos+
+    ' · tocados '+audioTocados;
+  if(audioFalhas)texto+=' · '+audioFalhas+' falhou(aram) ao tocar';
+  if(audioDescartados)texto+=' · '+audioDescartados+' descartado(s)';
+  if(audioEsperandoReserva())
+    texto+=' · preparando para tocar sem pausas';
+  if(audioUltimoDescarte&&(audioDescartados||audioFalhas))
+    texto+=' · último motivo: '+audioUltimoDescarte;
   if(erroHttpsEm&&Date.now()-erroHttpsEm<60000)
     texto+=' · reserva HTTPS sem resposta agora';
   if(!mqttConectado)texto+=' · sem conexão ao vivo agora';
@@ -1059,8 +1059,7 @@ function atualizarAudioStatus(agora){
   agora=(typeof agora==='number'&&isFinite(agora))?agora:Date.now();
   var el=$('audio-status'),btn=$('btn-ouvir');
   var desligado=micDesligado(estado);
-  if(desligado&&(audioAtual||audioFila.length||
-      audioAgendados.length||audioPreCarregado))pararAudio();
+  /* 10.4: nao corta voz chegando/tocando por estado velho */
   /* 10.2: "falando" só tocando/tocado há ~10s */
   var falando=audioFalandoAgora(agora);
   var esperandoReserva=audioEsperandoReserva();
@@ -1072,7 +1071,7 @@ function atualizarAudioStatus(agora){
         :(micAtivoAgora(estado)
           ?'🎤 Microfone ativado — aguardando a voz chegar'
           :'🔊 Voz do Rei ao vivo aqui')));
-  el.classList.toggle('hidden',desligado);
+  el.classList.toggle('hidden',desligado&&!falando&&!esperandoReserva);
   var diag=$('audio-diag');
   var semVoz=!!(micAtivoAgora(estado)&&!audioBloqueado&&!falando&&
     !esperandoReserva&&!audioAgendados.length&&
@@ -1093,7 +1092,7 @@ function atualizarAudioStatus(agora){
     diag.classList.toggle('hidden',false); /* contador sempre visível */
   }
   btn.textContent='🔊 Toque para ouvir a voz do Rei';
-  btn.classList.toggle('hidden',!(audioBloqueado&&!desligado));
+  btn.classList.toggle('hidden',!(audioBloqueado&&(audioFila.length||audioPreCarregado)));
 }
 /* --- voz do Rei em segmentos completos assinados, em sequência ---
    10.3: reserva de reprodução para a voz tocar contínua, sem as
@@ -1745,12 +1744,9 @@ function handleAudio(data,now,origem){
       audioUltimoSeq=-1;audioUltimoTs=0;
     }
     audioSessao=pedaco.sessao;
-    if(micDesligado(null,pedaco.sessao)){
-      audioVistos[chave]=true;
-      audioRegistrarDescarte(
-        'microfone desligado no estado da live',chave);
-      return false;
-    }
+    /* 10.4: pedaco assinado valido nunca descartado por estado
+       com mic desligado; o pedaco e a prova de que ele fala */
+    audioUltimoEm=Date.now();
     if(origem!=='mqtt'&&pedaco.ts<entradaEm-10000){
       audioVistos[chave]=true;
       audioRegistrarDescarte('pedaço de antes de entrar na live',chave);
