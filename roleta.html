@@ -93,6 +93,13 @@ input{width:100%;min-height:54px;padding:12px 14px;border-radius:14px;
 .chat-linha input{flex:1;min-width:0}
 .chat-linha button{flex:0 0 auto;padding:0 20px;border-radius:14px;border:2px solid #fff3c4;
   background:linear-gradient(180deg,#fde68a,#d97706);color:#2a1503;font-size:20px;font-weight:900}
+/* 10.0: mensagem sofisticada de divulgação da Roleta */
+.mensagem-card{border-color:rgba(245,197,66,.8);
+  background:linear-gradient(160deg,rgba(220,38,38,.30),rgba(0,0,0,.55) 55%,rgba(245,197,66,.16));
+  box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#mensagem-roleta{white-space:pre-line;font-size:17px;font-weight:700;
+  line-height:1.55;color:#fff7d6;text-align:left}
+#btn-copiar-mensagem{margin-top:12px}
 .rodape{text-align:center;color:#f5c542;font-weight:900;letter-spacing:1px;font-size:14px}
 @media(prefers-reduced-motion:reduce){.badge.ao-vivo{animation:none}}
 </style>
@@ -113,6 +120,11 @@ input{width:100%;min-height:54px;padding:12px 14px;border-radius:14px;
   <section class="cartao" aria-label="Prêmio e status da live">
     <div id="premios"><span class="premio">🏆 Prêmio de streaming toda terça na live</span></div>
     <p id="status" role="status" style="margin-top:12px">Carregando a Roleta da Sorte...</p>
+  </section>
+
+  <section class="cartao mensagem-card" aria-label="Mensagem da Roleta da Sorte">
+    <p id="mensagem-roleta"></p>
+    <button type="button" class="btn dourado" id="btn-copiar-mensagem">📋 Copiar mensagem</button>
   </section>
 
   <section class="cartao" aria-label="Roleta ao vivo">
@@ -438,6 +450,14 @@ function normalizarAudio(d,now){
 }
 /* --- estado da página --- */
 var premioForaLive='🏆 Prêmio de streaming toda terça na live';
+/* 10.0: mensagem sofisticada (campo "mensagem" do roleta.json;
+   vazio/sem internet vale este padrão) */
+var MENSAGEM_PADRAO='👑🎡 ROLETA DA SORTE — REI DO APK 🎡👑\nToda terça-feira, a sorte gira ao vivo para você.\nNa roleta, prêmios de streaming para todos os gostos: Netflix, Prime Video, HBO Max, Paramount+, Sky+, RecordPlus, Looke, Viki, Spotify, Crunchyroll, NBA, F1 TV, Brasil Paralelo e Surfshark — com prêmios GRÁTIS e VIP esperando o próximo ganhador.\n📝 Cadastro das 16h às 19h, somente com o nome, dentro do aplicativo. Apenas 50 vagas: encheu, esgotou.\n🔴 Live do sorteio às 19h, com a roleta girando ao vivo, a voz do Rei e o ganhador revelado na hora, diante de todo mundo.\n🍀 Boa sorte — o próximo ganhador pode ser você!';
+var mensagemRoleta=MENSAGEM_PADRAO;
+function renderMensagem(){
+  var el=document.getElementById('mensagem-roleta');
+  if(el)el.textContent=mensagemRoleta;
+}
 var estado=null,inscricoes={},assistindo={},giroConcluido={},celebracao=null;
 var angulo=0,giroAnim=null,erroHttpsEm=0;
 function sessaoAtual(){
@@ -1336,6 +1356,10 @@ function carregarPremio(){
       .then(function(info){
         var premio=String((info&&info.premio)||'').trim().slice(0,140);
         if(premio){premioForaLive=premio;render();}
+        var mensagem=String((info&&(info.mensagem||
+          info.mensagemDivulgacao||info.divulgacao))||'')
+          .trim().slice(0,2000);
+        if(mensagem){mensagemRoleta=mensagem;renderMensagem();}
       }).catch(function(){tenta(i+1);});
   };
   tenta(0);
@@ -1473,6 +1497,30 @@ window.__roletaPagina={
 };
 carregarChat();
 render();
+renderMensagem();
+(function(){
+  var b=document.getElementById('btn-copiar-mensagem');
+  if(!b)return;
+  b.addEventListener('click',function(){
+    function pronto(){b.textContent='✅ Mensagem copiada!';
+      setTimeout(function(){b.textContent='📋 Copiar mensagem';},2500);}
+    function reserva(){
+      try{
+        var ta=document.createElement('textarea');
+        ta.value=mensagemRoleta;ta.style.position='fixed';
+        ta.style.opacity='0';document.body.appendChild(ta);
+        ta.select();document.execCommand('copy');ta.remove();pronto();
+      }catch(e){}
+    }
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(mensagemRoleta)
+          .then(pronto).catch(reserva);return;
+      }
+    }catch(e){}
+    reserva();
+  });
+})();
 carregarPremio();
 conectar();
 buscarEstadoHttps();
