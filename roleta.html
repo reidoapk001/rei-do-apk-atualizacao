@@ -54,6 +54,10 @@ button:focus,input:focus{outline:3px solid #f5c542;outline-offset:2px}
   background:linear-gradient(180deg,#fde68a,#f5c542 48%,#d97706);color:#2a1503;
   font-size:clamp(20px,5.6vw,27px);font-weight:900;box-shadow:0 12px 32px rgba(245,197,66,.35)}
 #audio-status{text-align:center;font-weight:800;color:#fde68a;margin-top:10px;font-size:16px}
+#audio-diag{text-align:center;font-weight:800;color:#fde68a;margin-top:8px;font-size:15px;line-height:1.5}
+#audio-diag.sem-voz{color:#fecaca;background:rgba(220,38,38,.22);border:1.5px solid #ef4444;border-radius:14px;padding:12px 14px}
+#audio-diag.hidden{display:none!important}
+.teste-dica{text-align:center;font-weight:700;color:#e5e7eb;margin-top:8px;font-size:14.5px;line-height:1.5}
 #btn-som-roleta{display:block;margin:12px auto 0;padding:10px 20px;border-radius:999px;
   border:1.5px solid rgba(245,197,66,.8);background:rgba(245,197,66,.12);
   color:#fff7d6;font-size:16px;font-weight:900;cursor:pointer}
@@ -114,6 +118,8 @@ input{width:100%;min-height:54px;padding:12px 14px;border-radius:14px;
     <!-- 9.3: só aparece se o navegador barrar o som; um toque libera -->
     <button type="button" id="btn-ouvir" class="hidden">🔊 Toque para ouvir a voz do Rei</button>
     <p id="audio-status">🔊 A voz do Rei toca aqui durante a live</p>
+    <p id="audio-diag" role="status">🎤 Voz do Rei chegando: 0 pedaço(s) recebido(s) · 0 tocado(s)</p>
+    <p class="teste-dica">🧪 Teste de voz: no Aviso do Rei, deixe no modo teste e ative o microfone — a voz toca aqui para ouvir de volta, sem misturar com a live de verdade.</p>
     <button type="button" id="btn-som-roleta" aria-pressed="true" aria-label="Som da roleta ligado. Toque para desligar">🔊 Som da roleta</button>
   </section>
 
@@ -194,6 +200,9 @@ var ROLETA_INSCRICOES_CANAL_HTTPS='rei-do-apk-roleta-v1-e6013d544a81';
 var CHAT_BROKER_URL='wss://broker.hivemq.com:8884/mqtt';
 var CHAT_ROLETA_TOPIC='rei-do-apk/chat/v1/room/roleta';
 var AVISO_PUBLIC_JWK={kty:'EC',crv:'P-256',x:'i0_ozBitFY8lLm9PnFnWkNalUsS1Z8BRWL6Lay6HExA',y:'xr3O-iefpnY43_H5GR-rxhz8dtxfjQQIRcUigIEocHY'};
+/* 9.5: Aviso do Rei 1.8 troca a chave; esta página confia nas
+   DUAS (nova e antiga), igual ao aplicativo. */
+var AVISO_PUBLIC_JWK_NOVA={kty:'EC',crv:'P-256',x:'rXRRqX5NDj03Lq7sxaO-JC8qFZxXvdB0LwBniCyi6WY',y:'Jkx2_6fK55tQTtgmaZHIKAT_ju8k2EXE943ZQTafd1g'};
 var ROLETA_APARELHO_KEY='rei_do_apk_roleta_aparelho_v1';
 var ROLETA_INSCRICAO_KEY='rei_do_apk_roleta_inscricao_v1';
 var ROLETA_PENDENTE_KEY='rei_do_apk_roleta_pendente_v1';
@@ -291,16 +300,34 @@ function base64UrlBytes(txt){
   for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
   return out;
 }
+function importarChave(jwk){
+  if(!chavePublica||typeof chavePublica!=='object')chavePublica={};
+  var id=String(jwk&&jwk.x||'');
+  if(chavePublica[id])return Promise.resolve(chavePublica[id]);
+  return crypto.subtle.importKey('jwk',jwk,
+    {name:'ECDSA',namedCurve:'P-256'},false,['verify'])
+    .then(function(k){chavePublica[id]=k;return k;});
+}
 function verificarAssinatura(sig,canon){
   if(typeof crypto==='undefined'||!crypto.subtle)return Promise.resolve(false);
-  var importar=chavePublica?Promise.resolve(chavePublica)
-    :crypto.subtle.importKey('jwk',chaveTeste||AVISO_PUBLIC_JWK,
-      {name:'ECDSA',namedCurve:'P-256'},false,['verify'])
-      .then(function(k){chavePublica=k;return k;});
-  return importar.then(function(k){
-    return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,
-      base64UrlBytes(sig),new TextEncoder().encode(canon));
-  }).then(function(ok){return !!ok;}).catch(function(){return false;});
+  var jwks=chaveTeste?[chaveTeste]
+    :[AVISO_PUBLIC_JWK_NOVA,AVISO_PUBLIC_JWK];
+  var bytes,msg;
+  try{
+    bytes=base64UrlBytes(sig);
+    msg=new TextEncoder().encode(canon);
+  }catch(e){return Promise.resolve(false);}
+  var cadeia=Promise.resolve(false);
+  jwks.forEach(function(jwk){
+    cadeia=cadeia.then(function(ok){
+      if(ok)return true;
+      return importarChave(jwk).then(function(k){
+        return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,
+          bytes,msg);
+      }).then(function(v){return !!v;}).catch(function(){return false;});
+    });
+  });
+  return cadeia.catch(function(){return false;});
 }
 function rlTexto(v,max){return typeof v==='string'?v.slice(0,max||200):null;}
 function rlNumero(v){var n=Number(v);return isFinite(n)?n:null;}
@@ -781,6 +808,11 @@ function handleEstado(data,now){
     if(estado&&estado.sessao!==novo.sessao){giroConcluido={};celebracao=null;}
     var micEstavaAtivo=micAtivoAgora(estado);
     estado=novo;
+    if(micAtivoAgora(estado)&&!micEstavaAtivo){
+      micAtivoDesde=Date.now();
+      audioUltimoSeq=-1;audioUltimoTs=0;
+    }
+    if(!micAtivoAgora(estado))micAtivoDesde=0;
     /* 9.3: mic desligado/live encerrada para a voz; mic ligando
        começa do ponto atual, sem fila velha. */
     if(!estado.aoVivo||micDesligado(estado))pararAudio();
@@ -801,6 +833,7 @@ function handleEstado(data,now){
 /* --- voz do Rei: segmentos completos em fila (igual ao app) --- */
 var audioFila=[],audioVistos={},audioAtual=null,audioBloqueado=false;
 var audioSessao='',audioUltimoSeq=-1,audioUltimoEm=0,audioHooks=null;
+var audioRecebidos=0,audioTocados=0,audioUltimoTs=0,micAtivoDesde=0;
 /* 9.3: tenta ouvir sozinho do ponto atual (inclusive entrando no
    meio da live); se o navegador barrar, aparece o botão grande de
    um toque só e depois toca sozinho. */
@@ -840,6 +873,20 @@ function atualizarAudioStatus(){
     ?'🔊 Toque no botão para ouvir a voz do Rei'
     :(falando?'🎤 Rei falando ao vivo':'🔊 Voz do Rei ao vivo aqui');
   el.classList.toggle('hidden',desligado);
+  var diag=$('audio-diag');
+  var semVoz=!!(micAtivoAgora(estado)&&!audioBloqueado&&
+    Date.now()-Math.max(micAtivoDesde||0,audioUltimoEm||0)>6000);
+  if(diag){
+    diag.textContent=semVoz
+      ?'⚠️ Microfone ativado, mas a voz não está chegando aqui. '+
+       'Confira no Aviso do Rei se o microfone continua ativado e '+
+       'se os pedaços de voz estão sendo enviados; aqui chegaram '+
+       audioRecebidos+' pedaço(s) e tocaram '+audioTocados+'.'
+      :'🎤 Voz do Rei chegando: '+audioRecebidos+
+       ' pedaço(s) recebido(s) · '+audioTocados+' tocado(s)';
+    diag.classList.toggle('sem-voz',semVoz);
+    diag.classList.toggle('hidden',desligado);
+  }
   btn.textContent='🔊 Toque para ouvir a voz do Rei';
   btn.classList.toggle('hidden',!(audioBloqueado&&!desligado));
 }
@@ -905,8 +952,10 @@ function audioTocarProximo(){
   }
   if(erro)falhou(erro);
   else if(pr&&pr.then)pr.then(function(){
-    somLiberado=true;audioBloqueado=false;atualizarAudioStatus();
+    somLiberado=true;audioBloqueado=false;audioTocados++;
+    atualizarAudioStatus();
   },falhou);
+  else{audioTocados++;}
   return true;
 }
 function liberarSom(){
@@ -924,6 +973,7 @@ function handleAudio(data,now){
   return verificarAssinatura(pedaco.sig,canonicoAudio(pedaco)).then(function(ok){
     if(!ok)return false;
     if(audioVistos[chave])return false;
+    audioRecebidos++;
     if(audioSessao&&audioSessao!==pedaco.sessao){
       if(audioAtual&&audioAtual.audio.pause)
         try{audioAtual.audio.pause();}catch(e){}
@@ -933,7 +983,14 @@ function handleAudio(data,now){
     if(micDesligado(null,pedaco.sessao)||pedaco.ts<entradaEm-3000){
       audioVistos[chave]=true;atualizarAudioStatus();return false;
     }
-    if(pedaco.seq<=audioUltimoSeq)return false;
+    /* 9.5: contagem recomeçada (Aviso reaberto, mesma sessão):
+       pedaço novo com seq menor toca, não cala a voz */
+    if(pedaco.seq<=audioUltimoSeq&&pedaco.ts>audioUltimoTs+4000){
+      pararAudio();audioUltimoSeq=-1;
+    }
+    if(pedaco.seq<=audioUltimoSeq){
+      audioVistos[chave]=true;atualizarAudioStatus();return false;
+    }
     var jaNaFila=audioFila.some(function(p){return p.seq===pedaco.seq;})||
       (audioAtual&&audioAtual.pedaco.seq===pedaco.seq);
     if(jaNaFila)return false;
@@ -942,6 +999,7 @@ function handleAudio(data,now){
     if(chaves.length>240)chaves.slice(0,chaves.length-200)
       .forEach(function(k){delete audioVistos[k];});
     audioUltimoEm=Date.now();
+    audioUltimoTs=Math.max(audioUltimoTs,pedaco.ts);
     audioFila.push(pedaco);
     audioPodarFila();
     audioTocarProximo();
@@ -1332,6 +1390,7 @@ window.__roletaPagina={
     audio:{fila:audioFila.map(function(p){return p.seq;}),
       atual:audioAtual?audioAtual.pedaco.seq:null,
       bloqueado:audioBloqueado,somLiberado:somLiberado,
+      recebidos:audioRecebidos,tocados:audioTocados,
       micAtivo:micAtivoAgora(estado),entradaEm:entradaEm}};}
 };
 carregarChat();
