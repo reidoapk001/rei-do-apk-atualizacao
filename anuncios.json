@@ -1,0 +1,13 @@
+{
+  "ativo": true,
+  "carregamento": true,
+  "canto": true,
+  "admobAppId": "",
+  "admobCarregamentoId": "",
+  "admobCantoId": "",
+  "frequenciaCarregamentoMinutos": 10,
+  "cantoIntervaloMinutos": 5,
+  "cantoDuracaoSegundos": 15,
+  "duracaoMaximaSegundos": 30,
+  "atualizarMinutos": 5
+}
