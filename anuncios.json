@@ -9,5 +9,8 @@
   "cantoIntervaloMinutos": 5,
   "cantoDuracaoSegundos": 15,
   "duracaoMaximaSegundos": 30,
-  "atualizarMinutos": 5
+  "atualizarMinutos": 5,
+  "descansoVideo": true,
+  "admobDescansoVideoId": "",
+  "descansoVideoIntervaloMinutos": 30
 }
