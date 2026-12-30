@@ -11,7 +11,7 @@
   "duracaoMaximaSegundos": 30,
   "atualizarMinutos": 5,
   "descansoVideo": true,
-  "admobDescansoVideoId": "",
+  "admobDescansoVideoId": "ca-app-pub-4175978724619995/2142029590",
   "descansoVideoIntervaloMinutos": 30,
   "roletaFundoVideo": true,
   "roletaFundoDuracaoSegundos": 20,
