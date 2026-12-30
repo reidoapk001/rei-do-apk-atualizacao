@@ -12,5 +12,16 @@
   "atualizarMinutos": 5,
   "descansoVideo": true,
   "admobDescansoVideoId": "",
-  "descansoVideoIntervaloMinutos": 30
+  "descansoVideoIntervaloMinutos": 30,
+  "premiado": true,
+  "admobPremiadoId": "",
+  "premiadoVantagemTexto": "destaque de apoiador do Rei neste aparelho",
+  "premiadoLimiteDiario": 5,
+  "premiadoIntervaloMinutos": 0,
+  "roletaFundoVideo": true,
+  "roletaFundoDuracaoSegundos": 20,
+  "roletaFundoPausaSegundos": 5,
+  "radioVideo": true,
+  "radioVideoDuracaoSegundos": 20,
+  "radioVideoPausaSegundos": 40
 }
