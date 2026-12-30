@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://reidoapk001.github.io/rei-do-apk-atualizacao/sitemap.xml
