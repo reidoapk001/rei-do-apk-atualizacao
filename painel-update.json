@@ -1,8 +1,8 @@
 {
-  "versionCode": 8,
-  "versionName": "1.7",
-  "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/PAINEL-REI-DO-APK.apk?v=8",
-  "message": "Nova versão do Painel Rei do APK: 🖥️ Servidores agora é a primeira tela, grande — troque o servidor do REI DO APK aqui: teste com seu usuário e senha (só para o teste, nunca salvos), salve e ele aparece na categoria Servidor do aplicativo. Botões 🔁 Trocar e 🗑️ Excluir em cada servidor. A senha do Painel continua protegendo tudo.",
+  "versionCode": 9,
+  "versionName": "1.8",
+  "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/PAINEL-REI-DO-APK.apk?v=9",
+  "message": "Nova versão do Painel Rei do APK: botão grande 🔄 Atualizar agora na primeira tela, antes da senha — toque e ele procura, baixa mostrando a porcentagem e mostra ⬇️ Instalar atualização agora. Erro de internet/download agora aparece na tela, sem silêncio. 🖥️ Servidores continua na primeira tela para trocar o servidor do REI DO APK.",
   "size": 45707,
-  "sha256": "6972c513385f805e91bb4118966e3b87844e89a5a61984388b6efa85e424a860"
+  "sha256": "56aded532ae72e159f3b4fa20594743160d8cb6058d7a4463918d3416cbbec54"
 }
