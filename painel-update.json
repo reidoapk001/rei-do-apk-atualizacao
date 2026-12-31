@@ -1,7 +1,8 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5",
-  "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/PAINEL-REI-DO-APK.apk",
-  "size": 41611,
-  "sha256": "8b8f02f920c878893aef86d1ae58e1e05ee34beed6889ab89e209d3b2042ade6"
+  "versionCode": 7,
+  "versionName": "1.6",
+  "apkUrl": "https://raw.githubusercontent.com/reidoapk001/rei-do-apk-atualizacao/main/PAINEL-REI-DO-APK.apk?v=7",
+  "message": "Nova versão do Painel Rei do APK: 🖥️ gerencie os servidores do REI DO APK — teste o servidor com seu usuário e senha (só para o teste, nunca salvos), confirme e ele entra na lista do aplicativo com nome e endereço visíveis. Dá para ter vários servidores e excluir com o botão 🗑️. A senha do Painel continua protegendo tudo.",
+  "size": 45707,
+  "sha256": "f9eb311d90cd29e1215f815f2d2c248f9139a36dcbe641d28b5f7d1d269067b4"
 }
