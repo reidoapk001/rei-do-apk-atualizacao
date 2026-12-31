@@ -5122,7 +5122,7 @@ button,a[href],[role="button"],.card-item,.agora-row,.cat-chip,
   animation:none!important}
 </style>
 <style id="estilo-12-16">
-/* 12.16: chat da Roleta GRANDE igual ao chat normal. Na TV,
+/* 12.17: chat da Roleta GRANDE igual ao chat normal. Na TV,
    participantes e ganhadores viram duas caixinhas compactas
    lado a lado no topo (rolagem própria por dentro) e o chat
    ocupa toda a altura que sobra da coluna direita. */
@@ -5188,7 +5188,7 @@ button,a[href],[role="button"],.card-item,.agora-row,.cat-chip,
     max-height:3.9em;overflow-y:auto;text-align:left;flex:1 1 auto;min-width:0}
   #roleta-live-publico-tocando{font-size:15px;margin:0 0 4px}
 }
-/* 12.16: barra de baixo (pílula de categorias) SÓ na TV Box
+/* 12.17: barra de baixo (pílula de categorias) SÓ na TV Box
    (e no celular, como já era). Smart TV volta ao visual
    anterior: sem barra de baixo, tudo pela barra de cima
    (Início/TV/Filmes/Séries/Favoritos/Rádio/Gerar/Roleta/
@@ -5201,7 +5201,7 @@ html.smart-tv #chat-panel{bottom:18px}
 html.smart-tv #chat-bubble{bottom:18px}
 html.smart-tv #update-card{bottom:18px}
 html.smart-tv #update-download-pill{bottom:18px}
-/* 12.16: tela da Roleta cabe inteira. O catálogo dinâmico
+/* 12.17: tela da Roleta cabe inteira. O catálogo dinâmico
    (prêmios atuais do Aviso, por patrocinador A-Z) substitui
    o catálogo fixo duplicado na tela da live; faixa compacta
    com rolagem própria se tiver muito prêmio, sem espremer
@@ -5372,6 +5372,7 @@ html.smart-tv #update-download-pill{bottom:18px}
       <p id="roleta-fundo-proprio" class="roleta-fundo-proprio"></p>
     </div>
     <div class="roleta-btns">
+      <div style="margin-top:12px"><label for="slot-convite-link" style="font-weight:900">🎰 Recebeu convite do Slot do Rei?</label><input id="slot-convite-link" type="url" placeholder="Cole aqui o link do convite" style="width:100%;padding:13px;border-radius:14px;margin:8px 0"><button type="button" class="pbtn" onclick="abrirSlotConvite(event)">🎰 Abrir meu convite do Slot</button></div>
       <button type="button" id="btn-roleta-fechar" class="pbtn red" onclick="fecharRoleta()">Fechar</button>
     </div>
   </div>
@@ -5538,7 +5539,7 @@ html.smart-tv #update-download-pill{bottom:18px}
 <nav class="top" id="top-nav">
  <button type="button" id="btn-mobile-menu" onclick="toggleMobileMenu()" aria-label="Abrir o menu" aria-expanded="false">☰</button>
  <div class="top-scroll" id="top-scroll" aria-label="Barra de cima — arraste ou use as setas para rolar para a esquerda e para a direita">
-  <h1 class="logo" id="app-logo" tabindex="0" role="button" title="Procurar atualização" aria-label="REI DO APK — reiniciar o aplicativo e procurar atualização" onclick="restartAppFromLogo()"><span class="logo-crown" aria-hidden="true">👑</span>REI DO<span> APK</span> <small class="app-version-label app-version-logo" data-app-version>Versão 12.16</small></h1>
+  <h1 class="logo" id="app-logo" tabindex="0" role="button" title="Procurar atualização" aria-label="REI DO APK — reiniciar o aplicativo e procurar atualização" onclick="restartAppFromLogo()"><span class="logo-crown" aria-hidden="true">👑</span>REI DO<span> APK</span> <small class="app-version-label app-version-logo" data-app-version>Versão 12.17</small></h1>
   <ul class="nav-links" aria-label="Menus principais">
     <li class="ni" id="nav-h" tabindex="0" onclick="sw('h')"><span aria-hidden="true">⌂</span> Início</li>
     <li class="ni" id="nav-t" tabindex="0" onclick="sw('t')"><span aria-hidden="true">📺</span> TV</li>
@@ -5758,7 +5759,7 @@ html.smart-tv #update-download-pill{bottom:18px}
     <button type="button" id="btn-grid-more" class="btn-more" onclick="loadMoreGridBatch()">Carregar mais</button>
   </div>
   <div id="grid-sentinel" aria-hidden="true"></div>
-  <p class="app-version-label home-version-label" data-app-version>Versão 12.16</p>
+  <p class="app-version-label home-version-label" data-app-version>Versão 12.17</p>
 
   <!-- 6.6: categoria Rádio do Rei do APK, no estilo do aplicativo -->
   <section id="radio-view" class="hidden" aria-label="Rádio do Rei do APK">
@@ -5986,7 +5987,7 @@ html.smart-tv #update-download-pill{bottom:18px}
     </form>
 
     <div id="saved-lists-box"></div>
-    <p class="app-version-label entry-version-label" data-app-version>Versão 12.16</p>
+    <p class="app-version-label entry-version-label" data-app-version>Versão 12.17</p>
   </div>
 </div>
 
@@ -6317,7 +6318,7 @@ var PLAYBACK_START_TIMEOUT_MS=30000; /* espera 30s para o caminho abrir */
 var PLAYBACK_STALL_TIMEOUT_MS=20000; /* 20s sem avançar = travado */
 var PLAYBACK_AUDIO_ONLY_LIMIT=10; /* 10s só com áudio antes de trocar */
 var playbackDebug={step:'',steps:[],stepIdx:0,token:0};
-var APP_VERSION_CODE=127,APP_VERSION_NAME='12.16';
+var APP_VERSION_CODE=128,APP_VERSION_NAME='12.17';
 /* 7.9: categoria ⚡ Gerar — teste de 1 dia no servidor do próprio
    Rei. O endereço atual do servidor dele vem do servidor.json no
    mesmo endereço fixo do GitHub (trocou o túnel, troca-se esse
@@ -26342,6 +26343,8 @@ _livePublicoHandle:livePublicoHandle,_livePublicoHandleParte:livePublicoHandlePa
     _getState:function(){return{dataStore:dataStore,contentStore:contentStore,activeXtream:activeXtream,nowPlayingUrl:nowPlayingUrl,myServers:myServers,savedPlaylists:savedPlaylists,remoteMode:remoteMode,favorites:favorites,continueList:continueList,cacheShown:cacheShown,gridRendered:gridRendered,gridEntries:gridEntries,miniCatalogMode:miniCatalogMode,miniStripOpen:miniStripOpen,soundPending:soundPending,externalCatalogSelection:externalCatalogSelection,inPipMode:inPipMode,pipWasMiniCatalog:pipWasMiniCatalog,floatingMode:floatingMode,drillLevel:drillLevel,currentView:currentView,nowPlayingMeta:nowPlayingMeta,firstEntryActive:firstEntryActive};}};
 }
 
+function abrirSlotConvite(ev){if(ev)ev.preventDefault();var v=(document.getElementById('slot-convite-link')||{}).value||'';var m=v.match(/#(t=[^\s]+)/);if(m){location.href='slot.html#'+m[1];}else if(v.indexOf('slot.html')>=0){location.href=v;}else{alert('Cole o link completo do convite do Slot que o Rei te mandou.');}}
+
 </script>
 <!-- 12.15 (code 126): REI DO APK + Patrocínio: Eri, faixa de
      patrocinadores (prêmios doados do estado assinado/catálogo,
@@ -26507,7 +26510,7 @@ function patrocinadoresRoleta(estado){
     var p=premioLimpo(premio);if(!p)return;
     var s=garante(nome),k=norm1215(p);
     if(s.vistos[k])return;s.vistos[k]=1;s.premios.push(p);}
-  /* 12.16: catálogo vindo do Aviso (estado assinado) ou do
+  /* 12.17: catálogo vindo do Aviso (estado assinado) ou do
      roleta.json é o catálogo ATUAL e válido: prêmio novo/
      editado aparece e prêmio removido some — o padrão só
      entra quando nenhuma fonte mandou catálogo. */
@@ -26772,9 +26775,9 @@ if(origHandleEstado)g.handleRoletaLiveState=function(data,now){
   if(p&&typeof p.then==='function')return p.then(depois);
   return depois(p);};
 
-/* --- versão 12.16 / code 127 --- */
-g.APP_VERSION_CODE=127;
-g.APP_VERSION_NAME='12.16';
+/* --- versão 12.17 / code 128 --- */
+g.APP_VERSION_CODE=128;
+g.APP_VERSION_NAME='12.17';
 try{var sv=fn('showAppVersionLabels');if(sv)sv();}catch(e){}
 renderPatrocinadores();
 aplicarSilencio();

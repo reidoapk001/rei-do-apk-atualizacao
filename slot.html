@@ -1,0 +1,177 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>🎰 Slot do Rei — REI DO APK</title><meta name="description" content="Convite do Slot do Rei: gire e ganhe um prêmio de streaming. Patrocínio Eri.">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;background:radial-gradient(1000px 600px at 50% -10%,#7c2d12,transparent),radial-gradient(800px 500px at 90% 110%,#581c87,transparent),linear-gradient(160deg,#12081f,#1e1033 55%,#0b0614);padding:16px}
+main{max-width:760px;margin:0 auto;text-align:center}.crown{font-size:54px;filter:drop-shadow(0 4px 14px #f5c54288)}
+h1{margin:2px 0;font-size:clamp(30px,7vw,52px);letter-spacing:.5px}h1 b{color:#f5c542}.sub{color:#fde68a;font-weight:700;margin:4px 0 14px}
+.machine{background:linear-gradient(180deg,#3b215e,#1c0f33);border:3px solid #f5c542;border-radius:28px;padding:18px 14px;box-shadow:0 0 0 6px #00000055,0 24px 60px #000a,inset 0 0 40px #f5c54222}
+.lights{display:flex;justify-content:space-between;padding:0 6px 12px}.lights i{width:14px;height:14px;border-radius:50%;background:#f5c542;box-shadow:0 0 14px #f5c542;animation:blink 1s infinite alternate}.lights i:nth-child(even){background:#ef4444;box-shadow:0 0 14px #ef4444;animation-delay:.5s}
+@keyframes blink{from{opacity:.35}to{opacity:1}}
+.reels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.reel{background:linear-gradient(180deg,#fff,#fde68a);color:#1c0f33;border-radius:18px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px;border:3px solid #b45309;overflow:hidden}
+.reel .ico{font-size:clamp(38px,10vw,64px);line-height:1}.reel .nome{font-weight:900;font-size:clamp(13px,3.4vw,20px);margin-top:8px;word-break:break-word}
+.reel.girando .ico,.reel.girando .nome{animation:shake .12s infinite}@keyframes shake{0%{transform:translateY(-3px)}50%{transform:translateY(3px)}100%{transform:translateY(-3px)}}
+.reel.parou{box-shadow:0 0 0 4px #22c55e,0 0 26px #22c55e}
+form{margin-top:16px;display:grid;gap:10px}input{width:100%;padding:16px;border-radius:16px;border:2px solid #f5c54288;background:#00000066;color:#fff;font-size:19px;text-align:center}
+button{width:100%;padding:18px;border:0;border-radius:18px;font-size:24px;font-weight:900;cursor:pointer;color:#2a1a02;background:linear-gradient(180deg,#fde68a,#f5c542 55%,#b45309);box-shadow:0 10px 26px #0009}
+button:disabled{opacity:.55}#status{font-size:19px;font-weight:800;min-height:30px;margin:14px 0;color:#fde68a;line-height:1.45}
+.win{display:none;background:linear-gradient(180deg,#14532d,#052e16);border:3px solid #22c55e;border-radius:22px;padding:20px;margin-top:14px;font-size:22px;font-weight:900;line-height:1.5}
+.small{color:#d8b4fe;font-size:14px;line-height:1.5;margin-top:14px}.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}.confetti i{position:absolute;top:-20px;width:10px;height:16px;animation:fall 3.2s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style></head><body><main>
+<div class="crown">👑</div><h1>🎰 SLOT DO <b>REI</b></h1>
+<p class="sub">REI DO APK · 🤝 Patrocínio: Eri<br>Você foi convidado! Gire grátis e ganhe um prêmio 🎁</p>
+<section class="machine" aria-label="Slot do Rei">
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="reels" id="reels"></div>
+<form id="form">
+<input id="nome" maxlength="40" autocomplete="name" placeholder="Seu nome" required>
+<input id="telefone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="Seu telefone com DDD" required>
+<button id="girar" type="submit">🎰 GIRAR E GANHAR</button>
+</form>
+<p id="tentativas" style="font-size:22px;font-weight:900;color:#fff"></p><p id="contagem" style="font-size:26px;font-weight:900;color:#fde68a;margin:10px 0"></p><p id="status" role="status">Conferindo seu convite…</p>
+<div class="win" id="win"></div>
+</section>
+<p id="appbox" style="display:none;margin-top:14px"><button type="button" id="abrir-app">📱 Abrir no aplicativo REI DO APK</button><br><a id="baixar-app" href="https://reidoapk001.github.io/rei-do-apk-atualizacao/" style="color:#fde68a;font-weight:900;font-size:18px">⬇️ Não tem o app ou está antigo? Baixar/atualizar aqui</a><br><span class="small">Depois de instalar/atualizar, toque de novo no link do convite que o Rei te mandou — ele abre direto no Slot dentro do app.</span></p><p id="voltar-app" style="display:none"><a href="index.html" style="color:#fde68a;font-weight:900;font-size:19px">‹ Voltar ao REI DO APK</a></p><p class="small">Convite de uso único, sem aposta e sem pagar nada. O prêmio é entregue pelo ADM (Rei) fora desta página — fale com ele depois de ganhar. Nenhuma conta ou senha é entregue aqui.</p>
+</main><div class="confetti" id="confetti"></div>
+<script>
+'use strict';
+var CHAVES=[{"kty":"EC","crv":"P-256","x":"vQA9AZsQsLXEZbucZQX-bEwAIbzJVl11YwS480RCoG4","y":"qZ4gWhgUCmaQILQp3_b5O62jr2s-s--N0qgXebPjxB8"},{"kty":"EC","crv":"P-256","x":"rXRRqX5NDj03Lq7sxaO-JC8qFZxXvdB0LwBniCyi6WY","y":"Jkx2_6fK55tQTtgmaZHIKAT_ju8k2EXE943ZQTafd1g"}];
+var BROKER='wss://broker.hivemq.com:8884/mqtt';
+function $(i){return document.getElementById(i)}
+function b64uBytes(t){t=String(t).replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var b=atob(t),o=new Uint8Array(b.length);for(var i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o}
+function bytesB64u(b){var s='';new Uint8Array(b).forEach(function(x){s+=String.fromCharCode(x)});return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function canonSlot(d){return JSON.stringify([21,String(d.id||''),Number(d.iat)||0,Number(d.exp)||0,(d.figuras||[]).map(String),String(d.premioCifrado&&d.premioCifrado.iv||''),String(d.premioCifrado&&d.premioCifrado.data||'')])}
+function chaveSlot(segredo){return crypto.subtle.digest('SHA-256',new TextEncoder().encode('rei-do-apk-slot-v1|'+segredo)).then(function(h){return crypto.subtle.importKey('raw',h,{name:'AES-GCM'},false,['encrypt','decrypt'])})}
+function decifrarSlot(segredo,iv,data){return chaveSlot(segredo).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b64uBytes(iv)},k,b64uBytes(data))}).then(function(c){return JSON.parse(new TextDecoder().decode(c))})}
+function cifrarSlot(segredo,obj){var iv=crypto.getRandomValues(new Uint8Array(12));return chaveSlot(segredo).then(function(k){return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify(obj)))}).then(function(c){return{iv:bytesB64u(iv),data:bytesB64u(c)}})}
+var ICONES=[[/netflix/i,'🎬'],[/prime/i,'📦'],[/hbo|max/i,'🎥'],[/disney/i,'🏰'],[/spotify/i,'🎵'],[/crunchyroll|anime/i,'🍥'],[/sky/i,'📡'],[/looke/i,'🍿'],[/viki/i,'🌸'],[/mubi/i,'🎞️'],[/brasil paralelo/i,'🇧🇷'],[/paramount/i,'⛰️'],[/globo/i,'🌐'],[/youtube/i,'▶️'],[/apple/i,'🍎']];
+function icone(nome){for(var i=0;i<ICONES.length;i++)if(ICONES[i][0].test(nome))return ICONES[i][1];return '🎁'}
+function curto(nome){return String(nome||'').replace(/^ativação\s+/i,'').trim()}
+var convite=null,segredo='',premio=null,usado=false,girando=false,tentativas=0,aparelho='';
+try{aparelho=localStorage.getItem('slot_rei_aparelho')||'';if(!aparelho){aparelho='dev-'+Math.random().toString(36).slice(2,12);localStorage.setItem('slot_rei_aparelho',aparelho)}}catch(e){aparelho='dev-temp'}
+function status(t){$('status').textContent=t}
+function desenhar(figuras){$('reels').innerHTML='';for(var i=0;i<4;i++){var f=figuras[i%figuras.length]||'🎁';var d=document.createElement('div');d.className='reel';d.innerHTML='<div class="ico"></div><div class="nome"></div>';d.querySelector('.ico').textContent=icone(f);d.querySelector('.nome').textContent=curto(f);$('reels').appendChild(d)}}
+function verificarAssinatura(d,sig){var dados=new TextEncoder().encode(canonSlot(d)),bytes=b64uBytes(sig);
+ function tenta(i){if(i>=CHAVES.length)return Promise.resolve(false);return crypto.subtle.importKey('jwk',CHAVES[i],{name:'ECDSA',namedCurve:'P-256'},false,['verify']).then(function(k){return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,bytes,dados)}).then(function(ok){return ok||tenta(i+1)}).catch(function(){return tenta(i+1)})}
+ return tenta(0)}
+/* MQTT mínimo */
+function utf8(s){var e=unescape(encodeURIComponent(String(s))),o=[];for(var i=0;i<e.length;i++)o.push(e.charCodeAt(i)&255);return o}
+function campo(s){var b=utf8(s);return[(b.length>>8)&255,b.length&255].concat(b)}
+function pacote(tipo,corpo){var o=[tipo],len=corpo.length;do{var d=len%128;len=Math.floor(len/128);if(len>0)d|=128;o.push(d)}while(len>0);return new Uint8Array(o.concat(corpo))}
+function mqtt(aoMensagem){return new Promise(function(resolve){var ws;try{ws=new WebSocket(BROKER,'mqtt')}catch(e){resolve(null);return}
+ ws.binaryType='arraybuffer';var buf=new Uint8Array(0),pronto=false;
+ var timer=setTimeout(function(){if(!pronto){try{ws.close()}catch(e){}resolve(null)}},6000);
+ ws.onopen=function(){ws.send(pacote(0x10,campo('MQTT').concat([4,0x02,0,60]).concat(campo('slot-rei-'+Math.random().toString(36).slice(2,10)))))};
+ ws.onmessage=function(ev){var chunk=new Uint8Array(ev.data),m=new Uint8Array(buf.length+chunk.length);m.set(buf);m.set(chunk,buf.length);buf=m;
+  while(buf.length>=2){var tipo=buf[0],pos=1,mult=1,rest=0,d;do{if(pos>=buf.length)return;d=buf[pos++];rest+=(d&127)*mult;mult*=128}while(d&128);
+   if(pos+rest>buf.length)return;var corpo=buf.slice(pos,pos+rest);buf=buf.slice(pos+rest);
+   if((tipo&0xf0)===0x20){pronto=true;clearTimeout(timer);resolve(ws)}
+   else if((tipo&0xf0)===0x30){var tl=(corpo[0]<<8)|corpo[1],tb=corpo.slice(2,2+tl),top='',pb=corpo.slice(2+tl),s='';
+    for(var j=0;j<tb.length;j++)top+=String.fromCharCode(tb[j]);for(var i=0;i<pb.length;i++)s+=String.fromCharCode(pb[i]);
+    try{top=decodeURIComponent(escape(top));s=decodeURIComponent(escape(s))}catch(e){}
+    if(aoMensagem)aoMensagem(top,s)}}};
+ ws.onerror=function(){if(!pronto){clearTimeout(timer);resolve(null)}}})}
+function topicoResultado(){return 'rei-do-apk/slot/v1/resultado/'+convite.id}
+function canalResultado(){return 'rei-do-apk-slot-v1-'+convite.id}
+function topicoClaim(){return 'rei-do-apk/slot/v1/claim/'+convite.id}
+function canalClaim(){return 'rei-do-apk-slot-claim-v1-'+convite.id}
+function lerClaim(){return fetch('https://ps.pndsn.com/v2/history/sub-key/demo/channel/'+canalClaim()+'?count=5',{cache:'no-store',credentials:'omit'}).then(function(r){return r&&r.ok?r.json():null}).then(function(d){var msgs=(d&&d[0])||[];for(var i=0;i<msgs.length;i++){var m=typeof msgs[i]==='string'?JSON.parse(msgs[i]):msgs[i];if(m&&m.kind==='slot-claim')return m}return null}).catch(function(){return null})}
+function reivindicar(){return lerClaim().then(function(claim){
+ if(claim){return decifrarSlot(segredo,claim.iv,claim.data).then(function(c){return c.aparelho===aparelho?'meu':'outro'}).catch(function(){return 'outro'})}
+ return cifrarSlot(segredo,{aparelho:aparelho,quando:Date.now()}).then(function(cif){
+  var msg=JSON.stringify({v:1,kind:'slot-claim',id:convite.id,iv:cif.iv,data:cif.data});
+  return fetch('https://ps.pndsn.com/publish/demo/demo/0/'+canalClaim()+'/0',{method:'POST',headers:{'Content-Type':'application/json'},body:msg,cache:'no-store',credentials:'omit',keepalive:true}).then(function(){
+   return mqtt(null).then(function(ws){if(ws){try{ws.send(pacote(0x31,campo(topicoClaim()).concat(utf8(msg))))}catch(e){}setTimeout(function(){try{ws.close()}catch(e){}},400)}
+    return lerClaim().then(function(depois){if(!depois)return 'meu';
+     return decifrarSlot(segredo,depois.iv,depois.data).then(function(c){return c.aparelho===aparelho?'meu':'outro'}).catch(function(){return 'meu'})})})})})})}
+function mostrarTentativas(){$('tentativas').textContent=usado?'':('🎰 Tentativas: '+tentativas+' de 3'+(tentativas<3?' — faltam '+(3-tentativas):''))}
+function jaUsadoRemoto(){return new Promise(function(resolve){var achou=false;
+ var https=fetch('https://ps.pndsn.com/v2/history/sub-key/demo/channel/'+canalResultado()+'?count=5',{cache:'no-store',credentials:'omit'}).then(function(r){return r&&r.ok?r.json():null}).then(function(d){if(d&&d[0]&&d[0].length)achou=true}).catch(function(){});
+ mqtt(function(top){if(top===topicoResultado())achou=true}).then(function(ws){
+  if(ws){try{ws.send(pacote(0x82,[0,7].concat(campo(topicoResultado())).concat([0])))}catch(e){}}
+  setTimeout(function(){https.then(function(){try{ws&&ws.close()}catch(e){}resolve(achou)})},1800)})})}
+function enviarResultado(resultado){return cifrarSlot(segredo,resultado).then(function(cif){
+ var pacoteMsg=JSON.stringify({v:1,kind:'slot-resultado',id:convite.id,iv:cif.iv,data:cif.data});
+ var https=fetch('https://ps.pndsn.com/publish/demo/demo/0/'+canalResultado()+'/0',{method:'POST',headers:{'Content-Type':'application/json'},body:pacoteMsg,cache:'no-store',credentials:'omit',keepalive:true}).then(function(r){return !!(r&&r.ok)}).catch(function(){return false});
+ return mqtt(null).then(function(ws){var foi=false;
+  if(ws){try{var corpo=campo(topicoResultado());ws.send(pacote(0x31,corpo.concat(utf8(pacoteMsg))));foi=true}catch(e){}}
+  return new Promise(function(res){setTimeout(function(){https.then(function(h){try{ws&&ws.close()}catch(e){}res(foi||h)})},700)})})})}
+function somFanfarra(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var ctx=new C(),notas=[523,659,784,1047,784,1047];
+ notas.forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,ctx.currentTime+i*.16);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.16+.45);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*.16);o.stop(ctx.currentTime+i*.16+.5)})}catch(e){}}
+function confete(){var cores=['#f5c542','#ef4444','#22c55e','#38bdf8','#a78bfa'];for(var i=0;i<70;i++){var p=document.createElement('i');p.style.left=Math.random()*100+'vw';p.style.background=cores[i%cores.length];p.style.animationDelay=(Math.random()*.8)+'s';$('confetti').appendChild(p)}}
+function mostrarVitoria(nome){var w=$('win');w.style.display='block';
+ w.textContent='🎉 PARABÉNS, '+nome+'! Você ganhou: '+premio.nome+(premio.patrocinador?' (patrocínio '+premio.patrocinador+')':'')+'! O Rei já foi avisado — fale com o ADM para receber seu prêmio. 👑';
+ status('🏆 4 figuras iguais! Prêmio garantido pelo seu convite.')}
+function girar(ev){ev.preventDefault();if(girando||usado||!premio)return;
+ if(Date.now()>Number(convite.exp)){status('⏰ Este convite venceu (valia 5 minutos). Peça um novo ao Rei.');$('girar').disabled=true;return}
+ var nome=$('nome').value.trim().replace(/\s+/g,' '),tel=$('telefone').value.replace(/\D/g,'');
+ if(nome.length<2){status('Escreva seu nome para girar.');return}
+ if(tel.length<10){status('Escreva seu telefone com DDD para o Rei te chamar.');return}
+ girando=true;$('girar').disabled=true;status('🎰 Girando… boa sorte, '+nome+'!');
+ reivindicar().then(function(dono){
+  if(dono==='outro'){girando=false;usado=true;$('girar').disabled=true;status('🚫 Este convite já foi aberto em outro aparelho e só vale para a primeira pessoa. Peça um novo ao Rei.');return}
+  tentativas++;try{localStorage.setItem('slot_rei_tentativas_'+convite.id,String(tentativas))}catch(e){}
+  mostrarTentativas();
+  if(tentativas<3){ /* suspense: quase! 3 iguais + 1 diferente */
+   var figuras=convite.figuras,reels=$('reels').children,parados=0;
+   var diferente=figuras.filter(function(f){return curto(f)!==curto(premio.nome)})[0]||'Prime Video';
+   for(var r=0;r<4;r++)(function(r){reels[r].classList.add('girando');reels[r].classList.remove('parou');
+    var iv=setInterval(function(){var f=figuras[Math.floor(Math.random()*figuras.length)];
+     reels[r].querySelector('.ico').textContent=icone(f);reels[r].querySelector('.nome').textContent=curto(f)},90);
+    setTimeout(function(){clearInterval(iv);reels[r].classList.remove('girando');
+     var f=(r===3)?diferente:premio.nome;
+     reels[r].querySelector('.ico').textContent=icone(f);reels[r].querySelector('.nome').textContent=curto(f);
+     if(++parados===4){girando=false;$('girar').disabled=false;
+      status('😱 Quase! Faltou uma figura! Tentativa '+tentativas+' de 3 — gira de novo, a sorte está perto! 🍀');}},1200+r*700)})(r);
+   return;
+  }
+ var resultado={id:convite.id,nome:nome,telefone:tel,premio:premio.nome,patrocinador:premio.patrocinador||'',quando:Date.now()};
+ /* registra o uso ANTES de revelar: convite vale uma vez só */
+ enviarResultado(resultado).then(function(enviou){
+  usado=true;try{localStorage.setItem('slot_rei_usado_'+convite.id,JSON.stringify(resultado))}catch(e){}
+  var figuras=convite.figuras,reels=$('reels').children,parados=0;
+  for(var r=0;r<4;r++)(function(r){reels[r].classList.add('girando');
+   var iv=setInterval(function(){var f=figuras[Math.floor(Math.random()*figuras.length)];
+    reels[r].querySelector('.ico').textContent=icone(f);reels[r].querySelector('.nome').textContent=curto(f)},90);
+   setTimeout(function(){clearInterval(iv);reels[r].classList.remove('girando');reels[r].classList.add('parou');
+    reels[r].querySelector('.ico').textContent=icone(premio.nome);reels[r].querySelector('.nome').textContent=curto(premio.nome);
+    if(++parados===4){girando=false;somFanfarra();confete();mostrarVitoria(nome);
+     if(!enviou)status('🏆 Você ganhou! Se o Rei não te chamar, mostre esta tela para ele.');}},1400+r*800)})(r);
+ })}); }
+function paramsConvite(){var frag=location.hash.replace(/^#/,'');var params={};frag.split('&').forEach(function(p){var i=p.indexOf('=');if(i>0)params[p.slice(0,i)]=decodeURIComponent(p.slice(i+1))});
+ var q=new URLSearchParams(location.search);if(!params.t&&q.get('t'))params.t=q.get('t');if(!params.s&&q.get('s'))params.s=q.get('s');return params}
+function tentarAbrirApp(params){var ua=navigator.userAgent||'';if(!/Android/i.test(ua))return false;
+ if(location.protocol==='file:')return false; /* já dentro do app */
+ var q=new URLSearchParams(location.search);if(q.get('web')==='1')return false;
+ try{if(sessionStorage.getItem('slot_tentou_app'))return false;sessionStorage.setItem('slot_tentou_app','1')}catch(e){}
+ var fallback=encodeURIComponent(location.origin+location.pathname+'?web=1#t='+encodeURIComponent(params.t)+'&s='+encodeURIComponent(params.s));
+ var intent='intent://reidoapk001.github.io/rei-do-apk-atualizacao/slot.html#Intent;scheme=https;package=com.reidoapk.iptvtotal;S.slot_t='+encodeURIComponent(params.t)+';S.slot_s='+encodeURIComponent(params.s)+';S.browser_fallback_url='+fallback+';end';
+ status('📱 Abrindo seu convite no aplicativo REI DO APK…');location.href=intent;return true}
+function iniciar(){if(location.protocol==='file:')$('voltar-app').style.display='block';desenhar(['Prime Video','HBO Max','Crunchyroll','Spotify Premium']);
+ var params=paramsConvite();
+ if(params.t&&params.s){var box=$('appbox');if(box&&location.protocol!=='file:'){box.style.display='block';
+  $('abrir-app').onclick=function(){try{sessionStorage.removeItem('slot_tentou_app')}catch(e){}tentarAbrirApp(params)};
+  if(tentarAbrirApp(params))return;}}
+ if(!params.t||!params.s){status('Este link está sem convite. Peça um convite novo ao Rei. 👑');$('girar').disabled=true;return}
+ segredo=params.s;var partes=params.t.split('.');
+ try{convite=JSON.parse(new TextDecoder().decode(b64uBytes(partes[0])))}catch(e){status('Convite inválido. Peça um novo ao Rei.');$('girar').disabled=true;return}
+ if(!convite||!convite.id||!Array.isArray(convite.figuras)||!convite.figuras.length){status('Convite inválido. Peça um novo ao Rei.');$('girar').disabled=true;return}
+ desenhar(convite.figuras);
+ verificarAssinatura(convite,partes[1]||'').then(function(ok){
+  if(!ok){status('Este convite não é do Rei. Peça um convite verdadeiro. 👑');$('girar').disabled=true;return}
+  if(Date.now()>Number(convite.exp)){status('⏰ Este convite venceu (valia 5 minutos). Peça um novo ao Rei.');$('girar').disabled=true;return}
+  (function(){function tick(){var r=Number(convite.exp)-Date.now();if(r<=0){$('contagem').textContent='⏰ Convite vencido!';if(!usado){$('girar').disabled=true;status('⏰ Este convite venceu (valia 5 minutos). Peça um novo ao Rei.');}return}var seg=Math.ceil(r/1000);$('contagem').textContent='⏰ Seu convite vence em '+Math.floor(seg/60)+':'+String(seg%60).padStart(2,'0');setTimeout(tick,500)}tick()})();
+  return decifrarSlot(segredo,convite.premioCifrado.iv,convite.premioCifrado.data).then(function(p){premio=p;
+   var local=null;try{local=JSON.parse(localStorage.getItem('slot_rei_usado_'+convite.id)||'null')}catch(e){}
+   if(local){usado=true;$('girar').disabled=true;desenhar([premio.nome,premio.nome,premio.nome,premio.nome]);mostrarVitoria(local.nome||'');status('Este convite já foi usado — seu prêmio está guardado acima. 👑');return}
+   try{tentativas=Number(localStorage.getItem('slot_rei_tentativas_'+convite.id)||0)||0}catch(e){}
+   mostrarTentativas();
+   status('Conferindo se o convite já foi usado…');
+   return jaUsadoRemoto().then(function(ja){if(ja){usado=true;$('girar').disabled=true;status('Este convite já foi usado. Peça um novo ao Rei. 👑');return}
+    return reivindicar().then(function(dono){
+     if(dono==='outro'){usado=true;$('girar').disabled=true;status('🚫 Este convite já foi aberto em outro aparelho e só vale para a primeira pessoa. Peça um novo ao Rei.');}
+     else status('✅ Convite válido por 5 minutos, 3 tentativas! Escreva nome e telefone e gire antes de vencer!')});});
+  }).catch(function(){status('Convite inválido. Peça um novo ao Rei.');$('girar').disabled=true});
+ })}
+$('form').addEventListener('submit',girar);
+iniciar();
+</script></body></html>
