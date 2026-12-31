@@ -22,10 +22,28 @@ button:disabled{opacity:.55}#status{font-size:19px;font-weight:800;min-height:30
 #tutorial .acoes{width:min(94vw,430px);display:grid;gap:10px;margin-top:14px}
 #tutorial .acoes button{font-size:21px;padding:16px}#btn-video-fallback{display:none;background:linear-gradient(180deg,#e9d5ff,#a78bfa 55%,#6d28d9);color:#fff}
 #video-status{color:#fff!important}
+/* 12.22: link destruído — convite vencido/usado se destrói na tela */
+#destruido{position:fixed;inset:0;z-index:60;background:radial-gradient(800px 500px at 50% 0%,#7f1d1d66,transparent),linear-gradient(160deg,#0b0614,#1a0510 55%,#000);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;overflow:hidden}
+#destruido.aberto{display:flex;animation:destruido-tremer .5s ease-in-out}
+@keyframes destruido-tremer{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+#destruido .coroa-rachada{font-size:84px;line-height:1;position:relative;filter:drop-shadow(0 6px 22px #ef444488) grayscale(.35)}
+#destruido h2{margin:10px 0 4px;font-size:clamp(38px,10vw,68px);letter-spacing:1px;color:#ef4444;text-shadow:0 0 26px #ef444466,0 3px 0 #450a0a}
+#destruido p{color:#fecaca;font-weight:800;font-size:clamp(17px,4.5vw,22px);line-height:1.5;max-width:560px;margin:8px 0 20px}
+#destruido .acoes{width:min(92vw,430px);display:grid;gap:12px;position:relative;z-index:2}
+#destruido .acoes a{display:block;text-decoration:none;padding:18px;border-radius:18px;font-size:22px;font-weight:900;color:#2a1a02;background:linear-gradient(180deg,#fde68a,#f5c542 55%,#b45309);box-shadow:0 10px 26px #0009}
+#destruido .acoes a.voltar{color:#fff;background:linear-gradient(180deg,#3f3f46,#18181b 55%,#000);border:2px solid #f5c54288}
+#destruido .rachaduras{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+#destruido .rachaduras path{stroke:#fca5a5;stroke-width:2;fill:none;stroke-dasharray:1200;stroke-dashoffset:1200;animation:rachar 1.1s ease-out forwards}
+@keyframes rachar{to{stroke-dashoffset:0}}
+#destruido .estilhacos{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#destruido .estilhacos i{position:absolute;top:38%;left:50%;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:26px solid #f5c542aa;animation:estilhacar 1.6s ease-out forwards}
+@keyframes estilhacar{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+@media (prefers-reduced-motion:reduce){#destruido.aberto,#destruido .rachaduras path,#destruido .estilhacos i{animation:none}#destruido .rachaduras path{stroke-dashoffset:0}}
 .small{color:#d8b4fe;font-size:14px;line-height:1.5;margin-top:14px}.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}.confetti i{position:absolute;top:-20px;width:10px;height:16px;animation:fall 3.2s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 </style></head><body><main>
 <div class="crown">👑</div><h1>🎰 SLOT DO <b>REI</b></h1>
 <p class="sub">REI DO APK · 🤝 Patrocínio: Eri<br>Você foi convidado! Gire grátis e ganhe um prêmio 🎁</p>
+<p class="sub" id="aviso-destruicao" style="color:#fca5a5">💥 Atenção: este é um link temporário de destruição — depois de acessado/usado ou vencido, ele se apaga e não abre mais.</p>
 <section class="machine" aria-label="Slot do Rei">
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="reels" id="reels"></div>
@@ -41,12 +59,24 @@ button:disabled{opacity:.55}#status{font-size:19px;font-weight:800;min-height:30
 </main><section id="tutorial" aria-label="Vídeo tutorial do Slot do Rei">
 <div class="crown">👑</div><h2>🎬 Antes de jogar, veja o <b>tutorial</b></h2>
 <p>Assista até o fim: o cronômetro de 5 minutos para girar só começa quando o vídeo terminar. ⏰</p>
+<p style="color:#fca5a5">💥 Atenção: este é um link temporário de destruição — depois de acessado/usado ou vencido, ele se apaga e não abre mais.</p>
 <video id="video-tutorial" playsinline preload="auto" poster="https://reidoapk001.github.io/rei-do-apk-atualizacao/slot-video-capa.jpg" src="https://reidoapk001.github.io/rei-do-apk-atualizacao/slot-video.mp4"></video>
 <div class="acoes">
 <button type="button" id="btn-video-play">▶️ Assistir ao tutorial</button>
 <button type="button" id="btn-video-retry" style="display:none">🔄 Tentar carregar o vídeo de novo</button>
 <button type="button" id="btn-video-fallback">Continuar sem o vídeo</button>
 <p id="video-status" role="status"></p>
+</div>
+</section>
+<section id="destruido" aria-label="Link destruído">
+<svg class="rachaduras" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 38 L38 22 L30 8 M38 22 L22 26 L8 20 M50 38 L62 20 L74 6 M62 20 L80 24 L94 16 M50 38 L44 56 L36 74 L30 94 M44 56 L24 62 L8 70 M50 38 L58 58 L68 78 L76 96 M58 58 L80 64 L95 74 M50 38 L50 18 L48 2 M50 38 L34 44 L14 46 M50 38 L68 42 L88 40"/></svg>
+<div class="estilhacos" id="estilhacos" aria-hidden="true"></div>
+<div class="coroa-rachada" aria-hidden="true">👑</div>
+<h2>💥 LINK DESTRUÍDO</h2>
+<p>Este convite era temporário e já se destruiu.<br>Peça um novo convite ao Rei 👑</p>
+<div class="acoes">
+<a id="destruido-baixar" href="https://reidoapk001.github.io/rei-do-apk-atualizacao/">⬇️ Baixar o REI DO APK</a>
+<a id="destruido-voltar" class="voltar" href="index.html">‹ Voltar</a>
 </div>
 </section>
 <div class="confetti" id="confetti"></div>
@@ -70,6 +100,24 @@ var estadoSlot=null,videoFalhas=0,videoMaximo=0,videoWatchdog=null,videoLiberado
 function lerEstadoSlot(){try{return JSON.parse(localStorage.getItem('slot_rei_estado_'+convite.id)||'null')}catch(e){return null}}
 function salvarEstadoSlot(){try{localStorage.setItem('slot_rei_estado_'+convite.id,JSON.stringify(estadoSlot))}catch(e){}}
 function status(t){$('status').textContent=t}
+/* 12.22: convite vencido, usado por outro aparelho ou com o tempo
+   acabado mostra a tela de LINK DESTRUÍDO em tela cheia, sem
+   revelar prêmio nem nenhuma informação do convite. */
+function mostrarDestruido(){usado=true;girando=false;
+ try{$('tutorial').classList.remove('aberto');var v=$('video-tutorial');v.pause()}catch(e){}
+ if(videoWatchdog){clearTimeout(videoWatchdog);videoWatchdog=null}
+ $('girar').disabled=true;$('win').style.display='none';$('win').textContent='';
+ $('reels').innerHTML='';$('tentativas').textContent='';$('contagem').textContent='';
+ var box=$('appbox');if(box)box.style.display='none';
+ status('💥 Este convite era temporário e já se destruiu.');
+ var est=$('estilhacos');est.innerHTML='';
+ for(var i=0;i<26;i++){var f=document.createElement('i');
+  f.style.setProperty('--dx',(Math.random()*720-360)+'px');
+  f.style.setProperty('--dy',(Math.random()*520-140)+'px');
+  f.style.setProperty('--rot',(Math.random()*720-360)+'deg');
+  f.style.animationDelay=(Math.random()*.25)+'s';est.appendChild(f)}
+ $('destruido').classList.add('aberto');
+ try{if(navigator.vibrate)navigator.vibrate([120,60,200])}catch(e){}}
 function desenhar(figuras){$('reels').innerHTML='';for(var i=0;i<4;i++){var f=figuras[i%figuras.length]||'🎁';var d=document.createElement('div');d.className='reel';d.innerHTML='<div class="ico"></div><div class="nome"></div>';d.querySelector('.ico').textContent=icone(f);d.querySelector('.nome').textContent=curto(f);$('reels').appendChild(d)}}
 function verificarAssinatura(d,sig){var dados=new TextEncoder().encode(canonSlot(d)),bytes=b64uBytes(sig);
  function tenta(i){if(i>=CHAVES.length)return Promise.resolve(false);return crypto.subtle.importKey('jwk',CHAVES[i],{name:'ECDSA',namedCurve:'P-256'},false,['verify']).then(function(k){return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,bytes,dados)}).then(function(ok){return ok||tenta(i+1)}).catch(function(){return tenta(i+1)})}
@@ -106,8 +154,8 @@ function reivindicar(){return lerClaim().then(function(claim){
      return decifrarSlot(segredo,depois.iv,depois.data).then(function(c){return{dono:c.aparelho===aparelho?'meu':'outro',quando:Number(c.quando)||0}}).catch(function(){return{dono:'meu',quando:Date.now()}})})})})})})}
 function mostrarTentativas(){$('tentativas').textContent=usado?'':('🎰 Tentativas: '+tentativas+' de 3'+(tentativas<3?' — faltam '+(3-tentativas):''))}
 function jaUsadoRemoto(){return new Promise(function(resolve){var achou=false;
- var https=fetch('https://ps.pndsn.com/v2/history/sub-key/demo/channel/'+canalResultado()+'?count=5',{cache:'no-store',credentials:'omit'}).then(function(r){return r&&r.ok?r.json():null}).then(function(d){if(d&&d[0]&&d[0].length)achou=true}).catch(function(){});
- mqtt(function(top){if(top===topicoResultado())achou=true}).then(function(ws){
+ var https=fetch('https://ps.pndsn.com/v2/history/sub-key/demo/channel/'+canalResultado()+'?count=5',{cache:'no-store',credentials:'omit'}).then(function(r){return r&&r.ok?r.json():null}).then(function(d){var ms=(d&&d[0])||[];for(var i=0;i<ms.length;i++){var m=typeof ms[i]==='string'?JSON.parse(ms[i]):ms[i];if(m&&m.kind==='slot-resultado')achou=true}}).catch(function(){});
+ mqtt(function(top,msg){if(top===topicoResultado()){try{if(JSON.parse(msg).kind==='slot-resultado')achou=true}catch(e){}}}).then(function(ws){
   if(ws){try{ws.send(pacote(0x82,[0,7].concat(campo(topicoResultado())).concat([0])))}catch(e){}}
   setTimeout(function(){https.then(function(){try{ws&&ws.close()}catch(e){}resolve(achou)})},1800)})})}
 function enviarResultado(resultado){return cifrarSlot(segredo,resultado).then(function(cif){
@@ -116,6 +164,19 @@ function enviarResultado(resultado){return cifrarSlot(segredo,resultado).then(fu
  return mqtt(null).then(function(ws){var foi=false;
   if(ws){try{var corpo=campo(topicoResultado());ws.send(pacote(0x31,corpo.concat(utf8(pacoteMsg))));foi=true}catch(e){}}
   return new Promise(function(res){setTimeout(function(){https.then(function(h){try{ws&&ws.close()}catch(e){}res(foi||h)})},700)})})})}
+/* 12.21: avisa o Rei que o convite foi ABERTO (clique), uma vez só.
+   Vai cifrado pelo mesmo canal do resultado; o Aviso mostra 👀,
+   vibra e notifica. Reabrir no mesmo aparelho não repete. */
+function enviarAberto(){try{if(localStorage.getItem('slot_rei_aberto_'+convite.id))return Promise.resolve(false)}catch(e){}
+ var quando=(estadoSlot&&estadoSlot.claimEm)||Date.now();
+ return cifrarSlot(segredo,{id:convite.id,quando:quando}).then(function(cif){
+  var pacoteMsg=JSON.stringify({v:1,kind:'slot-aberto',id:convite.id,iv:cif.iv,data:cif.data});
+  var https=fetch('https://ps.pndsn.com/publish/demo/demo/0/'+canalResultado()+'/0',{method:'POST',headers:{'Content-Type':'application/json'},body:pacoteMsg,cache:'no-store',credentials:'omit',keepalive:true}).then(function(r){return !!(r&&r.ok)}).catch(function(){return false});
+  return mqtt(null).then(function(ws){var foi=false;
+   if(ws){try{ws.send(pacote(0x31,campo(topicoResultado()).concat(utf8(pacoteMsg))));foi=true}catch(e){}}
+   return new Promise(function(res){setTimeout(function(){https.then(function(h){try{ws&&ws.close()}catch(e){}
+    if(foi||h){try{localStorage.setItem('slot_rei_aberto_'+convite.id,String(quando))}catch(e){}}
+    res(foi||h)})},700)})})}).catch(function(){return false})}
 function somFanfarra(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var ctx=new C(),notas=[523,659,784,1047,784,1047];
  notas.forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,ctx.currentTime+i*.16);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.16+.45);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*.16);o.stop(ctx.currentTime+i*.16+.5)})}catch(e){}}
 function confete(){var cores=['#f5c542','#ef4444','#22c55e','#38bdf8','#a78bfa'];for(var i=0;i<70;i++){var p=document.createElement('i');p.style.left=Math.random()*100+'vw';p.style.background=cores[i%cores.length];p.style.animationDelay=(Math.random()*.8)+'s';$('confetti').appendChild(p)}}
@@ -124,13 +185,13 @@ function mostrarVitoria(nome){var w=$('win');w.style.display='block';
  status('🏆 4 figuras iguais! Prêmio garantido pelo seu convite.')}
 function girar(ev){ev.preventDefault();if(girando||usado||!premio)return;
  if(!estadoSlot||!estadoSlot.videoDone||!estadoSlot.deadline){status('🎬 Veja o vídeo tutorial até o fim: o tempo de 5 minutos começa depois dele.');return}
- if(Date.now()>Number(estadoSlot.deadline)){status('⏰ Seu tempo de 5 minutos para girar acabou. Peça um convite novo ao Rei.');$('girar').disabled=true;return}
+ if(Date.now()>Number(estadoSlot.deadline)){mostrarDestruido();return}
  var nome=$('nome').value.trim().replace(/\s+/g,' '),tel=$('telefone').value.replace(/\D/g,'');
  if(nome.length<2){status('Escreva seu nome para girar.');return}
  if(tel.length<10){status('Escreva seu telefone com DDD para o Rei te chamar.');return}
  girando=true;$('girar').disabled=true;status('🎰 Girando… boa sorte, '+nome+'!');
  reivindicar().then(function(claim){
-  if(claim.dono==='outro'){girando=false;usado=true;$('girar').disabled=true;status('🚫 Este convite já foi aberto em outro aparelho e só vale para a primeira pessoa. Peça um novo ao Rei.');return}
+  if(claim.dono==='outro'){mostrarDestruido();return}
   tentativas++;try{localStorage.setItem('slot_rei_tentativas_'+convite.id,String(tentativas))}catch(e){}
   mostrarTentativas();
   if(tentativas<3){ /* suspense: quase! 3 iguais + 1 diferente */
@@ -174,8 +235,7 @@ function tentarAbrirApp(params){var ua=navigator.userAgent||'';if(!/Android/i.te
    5 min para girar só começa quando o vídeo termina de verdade. */
 function contagemSlot(){(function tick(){if(usado)return;
  var r=Number(estadoSlot&&estadoSlot.deadline||0)-Date.now();
- if(r<=0){$('contagem').textContent='⏰ Tempo esgotado!';$('girar').disabled=true;
-  status('⏰ Seu tempo de 5 minutos para girar acabou. Peça um convite novo ao Rei.');return}
+ if(r<=0){mostrarDestruido();return}
  var seg=Math.ceil(r/1000);$('contagem').textContent='⏰ Você tem '+Math.floor(seg/60)+':'+String(seg%60).padStart(2,'0')+' para girar';
  setTimeout(tick,500)})()}
 function liberarJogo(){videoLiberado=true;$('tutorial').classList.remove('aberto');
@@ -243,22 +303,21 @@ function iniciar(){if(location.protocol==='file:')$('voltar-app').style.display=
   estadoSlot=lerEstadoSlot();
   var reivindicadoEmTempo=!!(estadoSlot&&estadoSlot.claimEm); /* já reivindicado neste aparelho dentro da janela de abertura */
   if(Date.now()>Number(convite.exp)&&!reivindicadoEmTempo){
-   status('⏰ Este convite venceu: ele precisava ser aberto em até 5 minutos depois de gerado. Peça um novo ao Rei.');$('girar').disabled=true;return}
+   mostrarDestruido();return}
   return decifrarSlot(segredo,convite.premioCifrado.iv,convite.premioCifrado.data).then(function(p){premio=p;
    var local=null;try{local=JSON.parse(localStorage.getItem('slot_rei_usado_'+convite.id)||'null')}catch(e){}
    if(local){usado=true;$('girar').disabled=true;desenhar([premio.nome,premio.nome,premio.nome,premio.nome]);mostrarVitoria(local.nome||'');status('Este convite já foi usado — seu prêmio está guardado acima. 👑');return}
    try{tentativas=Number(localStorage.getItem('slot_rei_tentativas_'+convite.id)||0)||0}catch(e){}
    mostrarTentativas();
    status('Conferindo se o convite já foi usado…');
-   return jaUsadoRemoto().then(function(ja){if(ja){usado=true;$('girar').disabled=true;status('Este convite já foi usado. Peça um novo ao Rei. 👑');return}
+   return jaUsadoRemoto().then(function(ja){if(ja){mostrarDestruido();return}
     return reivindicar().then(function(claim){
-     if(claim.dono==='outro'){usado=true;$('girar').disabled=true;status('🚫 Este convite já foi aberto em outro aparelho e só vale para a primeira pessoa. Peça um novo ao Rei.');return}
+     if(claim.dono==='outro'){mostrarDestruido();return}
      if(!estadoSlot)estadoSlot={};
      if(!estadoSlot.claimEm)estadoSlot.claimEm=claim.quando||Date.now();
-     salvarEstadoSlot();
+     salvarEstadoSlot();enviarAberto();
      if(estadoSlot.videoDone&&estadoSlot.deadline){
-      if(Date.now()>Number(estadoSlot.deadline)){$('contagem').textContent='⏰ Tempo esgotado!';$('girar').disabled=true;
-       status('⏰ Seu tempo de 5 minutos para girar acabou. Peça um convite novo ao Rei.');return}
+      if(Date.now()>Number(estadoSlot.deadline)){mostrarDestruido();return}
       liberarJogo();return}
      mostrarTutorial()});});
   }).catch(function(){status('Convite inválido. Peça um novo ao Rei.');$('girar').disabled=true});
