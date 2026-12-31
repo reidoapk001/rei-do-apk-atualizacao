@@ -5113,6 +5113,38 @@ select.criador-campo option{color:#111}
   #roleta-live-chat-input{min-height:54px;font-size:17px}
   #roleta-live-chat-form button{min-height:54px;font-size:17px}
 }
+/* 12.29: caixinha de arquivo novo — balança, abre com brilho,
+   mão pega e flutua, pequena no canto sem atrapalhar o play */
+#btn-galeria-novo{display:flex;align-items:center;gap:10px}
+.caixa-palco{position:relative;flex:0 0 54px;width:54px;height:54px;display:block}
+.caixa-emoji{position:absolute;left:6px;bottom:2px;font-size:40px;line-height:1;transform-origin:50% 90%}
+.caixa-brilhos{position:absolute;left:0;top:-4px;font-size:17px;opacity:0;white-space:nowrap}
+.caixa-mao{position:absolute;right:-4px;top:2px;font-size:30px;opacity:0;transform:translate(14px,-10px) rotate(24deg)}
+#galeria-novo.caixa-animando .caixa-emoji{animation:caixaBalancaAbre 6s ease-in-out infinite}
+#galeria-novo.caixa-animando .caixa-brilhos{animation:caixaBrilha 6s ease-in-out infinite}
+#galeria-novo.caixa-animando .caixa-mao{animation:caixaMaoPega 6s ease-in-out infinite}
+@keyframes caixaBalancaAbre{
+ 0%,8%{transform:rotate(0) translateY(0) scale(1)}
+ 12%{transform:rotate(-13deg)}16%{transform:rotate(12deg)}
+ 20%{transform:rotate(-10deg)}24%{transform:rotate(8deg)}
+ 28%,38%{transform:rotate(0) translateY(-4px) scale(1.16)}
+ 46%,58%{transform:rotate(-4deg) translateY(-8px) scale(1.08)}
+ 70%,86%{transform:rotate(3deg) translateY(-20px) scale(.96);opacity:.92}
+ 94%,100%{transform:rotate(0) translateY(0) scale(1);opacity:1}}
+@keyframes caixaBrilha{
+ 0%,26%{opacity:0;transform:translateY(10px) scale(.6)}
+ 34%,52%{opacity:1;transform:translateY(-6px) scale(1.15)}
+ 64%,100%{opacity:0;transform:translateY(-16px) scale(.8)}}
+@keyframes caixaMaoPega{
+ 0%,40%{opacity:0;transform:translate(16px,-12px) rotate(26deg)}
+ 50%,62%{opacity:1;transform:translate(-6px,4px) rotate(-8deg)}
+ 78%,90%{opacity:1;transform:translate(-8px,-14px) rotate(-4deg)}
+ 100%{opacity:0;transform:translate(16px,-12px) rotate(26deg)}}
+@media(prefers-reduced-motion:reduce){
+ #galeria-novo.caixa-animando .caixa-emoji,
+ #galeria-novo.caixa-animando .caixa-brilhos,
+ #galeria-novo.caixa-animando .caixa-mao{animation:none}
+ .caixa-brilhos{opacity:1}}
 
 </style>
 <!-- 12.15: marca REI DO APK + Patrocínio: Eri, faixa de
@@ -5495,7 +5527,7 @@ html.smart-tv #update-download-pill{bottom:18px}
      de qualquer tela (inclusive o play), sem cobrir, sem pausar e
      sem roubar o foco. Toque abre a Galeria de Aplicativos. -->
 <div id="galeria-novo" class="hidden" role="status" aria-live="polite">
-  <button type="button" id="btn-galeria-novo" onclick="abrirGaleriaDoNovo(event)"><span id="galeria-novo-texto">🛍️ Novo na Galeria de Aplicativos — toque para ver</span></button>
+  <button type="button" id="btn-galeria-novo" onclick="abrirGaleriaDoNovo(event)"><span class="caixa-palco" aria-hidden="true"><span class="caixa-brilhos">✨🎁✨</span><span class="caixa-emoji">🎁</span><span class="caixa-mao">🤚</span></span><span id="galeria-novo-texto">🛍️ Novo na Galeria de Aplicativos — toque para ver</span></button>
   <button type="button" id="btn-galeria-novo-fechar" aria-label="Fechar o aviso da galeria" onclick="fecharGaleriaNovo(event)">✕</button>
 </div>
 <div id="intro-screen"><div class="intro-text">REI DO APK</div></div>
@@ -6560,7 +6592,7 @@ var PLAYBACK_START_TIMEOUT_MS=30000; /* espera 30s para o caminho abrir */
 var PLAYBACK_STALL_TIMEOUT_MS=20000; /* 20s sem avançar = travado */
 var PLAYBACK_AUDIO_ONLY_LIMIT=10; /* 10s só com áudio antes de trocar */
 var playbackDebug={step:'',steps:[],stepIdx:0,token:0};
-var APP_VERSION_CODE=139,APP_VERSION_NAME='12.28';
+var APP_VERSION_CODE=140,APP_VERSION_NAME='12.29';
 /* 7.9: categoria ⚡ Gerar — teste de 1 dia no servidor do próprio
    Rei. O endereço atual do servidor dele vem do servidor.json no
    mesmo endereço fixo do GitHub (trocou o túnel, troca-se esse
@@ -20528,7 +20560,9 @@ function mostrarGaleriaNovo(item){
       galeriaQuantoFaltaTexto(item)+') — toque para ver'
     :'🛍️ Novo na Galeria de Aplicativos: '+item.nome+
       ' — toque para ver';
-  el.classList.remove('hidden');
+  el.classList.remove('hidden','caixa-animando');
+  void el.offsetWidth; /* 12.29: reinicia a animação da caixinha */
+  el.classList.add('caixa-animando');
   if(galeriaNovoTimer)clearTimeout(galeriaNovoTimer);
   galeriaNovoTimer=setTimeout(function(){
     galeriaNovoTimer=null;fecharGaleriaNovo();
@@ -20543,6 +20577,7 @@ function fecharGaleriaNovo(ev){
     galeriaNovoTimer=null;}
   var el=$('galeria-novo');
   if(el)el.classList.add('hidden');
+  if(el)el.classList.remove('caixa-animando');
   return true;
 }
 function abrirGaleriaDoNovo(ev){
