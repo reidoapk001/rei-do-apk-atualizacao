@@ -4979,6 +4979,78 @@ select.criador-campo option{color:#111}
   .criador-cat{font-size:18px}
 }
 
+/* ===== 12.20: ⚙️ Engrenagem de categorias (home nova) ===== */
+#grid-content.engrenagem-mode{display:block;padding:0}
+#engrenagem-home{position:relative;overflow:hidden;padding:18px 14px 26px;
+  background:radial-gradient(ellipse 90% 60% at 50% 38%,rgba(242,201,76,.16),transparent 60%),
+  radial-gradient(ellipse 70% 50% at 50% 110%,rgba(185,28,28,.14),transparent 65%)}
+.eng-topo{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  max-width:1180px;margin:0 auto}
+.eng-marca{display:flex;align-items:center;gap:14px}
+.eng-coroa{font-size:44px;filter:drop-shadow(0 4px 14px rgba(242,201,76,.55))}
+.eng-titulo{margin:0;font-size:clamp(28px,4.6vw,46px);font-weight:900;letter-spacing:.5px;color:#fff}
+.eng-titulo span{color:#f2c94c}
+.eng-sub{margin:2px 0 0;color:rgba(255,255,255,.72);font-size:clamp(13px,1.8vw,17px)}
+.eng-classico,.eng-voltar{border:2px solid rgba(242,201,76,.65);background:rgba(0,0,0,.55);
+  color:#f7d774;font-weight:800;border-radius:999px;padding:12px 20px;font-size:16px;cursor:pointer}
+.eng-classico:hover,.eng-classico:focus,.eng-voltar:hover,.eng-voltar:focus{
+  background:rgba(242,201,76,.18);outline:3px solid #f2c94c;outline-offset:2px}
+.eng-voltar-barra{display:flex;justify-content:center;padding:14px 12px 4px}
+.eng-palco{position:relative;height:min(56vh,520px);min-height:340px;max-width:1240px;
+  margin:6px auto 0;perspective:1200px;touch-action:pan-y;cursor:grab}
+.eng-palco:active{cursor:grabbing}
+.eng-brilho{position:absolute;left:50%;top:50%;width:min(64vw,560px);height:min(64vw,560px);
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(242,201,76,.28),rgba(242,201,76,.06) 55%,transparent 72%)}
+.eng-roda{position:absolute;left:50%;top:50%;pointer-events:none;opacity:.5;
+  transition:transform .46s cubic-bezier(.2,.8,.25,1)}
+.eng-roda-grande{width:min(72vw,540px);height:min(72vw,540px)}
+.eng-roda-pequena{width:min(34vw,250px);height:min(34vw,250px);opacity:.34;
+  margin-left:min(30vw,330px);margin-top:min(-26vw,-190px)}
+.eng-svg{width:100%;height:100%;display:block;
+  filter:drop-shadow(0 10px 26px rgba(0,0,0,.65))}
+.eng-cartao{position:absolute;left:50%;top:50%;width:min(46vw,252px);aspect-ratio:4/5;
+  max-height:88%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;padding:18px 14px;border-radius:26px;cursor:pointer;text-align:center;
+  color:#fff;border:2px solid rgba(242,201,76,.38);
+  background:linear-gradient(165deg,rgba(38,32,18,.96),rgba(8,8,10,.97) 62%);
+  box-shadow:0 22px 48px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.14);
+  transition:transform .46s cubic-bezier(.2,.8,.25,1),opacity .46s ease,border-color .3s ease;
+  will-change:transform}
+.eng-cartao-ico{font-size:clamp(52px,9vw,92px);line-height:1;
+  filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
+.eng-cartao-nome{font-size:clamp(19px,3vw,27px);font-weight:900;line-height:1.15}
+.eng-cartao-selo{font-size:12px;font-weight:900;letter-spacing:1.2px;color:#111;
+  background:linear-gradient(90deg,#f7d774,#e0a81c);border-radius:999px;padding:4px 12px}
+.eng-cartao-abrir{font-size:13px;font-weight:700;color:rgba(255,255,255,.55);opacity:0;transition:opacity .3s}
+.eng-cartao.eng-centro{border-color:#f2c94c;
+  box-shadow:0 30px 70px rgba(0,0,0,.7),0 0 0 3px rgba(242,201,76,.35),
+  0 0 64px rgba(242,201,76,.38),inset 0 1px 0 rgba(255,255,255,.2)}
+.eng-cartao.eng-centro .eng-cartao-abrir{opacity:1;color:#f7d774}
+.eng-cartao:focus{outline:4px solid #fff;outline-offset:3px}
+.eng-seta{position:absolute;top:50%;transform:translateY(-50%);z-index:120;
+  width:58px;height:58px;border-radius:50%;font-size:36px;line-height:1;cursor:pointer;
+  color:#f7d774;border:2px solid rgba(242,201,76,.7);background:rgba(0,0,0,.62);
+  box-shadow:0 10px 26px rgba(0,0,0,.55)}
+.eng-seta:hover,.eng-seta:focus{background:rgba(242,201,76,.22);outline:3px solid #f2c94c}
+.eng-seta-esq{left:6px}.eng-seta-dir{right:6px}
+.eng-centro-info{text-align:center;max-width:760px;margin:2px auto 0}
+.eng-centro-info h3{margin:0;font-size:clamp(24px,4vw,38px);font-weight:900;color:#fff}
+.eng-centro-info p{margin:6px 0 0;color:rgba(255,255,255,.74);font-size:clamp(14px,2vw,18px)}
+.eng-pontos{display:flex;justify-content:center;gap:7px;margin-top:14px;flex-wrap:wrap}
+.eng-ponto{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.28);transition:all .3s}
+.eng-ponto.ativo{background:#f2c94c;transform:scale(1.45);box-shadow:0 0 12px rgba(242,201,76,.8)}
+.eng-dica{font-size:13px!important;color:rgba(255,255,255,.5)!important}
+@media(max-width:700px){
+  #engrenagem-home{padding:12px 8px 20px}
+  .eng-coroa{font-size:34px}
+  .eng-classico{padding:10px 14px;font-size:14px}
+  .eng-palco{height:min(54vh,470px);min-height:330px}
+  .eng-cartao{width:min(56vw,230px)}
+  .eng-seta{width:48px;height:48px;font-size:30px}
+  .eng-roda-pequena{display:none}
+}
+
 </style>
 <!-- 12.15: marca REI DO APK + Patrocínio: Eri, faixa de
      patrocinadores com prêmios doados e chat da Roleta maior/
@@ -6400,7 +6472,7 @@ var PLAYBACK_START_TIMEOUT_MS=30000; /* espera 30s para o caminho abrir */
 var PLAYBACK_STALL_TIMEOUT_MS=20000; /* 20s sem avançar = travado */
 var PLAYBACK_AUDIO_ONLY_LIMIT=10; /* 10s só com áudio antes de trocar */
 var playbackDebug={step:'',steps:[],stepIdx:0,token:0};
-var APP_VERSION_CODE=130,APP_VERSION_NAME='12.19';
+var APP_VERSION_CODE=131,APP_VERSION_NAME='12.20';
 /* 7.9: categoria ⚡ Gerar — teste de 1 dia no servidor do próprio
    Rei. O endereço atual do servidor dele vem do servidor.json no
    mesmo endereço fixo do GitHub (trocou o túnel, troca-se esse
@@ -8198,6 +8270,33 @@ function moveFocus(dir){
     /* tela limpa: seta do controle chama os controles e as categorias */
     toggleAgoraDrawer(true);
     return true;
+  }
+  if(engrenagemAberta()&&!chatIsOpen()&&!playerIsOpen()&&
+     !modalIsOpen()&&!updateCardIsOpen()&&!gerarCardIsOpen()&&
+     !roletaCardIsOpen()&&!caixaAberta()&&!galeriaAberta()&&
+     !gerarSmsAberta()&&!criadorAberta()&&!roletaLiveIsOpen()){
+    var engActive=document.activeElement;
+    var engDentro=engActive&&ancestorWithClass(engActive,'eng-palco');
+    if(engDentro&&(dir==='left'||dir==='right')){
+      pokeControlsIdle();
+      girarEngrenagem(dir==='right'?1:-1);
+      return true;
+    }
+    if(engDentro&&dir==='up'){
+      var engNav=$('nav-h');if(engNav)focusEl(engNav);
+      return true;
+    }
+    if(engDentro&&dir==='down'){
+      var engClassico=$('btn-home-classico');
+      if(engClassico)focusEl(engClassico);
+      return true;
+    }
+    if(engActive&&engActive.id==='btn-home-classico'&&dir==='down'){
+      var engCentro=document.querySelector(
+        '[data-eng-idx="'+engIndex+'"]');
+      if(engCentro)focusEl(engCentro);
+      return true;
+    }
   }
   pokeControlsIdle(); /* navegando: não some no meio */
   if(chatIsOpen()&&!updateCardIsOpen()){
@@ -10550,7 +10649,346 @@ function tvRowHtml(title,entries,extraClass,openTab){
 function homeRowHtml(title,entries,extraClass){
   return tvRowHtml(title,entries,extraClass,'');
 }
-function renderHome(){
+/* ===== 12.20: ⚙️ Engrenagem de categorias (home nova, em teste) =====
+   Ao abrir, o catálogo de categorias gira como uma engrenagem
+   preto/dourada: cartão do meio grande e destacado, lados menores
+   e inclinados. Esquerda/direita (controle, mouse, dedo) gira;
+   OK/clique no meio abre a seção como um aplicativo; clicar num
+   cartão do lado traz ele para o meio. A home clássica continua
+   inteira atrás do botão "🏠 Início clássico" (escolha lembrada
+   no aparelho; na clássica, botão "⚙️ Engrenagem" volta). Nada
+   foi removido: todas as seções continuam alcançáveis também
+   pelas barras de cima e de baixo. */
+var ENG_HOME_KEY='rei_home_modo_v1';
+var ENG_ULTIMO_KEY='rei_engrenagem_ultimo_v1';
+var engIndex=0,engPos=0,engAnimId=null,engArrastando=null;
+var engSuprimirCliqueAte=0,engUltimaRoda=0,engSomCtx=null,engUltimoPointer=0;
+function engHomeModo(){
+  try{return localStorage.getItem(ENG_HOME_KEY)==='classico'?
+    'classico':'engrenagem';}catch(e){return 'engrenagem';}
+}
+function engHomeAtiva(){return engHomeModo()==='engrenagem';}
+function alternarHomeModo(modo){
+  try{localStorage.setItem(ENG_HOME_KEY,
+    modo==='classico'?'classico':'engrenagem');}catch(e){}
+  currentView='h';drillLevel='home';
+  renderHome();
+  return engHomeModo();
+}
+function engCategorias(){
+  function conta(lista){return (lista||[]).length;}
+  return [
+    {id:'tv',ico:'📺',nome:'TV ao Vivo',desc:'Canais ao vivo para assistir agora',
+     selo:conta(contentStore.t)?conta(contentStore.t)+' canais':'',
+     abrir:function(){sw('t');}},
+    {id:'filmes',ico:'🎬',nome:'Filmes',desc:'O catálogo de filmes da sua lista',
+     selo:conta(contentStore.m)?conta(contentStore.m)+' filmes':'',
+     abrir:function(){sw('m');}},
+    {id:'series',ico:'▦',nome:'Séries',desc:'Séries e episódios para maratonar',
+     selo:conta(contentStore.s)?conta(contentStore.s)+' séries':'',
+     abrir:function(){sw('s');}},
+    {id:'anime',ico:'🔥',nome:'Super Anime',desc:'Animes ao vivo, sem parar',
+     selo:'AO VIVO',abrir:function(){openSuperAnime();}},
+    {id:'roleta',ico:'🎡',nome:'Roleta da Sorte',desc:'Live toda terça às 19h, com prêmios',
+     selo:'TERÇA 19H',abrir:function(){abrirRoletaLive();}},
+    {id:'slot',ico:'🎰',nome:'Slot do Rei',desc:'Recebeu convite? Cole o link e gire',
+     selo:'POR CONVITE',abrir:function(){openRoleta();}},
+    {id:'criador',ico:'🛠️',nome:'Criador de Aplicativos',desc:'Crie o seu aplicativo com o seu login',
+     selo:'NOVO',abrir:function(){
+       if(typeof abrirCriadorApps==='function')abrirCriadorApps();}},
+    {id:'galeria',ico:'🛍️',nome:'Galeria',desc:'Aplicativos e arquivos do Rei',
+     selo:'',abrir:function(){abrirGaleria();}},
+    {id:'sms',ico:'📱',nome:'Gerar SMS',desc:'E-mail temporário e SMS público',
+     selo:'',abrir:function(){abrirGerarSms();}},
+    {id:'radio',ico:'📻',nome:'Rádio',desc:'Estações de rádio do Brasil',
+     selo:'',abrir:function(){openRadio();}},
+    {id:'chat',ico:'💬',nome:'Chat',desc:'Converse com o povo do REI DO APK',
+     selo:'',abrir:function(){openChat();}},
+    {id:'favoritos',ico:'★',nome:'Favoritos',desc:'O que você guardou com a estrela',
+     selo:favorites.length?favorites.length+' guardados':'',
+     abrir:function(){sw('f');}},
+    {id:'gerar',ico:'⚡',nome:'Gerar',desc:'Teste gratuito de 1 dia, direto nos conteúdos',
+     selo:'GRÁTIS 1 DIA',abrir:function(){gerarTeste();}},
+    {id:'lista',ico:'👤',nome:'Lista / Login',desc:'Coloque sua lista, servidor, usuário e senha',
+     selo:'',abrir:function(){openEntryModal(true);}}
+  ];
+}
+function engDeslocamento(i,pos,total){
+  /* distância circular mais curta do cartão i até o centro pos */
+  var d=i-pos;
+  while(d>total/2)d-=total;
+  while(d<-total/2)d+=total;
+  return d;
+}
+function engSvgEngrenagem(classe,dentes){
+  var dentesHtml='';
+  for(var i=0;i<dentes;i++){
+    dentesHtml+='<rect x="-7" y="-98" width="14" height="26" rx="4" '+
+      'transform="rotate('+(i*360/dentes)+')"/>';
+  }
+  return '<svg class="'+classe+'" viewBox="-110 -110 220 220" '+
+    'aria-hidden="true"><defs><linearGradient id="eng-ouro" '+
+    'x1="0" y1="0" x2="1" y2="1"><stop offset="0" '+
+    'stop-color="#f7d774"/><stop offset=".5" stop-color="#b8860b"/>'+
+    '<stop offset="1" stop-color="#f2c94c"/></linearGradient></defs>'+
+    '<g fill="url(#eng-ouro)">'+dentesHtml+
+    '<circle r="82" fill="none" stroke="url(#eng-ouro)" '+
+    'stroke-width="17"/><circle r="30" fill="none" '+
+    'stroke="url(#eng-ouro)" stroke-width="12"/></g></svg>';
+}
+function engrenagemAberta(){
+  var el=$('engrenagem-home');
+  return !!(el&&currentView==='h'&&engHomeAtiva());
+}
+function engTick(){
+  try{
+    if(typeof roletaSomLigado==='function'&&!roletaSomLigado())return;
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!engSomCtx)engSomCtx=new AC();
+    if(engSomCtx.state==='suspended')engSomCtx.resume();
+    var o=engSomCtx.createOscillator(),g=engSomCtx.createGain();
+    o.type='triangle';o.frequency.value=1250;
+    g.gain.setValueAtTime(0.035,engSomCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,
+      engSomCtx.currentTime+0.07);
+    o.connect(g);g.connect(engSomCtx.destination);
+    o.start();o.stop(engSomCtx.currentTime+0.08);
+  }catch(e){}
+}
+function engAplicarPosicao(){
+  var palco=$('eng-palco');if(!palco)return;
+  var cats=engCategorias(),total=cats.length;
+  var largura=palco.clientWidth||window.innerWidth||360;
+  var passo=Math.max(132,Math.min(330,largura*(isMobileLayout()?0.54:0.30)));
+  var cartoes=palco.querySelectorAll('[data-eng-idx]');
+  for(var i=0;i<cartoes.length;i++){
+    var idx=Number(cartoes[i].getAttribute('data-eng-idx'));
+    var d=engDeslocamento(idx,engPos,total);
+    var ad=Math.abs(d);
+    var escala=Math.max(0.52,1-ad*0.17);
+    var giroY=Math.max(-52,Math.min(52,-d*26));
+    var y=ad*ad*10;
+    cartoes[i].style.transform='translate(-50%,-50%) translateX('+
+      (d*passo)+'px) translateY('+y+'px) rotateY('+giroY+
+      'deg) scale('+escala+')';
+    cartoes[i].style.opacity=ad>3.2?'0':String(Math.max(0.25,1-ad*0.26));
+    cartoes[i].style.zIndex=String(100-Math.round(ad*10));
+    cartoes[i].style.pointerEvents=ad>3.2?'none':'auto';
+    cartoes[i].classList.toggle('eng-centro',ad<0.5);
+    cartoes[i].setAttribute('aria-hidden',ad>3.2?'true':'false');
+    if(ad>3.2)cartoes[i].setAttribute('tabindex','-1');
+    else cartoes[i].removeAttribute('tabindex');
+  }
+  var graus=engPos*(360/total);
+  var grande=$('eng-roda-grande'),pequena=$('eng-roda-pequena');
+  if(grande)grande.style.transform='translate(-50%,-50%) rotate('+
+    graus+'deg)';
+  if(pequena)pequena.style.transform='translate(-50%,-50%) rotate('+
+    (-graus*1.7)+'deg)';
+  var centro=cats[((Math.round(engPos)%total)+total)%total];
+  var nome=$('eng-centro-nome'),desc=$('eng-centro-desc');
+  if(nome&&centro)nome.textContent=centro.ico+' '+centro.nome;
+  if(desc&&centro)desc.textContent=centro.desc;
+  var pontos=$('eng-pontos');
+  if(pontos){
+    var filhos=pontos.children;
+    for(var p=0;p<filhos.length;p++)
+      filhos[p].classList.toggle('ativo',
+        p===(((Math.round(engPos)%total)+total)%total));
+  }
+}
+function engAnimarPara(destino){
+  if(engAnimId)cancelAnimationFrame(engAnimId);
+  var inicio=engPos,comeco=null,duracao=460;
+  function passoAnim(t){
+    if(!comeco)comeco=t;
+    var k=Math.min(1,(t-comeco)/duracao);
+    var suave=1-Math.pow(1-k,3); /* desacelera como engrenagem */
+    engPos=inicio+(destino-inicio)*suave;
+    engAplicarPosicao();
+    if(k<1)engAnimId=requestAnimationFrame(passoAnim);
+    else{engAnimId=null;engPos=destino;engAplicarPosicao();}
+  }
+  engAnimId=requestAnimationFrame(passoAnim);
+}
+function girarEngrenagem(delta){
+  var total=engCategorias().length;
+  engIndex=((engIndex+delta)%total+total)%total;
+  try{localStorage.setItem(ENG_ULTIMO_KEY,String(engIndex));}catch(e){}
+  /* destino pelo caminho circular mais curto a partir de engPos */
+  var destino=engPos+engDeslocamento(engIndex,engPos,total);
+  engAnimarPara(destino);
+  engTick();
+  var cartao=document.querySelector(
+    '[data-eng-idx="'+engIndex+'"]');
+  if(cartao&&document.activeElement&&
+     ancestorWithClass(document.activeElement,'eng-palco'))
+    focusEl(cartao);
+  return engIndex;
+}
+function engIrPara(idx){
+  var total=engCategorias().length;
+  var destino=((idx%total)+total)%total;
+  return girarEngrenagem(
+    Math.round(engDeslocamento(destino,engIndex,total)));
+}
+function engAbrirCentro(){
+  var cats=engCategorias(),cat=cats[engIndex];
+  if(!cat)return false;
+  engTick();
+  cat.abrir();
+  return true;
+}
+function engClicarCartao(idx){
+  if(Date.now()<engSuprimirCliqueAte)return;
+  if(idx===engIndex){engAbrirCentro();return;}
+  engIrPara(idx);
+}
+function renderEngrenagem(){
+  tvCatalogActive=false;
+  setBodyViewClass(isMobileLayout()?'mobile-home-view':'tv-home-view');
+  if(!$('search-input').value)toggleMobileSearch(false);
+  var grid=$('grid-content');
+  if(grid&&grid.classList){
+    grid.classList.remove('mobile-home');
+    grid.classList.remove('mobile-list-mode');
+    grid.classList.remove('tv-catalog-mode');
+    grid.classList.remove('tv-home');
+    grid.classList.add('home-mode');
+    grid.classList.add('engrenagem-mode');
+  }
+  gridMobileList=false;gridEntries=[];gridRendered=0;
+  $('section-title').innerText='Início';
+  var cats=engCategorias();
+  try{
+    var ultimo=Number(localStorage.getItem(ENG_ULTIMO_KEY));
+    if(ultimo>=0&&ultimo<cats.length)engIndex=ultimo;
+  }catch(e){}
+  engPos=engIndex;
+  var cartoes=cats.map(function(c,i){
+    return '<button type="button" class="eng-cartao" data-eng-idx="'+i+
+      '" aria-label="'+esc(c.nome)+' — '+esc(c.desc)+'">'+
+      '<span class="eng-cartao-ico" aria-hidden="true">'+c.ico+'</span>'+
+      '<span class="eng-cartao-nome">'+esc(c.nome)+'</span>'+
+      (c.selo?'<span class="eng-cartao-selo">'+esc(c.selo)+'</span>':'')+
+      '<span class="eng-cartao-abrir">OK para abrir ›</span></button>';
+  }).join('');
+  var pontos=cats.map(function(c,i){
+    return '<span class="eng-ponto" aria-hidden="true"></span>';
+  }).join('');
+  grid.innerHTML=
+    '<section id="engrenagem-home" aria-label="Categorias do REI DO APK">'+
+    '<div class="eng-topo"><div class="eng-marca">'+
+    '<span class="eng-coroa" aria-hidden="true">👑</span>'+
+    '<div><h2 class="eng-titulo">REI DO <span>APK</span></h2>'+
+    '<p class="eng-sub">Gire a engrenagem e escolha uma categoria</p>'+
+    '</div></div>'+
+    '<button type="button" id="btn-home-classico" class="eng-classico" '+
+    'onclick="alternarHomeModo(\'classico\')" '+
+    'aria-label="Voltar para o início clássico">🏠 Início clássico</button>'+
+    '</div>'+
+    '<div class="eng-palco" id="eng-palco">'+
+    '<div class="eng-brilho" aria-hidden="true"></div>'+
+    '<div class="eng-roda eng-roda-grande" id="eng-roda-grande">'+
+    engSvgEngrenagem('eng-svg',14)+'</div>'+
+    '<div class="eng-roda eng-roda-pequena" id="eng-roda-pequena">'+
+    engSvgEngrenagem('eng-svg',9)+'</div>'+
+    cartoes+
+    '<button type="button" class="eng-seta eng-seta-esq" '+
+    'id="eng-seta-esq" aria-label="Girar para a esquerda">‹</button>'+
+    '<button type="button" class="eng-seta eng-seta-dir" '+
+    'id="eng-seta-dir" aria-label="Girar para a direita">›</button>'+
+    '</div>'+
+    '<div class="eng-centro-info"><h3 id="eng-centro-nome"></h3>'+
+    '<p id="eng-centro-desc"></p>'+
+    '<div class="eng-pontos" id="eng-pontos">'+pontos+'</div>'+
+    '<p class="eng-dica">← → giram a engrenagem · OK abre a categoria</p>'+
+    '</div></section>';
+  var palco=$('eng-palco');
+  palco.querySelectorAll('[data-eng-idx]').forEach(function(b){
+    var idx=Number(b.getAttribute('data-eng-idx'));
+    b.addEventListener('click',function(){engClicarCartao(idx);});
+    b.addEventListener('focus',function(){
+      /* foco pelo controle traz para o meio; clique do mouse/dedo
+         não (senão o clique abriria direto, sem parar no meio) */
+      if(idx!==engIndex&&!engArrastando&&
+         Date.now()-engUltimoPointer>450)engIrPara(idx);
+    });
+  });
+  $('eng-seta-esq').addEventListener('click',function(){
+    girarEngrenagem(-1);});
+  $('eng-seta-dir').addEventListener('click',function(){
+    girarEngrenagem(1);});
+  /* arrastar com dedo/mouse: a engrenagem acompanha e encaixa */
+  palco.addEventListener('pointerdown',function(ev){
+    engUltimoPointer=Date.now();
+    engArrastando={x:ev.clientX,pos:engPos,t:Date.now(),moveu:false};
+  });
+  palco.addEventListener('pointermove',function(ev){
+    if(!engArrastando)return;
+    var dx=ev.clientX-engArrastando.x;
+    if(Math.abs(dx)>8)engArrastando.moveu=true;
+    if(!engArrastando.moveu)return;
+    var largura=palco.clientWidth||360;
+    var passo=Math.max(132,Math.min(330,
+      largura*(isMobileLayout()?0.54:0.30)));
+    engPos=engArrastando.pos-dx/passo;
+    engAplicarPosicao();
+  });
+  function engSoltar(ev){
+    if(!engArrastando)return;
+    var dx=ev.clientX-engArrastando.x;
+    var dt=Math.max(1,Date.now()-engArrastando.t);
+    var velocidade=dx/dt; /* px por ms: empurrão gira mais */
+    var moveu=engArrastando.moveu;
+    engArrastando=null;
+    if(!moveu)return;
+    engSuprimirCliqueAte=Date.now()+350;
+    var alvo=Math.round(engPos-velocityFactor(velocidade));
+    var total=engCategorias().length;
+    engIndex=((alvo%total)+total)%total;
+    try{localStorage.setItem(ENG_ULTIMO_KEY,String(engIndex));}catch(e){}
+    engAnimarPara(engPos+engDeslocamento(engIndex,engPos,total));
+    engTick();
+  }
+  function velocityFactor(v){
+    return Math.max(-2,Math.min(2,v*1.6));
+  }
+  palco.addEventListener('pointerup',engSoltar);
+  palco.addEventListener('pointercancel',engSoltar);
+  palco.addEventListener('wheel',function(ev){
+    var agora=Date.now();
+    if(agora-engUltimaRoda<220)return;
+    var delta=Math.abs(ev.deltaX)>Math.abs(ev.deltaY)?
+      ev.deltaX:ev.deltaY;
+    if(Math.abs(delta)<8)return;
+    engUltimaRoda=agora;
+    girarEngrenagem(delta>0?1:-1);
+  },{passive:true});
+  engAplicarPosicao();
+  setGridMoreVisible(false);
+  var centro=palco.querySelector('[data-eng-idx="'+engIndex+'"]');
+  if(centro&&autoFocusEnabled()&&
+     !(document.activeElement&&
+       document.activeElement.id==='search-input'))
+    focusEl(centro);
+}
+function engBotaoVoltarEngrenagem(){
+  /* na home clássica, um toque volta para a engrenagem */
+  var grid=$('grid-content');
+  if(!grid||$('btn-home-engrenagem'))return;
+  var barra=document.createElement('div');
+  barra.className='eng-voltar-barra';
+  barra.innerHTML='<button type="button" id="btn-home-engrenagem" '+
+    'class="eng-voltar" onclick="alternarHomeModo(\'engrenagem\')" '+
+    'aria-label="Abrir a engrenagem de categorias">'+
+    '⚙️ Engrenagem de categorias</button>';
+  if(grid.firstChild)grid.insertBefore(barra,grid.firstChild);
+  else grid.appendChild(barra);
+}
+
+function renderHomeClassico(){
   tvCatalogActive=false;
   if(isMobileLayout()){renderHomeMobile();return;}
   setBodyViewClass('tv-home-view');
@@ -10582,6 +11020,16 @@ function renderHome(){
   bindGridButtons();
   setGridMoreVisible(false);
   focusGridFirst();
+}
+function renderHome(){
+  /* 12.20: home nova em engrenagem (padrão) ou clássica, à escolha
+     da pessoa e lembrada no aparelho; clássica inteira, sem tirar
+     nenhuma função. */
+  if(engHomeAtiva()){renderEngrenagem();return;}
+  var grid=$('grid-content');
+  if(grid&&grid.classList)grid.classList.remove('engrenagem-mode');
+  renderHomeClassico();
+  engBotaoVoltarEngrenagem();
 }
 function renderGlobalSearch(q){
   drillLevel='search';
